@@ -1,3 +1,4 @@
+import { isRecord } from "@/lib/guards";
 import { normalizeRoomCode } from "@/online/roomCode";
 
 const STORAGE_KEY = "hexicon:online";
@@ -20,9 +21,9 @@ export const loadSession = (): OnlineSession | null => {
     if (raw === null) return null;
 
     const data: unknown = JSON.parse(raw);
-    if (typeof data !== "object" || data === null) return null;
+    if (!isRecord(data)) return null;
 
-    const { code, token } = data as Record<string, unknown>;
+    const { code, token } = data;
     if (typeof code !== "string") return null;
 
     const normalized = normalizeRoomCode(code);

@@ -24,22 +24,25 @@ export type ConnectionStatus =
  */
 export type RoomView = Extract<ServerMessage, { type: "room" }>;
 
+/** The latest game states viewable to a player. */
 export type GameView = {
   state: GameState;
+  /** The side the player plays. */
   you: Player;
+  /** When the current turn runs out, in milliseconds, or `null` once the game is over. */
   turnEndsAt: number | null;
 };
 
-/** Why the player was denied from letting into a game room. */
+/** Why the player was denied entry to a game room. */
 export type OnlineError = ServerError | "replaced";
 
+/** What the socket gives to the hook's callbacks: sending a message, and leaving the room. */
 type Controls = { send: (message: ClientMessage) => void; leave: () => void };
 
 /**
  * Connects to an online game room, joins it, and maintains it.
  *
- * The socket tries to reconnect by itself so each time it opens, the hook sends `join` with the generated `token` assigned to this room.
- * so the player can reconnects as the same `Player`.
+ * The socket reconnects by itself. Therefore, each time it opens the hook sends `join` with the token saved for this room, so the player comes back as the same `Player`.
  *
  * The hook does not proceed when:
  * - `status` is `closed`.
