@@ -8,7 +8,10 @@ import { ClientMessage } from "@/types/Online";
 /** Longest token accepted. */
 const MAX_TOKEN_LENGTH = 64;
 
+/** Most tiles a list of keys can have, which is every tile on the board. */
 const MAX_WORD_TILES = 45;
+
+/** Longest tile key accepted, as `"q,r"`. */
 const MAX_KEY_LENGTH = 16;
 
 /** If a value is a valid side. */
@@ -24,10 +27,10 @@ const isKeyList = (value: unknown): value is string[] =>
   );
 
 /**
- * Reads a message from a client and validates.
+ * Reads and validates a message from a client.
  *
  * @param raw - The text received over the socket.
- * @returns The message, or `null` if it not valid JSON or not a known message.
+ * @returns The message, or `null` if it is not valid JSON or not a known message.
  */
 export const parseClientMessage = (raw: string): ClientMessage | null => {
   let data: unknown;

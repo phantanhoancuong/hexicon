@@ -10,7 +10,7 @@ export const send = (connection: Connection, message: ServerMessage) =>
   connection.send(JSON.stringify(message));
 
 /**
- * Maps player to connection.
+ * Maps connection to player's token.
  *
  * @param connection - The connection to look up.
  * @returns The player's token, or `null` if the connection has not joined yet.
@@ -20,13 +20,13 @@ export const tokenOf = (connection: Connection): string | null => {
   return state?.token ?? null;
 };
 
-/** If the player on a connection is ready. */
+/** Checks if the player on a connection is ready. */
 export const isReady = (connection: Connection): boolean => {
   const state = connection.state as Partial<ConnectionState> | null;
   return state?.ready === true;
 };
 
-/** Sets the ready state of a player on a connection as not ready. */
+/** Makes the player on a connection not ready. */
 export const unready = (connection: Connection): void => {
   const token = tokenOf(connection);
   if (token !== null)

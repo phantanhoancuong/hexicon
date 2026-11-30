@@ -2,6 +2,7 @@ import { createSetting } from "@/lib/createSetting";
 import { isBoolean } from "@/lib/guards";
 
 import {
+  DEFAULT_ALTERNATE,
   isTurnSeconds,
   TURN_SECONDS,
   type TurnSeconds,
@@ -58,18 +59,14 @@ export const useVolume = createSetting(
 
 export const useColorBlind = createSetting("colorBlind", false, isBoolean);
 
-export type AlternateMode = Mode;
-
 const alternateByMode = {
-  local: createLocalSetting("alternate", true, isBoolean),
-  bot: createBotSetting("alternate", true, isBoolean),
-  online: createOnlineSetting("alternate", true, isBoolean),
-} satisfies Record<AlternateMode, unknown>;
+  local: createLocalSetting("alternate", DEFAULT_ALTERNATE, isBoolean),
+  bot: createBotSetting("alternate", DEFAULT_ALTERNATE, isBoolean),
+  online: createOnlineSetting("alternate", DEFAULT_ALTERNATE, isBoolean),
+} satisfies Record<Mode, unknown>;
 
 /** If the first turn belongs to alternating players between matches. */
-export const useAlternate = (mode: AlternateMode) => alternateByMode[mode]();
-
-export type TimedMode = Mode;
+export const useAlternate = (mode: Mode) => alternateByMode[mode]();
 
 const turnSecondsByMode = {
   local: createLocalSetting<TurnSeconds>(
@@ -87,6 +84,6 @@ const turnSecondsByMode = {
     TURN_SECONDS,
     isTurnSeconds,
   ),
-} satisfies Record<TimedMode, unknown>;
+} satisfies Record<Mode, unknown>;
 
-export const useTurnSeconds = (mode: TimedMode) => turnSecondsByMode[mode]();
+export const useTurnSeconds = (mode: Mode) => turnSecondsByMode[mode]();

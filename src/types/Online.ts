@@ -6,7 +6,7 @@ import { Player } from "@/types/HexTile";
 export type PlayerInfo = {
   /** `false` while the player is disconnected from the game room. */
   connected: boolean;
-  /** The side the player has taken, or `null` they have not set one. */
+  /** The side the player has taken, or `null` if they have not set one. */
   side: Player | null;
   /** If the player is ready to start. */
   ready: boolean;
@@ -50,6 +50,7 @@ export type ClientMessage =
    * `keys` are the keys of the tiles, in word order.
    */
   | { type: "submit"; keys: string[] }
+  /** The player's selected tiles, in the order they were picked, so the opponent can watch them during the player's turn. */
   | { type: "select"; keys: string[] };
 
 export type ServerError =
@@ -86,7 +87,7 @@ export type ServerMessage =
       alternate: boolean;
       turnSeconds: TurnSeconds;
     }
-  /** Current statae of the game, sent when the game starts, after a move, and when a player joins or reconnects during a game. */
+  /** Current state of the game, sent when the game starts, after a move, and when a player joins or reconnects during a game. */
   | {
       type: "game";
       state: GameState;
@@ -95,4 +96,5 @@ export type ServerMessage =
     }
   /** The opponent's selected tiles during their turn. */
   | { type: "selection"; keys: string[] }
+  /** The server could not do what the player requested. */
   | { type: "error"; reason: ServerError };

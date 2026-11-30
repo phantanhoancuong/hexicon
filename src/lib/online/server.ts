@@ -1,3 +1,4 @@
+import { isRecord } from "@/lib/guards";
 import { saveSession } from "@/lib/online/session";
 import { normalizeRoomCode } from "@/online/roomCode";
 
@@ -32,10 +33,7 @@ export const createRoom = async (): Promise<string> => {
 
   const data: unknown = await response.json();
   const code =
-    typeof data === "object" &&
-    data !== null &&
-    "code" in data &&
-    typeof data.code === "string"
+    isRecord(data) && typeof data.code === "string"
       ? normalizeRoomCode(data.code)
       : null;
   if (code === null) throw new Error("The server sent an invalid room code.");

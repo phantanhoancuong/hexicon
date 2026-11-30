@@ -2,10 +2,10 @@ import { getServerByName, routePartykitRequest } from "partyserver";
 
 import { generateRoomCode } from "@/online/roomCode";
 
-import { CLAIM_PATH } from "./constants";
-import type { Env } from "./room/Room";
+import { CLAIM_PATH } from "@server/constants";
+import type { Env } from "@server/room/Room";
 
-export { Room } from "./room/Room";
+export { Room } from "@server/room/Room";
 
 /** How many codes to try when creating a room, in case a generated code is already taken. */
 const MAX_CREATE_ATTEMPTS = 5;
@@ -17,7 +17,7 @@ const CORS_HEADERS = { "Access-Control-Allow-Origin": "*" };
  * Makes a new game room with a generated random code.
  *
  * @param env - The worker's bindings.
- * @returns The new code as `{ code }`, or `503` if every attempt was not successful.
+ * @returns The new code as `{ code }`, or `503` if every attempt failed.
  */
 const createRoom = async (env: Env): Promise<Response> => {
   for (let attempt = 0; attempt < MAX_CREATE_ATTEMPTS; attempt++) {
@@ -37,7 +37,7 @@ const createRoom = async (env: Env): Promise<Response> => {
 /**
  * The worker:
  * - `POST /rooms` makes a room.
- * - The rest of the requests goes to the rooms at `/parties/main/<code>`.
+ * - The rest of the requests go to the rooms at `/parties/main/<code>`.
  */
 export default {
   async fetch(request: Request, env: Env): Promise<Response> {
