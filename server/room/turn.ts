@@ -79,8 +79,7 @@ export const isTurnOf = (
   game: StoredGame,
   sides: Sides,
   token: string,
-): boolean =>
-  game.turnEndsAt !== null && sides[token] === game.state.currentPlayer;
+): boolean => isRunning(game) && sides[token] === game.state.currentPlayer;
 
 /**
  * Applies a move and starts the clock of the next turn.
