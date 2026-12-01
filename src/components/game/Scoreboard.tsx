@@ -15,7 +15,7 @@ type ScoreboardProps = {
   perspective?: Perspective;
 };
 
-/** Shows each player's tag and win count, the turn number and the current word. */
+/** Shows both players, the turn clock, and the turn number. */
 export default function Scoreboard({
   wins,
   currentPlayer,
@@ -25,30 +25,29 @@ export default function Scoreboard({
   perspective,
 }: ScoreboardProps) {
   return (
-    <div className="flex w-full flex-col gap-1">
-      <div className="grid grid-cols-[1fr_auto_1fr] items-center gap-3">
-        <PlayerTag
-          player={1}
-          wins={wins[1]}
-          isActive={currentPlayer === 1}
-          perspective={perspective}
-        />
+    <div className="grid w-full shrink-0 grid-cols-[1fr_auto_1fr] overflow-hidden rounded-xl border border-foreground/10 bg-card">
+      <PlayerTag
+        player={1}
+        wins={wins[1]}
+        isActive={currentPlayer === 1}
+        perspective={perspective}
+      />
+      <div className="flex flex-col items-center justify-center gap-0.5 px-4 py-2">
         <TurnClock
+          player={currentPlayer}
           durationSeconds={turnSeconds}
           delayMs={TURN_PAUSE_MS}
           secondsLeft={secondsLeft}
           resetKey={turn}
         />
-        <PlayerTag
-          player={2}
-          wins={wins[2]}
-          isActive={currentPlayer === 2}
-          perspective={perspective}
-        />
+        <span className="hidden text-xs text-muted-foreground sm:block">{`Turn ${turn}`}</span>
       </div>
-      <div className="flex h-5 items-center justify-center text-sm text-muted-foreground">
-        {`Turn ${turn}`}
-      </div>
+      <PlayerTag
+        player={2}
+        wins={wins[2]}
+        isActive={currentPlayer === 2}
+        perspective={perspective}
+      />
     </div>
   );
 }

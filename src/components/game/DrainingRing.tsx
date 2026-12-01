@@ -1,16 +1,25 @@
 import { useEffect, useRef } from "react";
 
+import { Player } from "@/types/HexTile";
+
 /** The size of the clock's drawing area, in `viewBox` units. Used by `TurnClock`. */
 export const CLOCK_SIZE = 48;
 export const CLOCK_CENTER = CLOCK_SIZE / 2;
 
 /** The radius and thickness of the ring, in `viewBox` units. */
 export const RING_RADIUS = 20;
-export const RING_STROKE_WIDTH = 4;
+export const RING_STROKE_WIDTH = 2;
 
 const CIRCUMFERENCE = 2 * Math.PI * RING_RADIUS;
 
+const STROKE_CLASS: Record<Player, string> = {
+  1: "stroke-player-1",
+  2: "stroke-player-2",
+};
+
 type DrainingRingProps = {
+  /** The current player. */
+  player: Player;
   durationSeconds: number;
   /** How long the ring stays full before it starts to drain. */
   delayMs: number;
@@ -23,6 +32,7 @@ type DrainingRingProps = {
 
 /** The ring of the turn clock draining over the turn. */
 export default function DrainingRing({
+  player,
   durationSeconds,
   delayMs,
   running,
@@ -66,7 +76,7 @@ export default function DrainingRing({
       fill="none"
       strokeWidth={RING_STROKE_WIDTH}
       strokeDasharray={CIRCUMFERENCE}
-      className={isLow ? "stroke-foreground" : "stroke-muted-foreground"}
+      className={isLow ? "stroke-foreground" : STROKE_CLASS[player]}
     />
   );
 }

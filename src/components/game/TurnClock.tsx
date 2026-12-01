@@ -5,10 +5,14 @@ import DrainingRing, {
   RING_STROKE_WIDTH,
 } from "@/components/game/DrainingRing";
 
+import { Player } from "@/types/HexTile";
+
 /** The clock is drawn in a more noticeable way when less than this share of the full time is left. */
 const LOW_TIME_RATIO = 0.1;
 
 type TurnClockProps = {
+  /** The current player. */
+  player: Player;
   durationSeconds: number;
   /** Pause before the clock starts. */
   delayMs: number;
@@ -20,6 +24,7 @@ type TurnClockProps = {
 
 /** A ring and a number that count down the current turn. */
 export default function TurnClock({
+  player,
   durationSeconds,
   delayMs,
   secondsLeft,
@@ -33,7 +38,7 @@ export default function TurnClock({
 
   return (
     <div
-      className="relative flex size-14 items-center justify-center"
+      className="relative flex size-10 items-center justify-center sm:size-12"
       role="timer"
       aria-label="Time left in turn"
     >
@@ -47,10 +52,11 @@ export default function TurnClock({
           r={RING_RADIUS}
           fill="none"
           strokeWidth={RING_STROKE_WIDTH}
-          className="stroke-border"
+          className="stroke-foreground/10"
         />
         <DrainingRing
           key={resetKey}
+          player={player}
           durationSeconds={durationSeconds}
           delayMs={delayMs}
           running={hasDuration && secondsLeft !== null}
@@ -59,7 +65,7 @@ export default function TurnClock({
         />
       </svg>
       <span
-        className={`relative font-mono text-lg tabular-nums ${
+        className={`relative font-mono text-sm tabular-nums sm:text-base ${
           isLow ? "font-semibold text-foreground" : "text-muted-foreground"
         }`}
       >
