@@ -21,6 +21,7 @@ export default function TurnTimeSelect({ mode }: TurnTimeSelectProps) {
 
   return (
     <SegmentedControl
+      plain
       label="Turn time"
       options={OPTIONS}
       value={turnSeconds}

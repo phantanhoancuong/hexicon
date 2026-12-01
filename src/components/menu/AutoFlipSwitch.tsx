@@ -14,7 +14,8 @@ export default function AutoFlipSwitch() {
 
   return (
     <Toggle
-      label="AUTO FLIP"
+      plain
+      label="Auto flip"
       description="Flips the screen on player 2's turn."
       checked={flip}
       onChange={setFlip}
