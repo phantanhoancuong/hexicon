@@ -1,9 +1,7 @@
+import { HEX_CLIP } from "@/components/game/HexTile";
 import { Icon } from "@/components/ui";
 import { crown } from "@/icons";
 import { CAPTURABLE_CLASS, STATUS_CLASS } from "@/lib/tileStyles";
-
-const HEX_CLIP =
-  "polygon(25% 0%, 75% 0%, 100% 50%, 75% 100%, 25% 100%, 0% 50%)";
 
 const HEX_WIDTH = 3;
 const HEX_HEIGHT = HEX_WIDTH * (Math.sqrt(3) / 2);

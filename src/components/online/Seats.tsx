@@ -1,3 +1,5 @@
+import { HEX_CLIP } from "@/components/game/HexTile";
+
 import { PLAYERS } from "@/game/constants";
 import { playerName } from "@/game/names";
 
@@ -10,8 +12,7 @@ type SeatsProps = {
   onChoose: (side: Player | null) => void;
 };
 
-const HEX_CLASS =
-  "inline-block aspect-[1.1547] w-6 shrink-0 [clip-path:polygon(25%_0%,75%_0%,100%_50%,75%_100%,25%_100%,0%_50%)]";
+const HEX_CLASS = "inline-block aspect-[1.1547] w-6 shrink-0";
 
 const SIDE_COLOR_CLASS: Record<Player, string> = {
   1: "bg-player-1",
@@ -28,6 +29,7 @@ function SideHex({ side, dim = false }: { side: Player; dim?: boolean }) {
     <span
       aria-hidden
       className={`${HEX_CLASS} ${SIDE_COLOR_CLASS[side]} ${dim ? "opacity-60" : ""}`}
+      style={{ clipPath: HEX_CLIP }}
     />
   );
 }
@@ -94,7 +96,11 @@ export default function Seats({ self, opponent, onChoose }: SeatsProps) {
           <span className="flex min-h-5.25 items-center gap-2 text-sm text-muted-foreground">
             {seated === null ? (
               <>
-                <span aria-hidden className={`${HEX_CLASS} bg-foreground/10`} />
+                <span
+                  aria-hidden
+                  className={`${HEX_CLASS} bg-foreground/10`}
+                  style={{ clipPath: HEX_CLIP }}
+                />
                 <span className="sr-only">Empty seat</span>
               </>
             ) : seated.side === null ? (
