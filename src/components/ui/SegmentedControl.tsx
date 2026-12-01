@@ -8,7 +8,6 @@ type SegmentedControlProps<T extends string | number> = {
   label: string;
   badge?: string;
   description?: string;
-  card?: boolean;
   inline?: boolean;
   plain?: boolean;
   disabled?: boolean;
@@ -21,7 +20,6 @@ export default function SegmentedControl<T extends string | number>({
   label,
   badge,
   description,
-  card = false,
   inline = false,
   plain = false,
   disabled,
@@ -38,9 +36,7 @@ export default function SegmentedControl<T extends string | number>({
           ? "min-h-14 items-center justify-between gap-4 rounded-md border border-border bg-surface px-4"
           : plain
             ? "flex-wrap content-center items-center gap-x-4 gap-y-2 py-3"
-            : card
-              ? "flex-col gap-3 rounded-md bg-foreground/10 p-3"
-              : "flex-col gap-1.5"
+            : "flex-col gap-1.5"
       }`}
     >
       <div className={`flex flex-col gap-0.5 ${plain ? "w-36" : ""}`}>
@@ -50,7 +46,7 @@ export default function SegmentedControl<T extends string | number>({
             className={
               inline
                 ? "font-semibold"
-                : card || plain
+                : plain
                   ? "text-sm font-semibold tracking-wide"
                   : "text-xs font-semibold tracking-wide text-muted-foreground uppercase"
             }

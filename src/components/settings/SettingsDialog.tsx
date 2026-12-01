@@ -1,10 +1,9 @@
 "use client";
 
-import { useRef } from "react";
+import { type ReactNode, useRef } from "react";
 
 import ColorPreview from "@/components/settings/ColorPreview";
 import {
-  Button,
   Dialog,
   Icon,
   SegmentedControl,
@@ -26,6 +25,20 @@ const THEMES = [
   { value: "light", label: "Light" },
   { value: "dark", label: "Dark" },
 ] as const;
+
+/** A titled group of settings, with a divider between them. */
+function Section({ title, children }: { title: string; children: ReactNode }) {
+  return (
+    <section>
+      <h3 className="pt-3.5 pb-2.5 text-xs font-semibold tracking-widest text-muted-foreground">
+        {title}
+      </h3>
+      <div className="divide-y divide-foreground/10 border-t border-foreground/10">
+        {children}
+      </div>
+    </section>
+  );
+}
 
 type SettingsDialogProps = {
   onClose: () => void;
@@ -79,58 +92,63 @@ export default function SettingsDialog({ onClose }: SettingsDialogProps) {
             </button>
           </div>
           <div className="flex flex-col gap-3">
-            <Slider
-              label="VOLUME"
-              value={volume}
-              min={0}
-              max={100}
-              step={VOLUME_STEP}
-              format={(value) => (value === 0 ? "OFF" : `${value}%`)}
-              leading={
-                <button
-                  type="button"
-                  onClick={handleMuteToggle}
-                  aria-pressed={muted}
-                  aria-label="Mute"
-                  className="flex size-8 shrink-0 cursor-pointer items-center justify-center rounded-md text-foreground hover:bg-foreground/10"
-                >
-                  <Icon
-                    src={
-                      muted
-                        ? volumeMuted
-                        : volume <= 50
-                          ? volumeLow
-                          : volumeHigh
-                    }
-                    className="size-6"
-                  />
-                </button>
-              }
-              onChange={handleVolumeChange}
-              onCommit={(value) => playSound("select", 0, value / 100)}
-            />
-            <SegmentedControl
-              card
-              label="THEME"
-              options={THEMES}
-              value={currentTheme}
-              onChange={setTheme}
-            />
-            <Toggle
-              label="COLOR-BLIND MODE"
-              description="Changes the tile colors to be easier to tell apart for color blind people."
-              checked={colorBlind}
-              onChange={setColorBlind}
-            />
-            <ColorPreview />
+            <Section title="SOUND">
+              <Slider
+                plain
+                label="Volume"
+                value={volume}
+                min={0}
+                max={100}
+                step={VOLUME_STEP}
+                format={(value) => (value === 0 ? "OFF" : `${value}%`)}
+                leading={
+                  <button
+                    type="button"
+                    onClick={handleMuteToggle}
+                    aria-pressed={muted}
+                    aria-label="Mute"
+                    className="flex size-8 shrink-0 cursor-pointer items-center justify-center rounded-md text-foreground hover:bg-foreground/10"
+                  >
+                    <Icon
+                      src={
+                        muted
+                          ? volumeMuted
+                          : volume <= 50
+                            ? volumeLow
+                            : volumeHigh
+                      }
+                      className="size-6"
+                    />
+                  </button>
+                }
+                onChange={handleVolumeChange}
+                onCommit={(value) => playSound("select", 0, value / 100)}
+              />
+            </Section>
+            <Section title="APPEARANCE">
+              <SegmentedControl
+                plain
+                label="Theme"
+                options={THEMES}
+                value={currentTheme}
+                onChange={setTheme}
+              />
+              <div>
+                <Toggle
+                  plain
+                  label="Color-blind mode"
+                  description="Changes the tile colors to be easier to tell apart for color blind people."
+                  checked={colorBlind}
+                  onChange={setColorBlind}
+                />
+                <ColorPreview />
+              </div>
+            </Section>
           </div>
-          <Button
-            variant="secondary"
-            className="w-full font-mono text-sm"
-            onClick={closeDialog}
-          >
-            CLOSE
-          </Button>
+          <p className="rounded-md bg-foreground/10 p-3 text-xs text-muted-foreground">
+            Looking for turn time or bot difficulty? Those are on the menu,
+            saved for each mode.
+          </p>
         </>
       )}
     </Dialog>

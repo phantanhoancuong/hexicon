@@ -32,9 +32,12 @@ const GROUPS: { label: string; tiles: [Sample, Sample] }[] = [
 
 export default function ColorPreview() {
   return (
-    <ul className="flex justify-around" aria-label="Color preview">
+    <ul
+      className="flex flex-wrap gap-x-6 gap-y-3 pb-3"
+      aria-label="Color preview"
+    >
       {GROUPS.map(({ label, tiles }) => (
-        <li key={label} className="flex flex-col items-center gap-2">
+        <li key={label} className="flex items-center gap-2.5 whitespace-nowrap">
           <div
             aria-hidden="true"
             className="relative"
