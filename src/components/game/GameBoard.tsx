@@ -132,18 +132,20 @@ export default function GameBoard({
         />
 
         <div className="w-full shrink-0">
-          <WordDisplay word={word} isValid={showPlayed || selectedIsValid} />
+          <WordDisplay word={word} isValid={showPlayed || selectedIsValid}>
+            {!footer && (
+              <Button
+                className="w-full shrink-0 sm:w-auto sm:min-w-28"
+                onClick={onSubmit}
+                disabled={!canPlay || !selectedIsValid}
+              >
+                SUBMIT
+              </Button>
+            )}
+          </WordDisplay>
         </div>
 
-        {footer ?? (
-          <Button
-            className="w-full shrink-0"
-            onClick={onSubmit}
-            disabled={!canPlay || !selectedIsValid}
-          >
-            SUBMIT
-          </Button>
-        )}
+        {footer}
       </div>
     </div>
   );
