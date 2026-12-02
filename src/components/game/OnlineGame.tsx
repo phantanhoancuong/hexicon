@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 
-import GameBoard, { type PlayedWord } from "@/components/game/GameBoard";
+import GameBoard from "@/components/game/GameBoard";
 import GameResult from "@/components/game/GameResult";
 import { Button } from "@/components/ui";
 
@@ -62,13 +62,6 @@ export default function OnlineGame({
   const play = useSounds();
   const soundedTurn = useRef(turn);
 
-  const playedEvent = events.find((event) => event.type === "played");
-  const played: PlayedWord | undefined = playedEvent && {
-    player: playedEvent.player,
-    word: playedEvent.word,
-    keys: playedEvent.keys,
-  };
-
   const perspective: Perspective = { kind: "online", you };
   const result = getGameResult(grid);
   const isMyTurn = currentPlayer === you && !result.over && connected;
@@ -127,7 +120,6 @@ export default function OnlineGame({
       events={events}
       perspective={perspective}
       isValidWord={isValidWord}
-      played={played}
       canPlay={isMyTurn}
       flipped={false}
       gameOver={
