@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { usePathname } from "next/navigation";
 
 import { Icon } from "@/components/ui";
 import { help } from "@/icons";
@@ -10,8 +11,11 @@ import { useMounted } from "@/hooks/useMounted";
 import { useHelpSeen } from "@/lib/tutorialProgress";
 
 export default function HelpLink() {
+  const pathname = usePathname();
   const mounted = useMounted();
   const [helpSeen] = useHelpSeen();
+
+  if (pathname.startsWith("/play/")) return null;
 
   return (
     <Link
