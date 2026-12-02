@@ -23,7 +23,7 @@ export const THREATENED_CLASS: Record<Player, string> = {
   2: "bg-player-2-soft text-slate-900",
 };
 
-/** A player's solid color, used for the bar in `PlayerTag` and the winner badge in `GameOverDialog`. */
+/** A player's solid color, used for the marker in `PlayerTag` and the winner marker in `GameResult`. */
 export const PLAYER_TAG_CLASS: Record<Player, string> = {
   1: "bg-player-1 text-player-1-foreground",
   2: "bg-player-2 text-player-2-foreground",

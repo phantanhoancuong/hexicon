@@ -55,7 +55,7 @@ export default function Dialog({
       }`}
     >
       <div
-        className={`flex flex-col rounded-xl border border-border bg-surface p-6 ${className}`}
+        className={`flex flex-col rounded-xl border border-border bg-card p-6 ${className}`}
       >
         {typeof children === "function" ? children(requestClose) : children}
       </div>

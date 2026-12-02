@@ -15,6 +15,7 @@ export default function DifficultySelect() {
 
   return (
     <SegmentedControl
+      plain
       label="Bot difficulty"
       options={OPTIONS}
       value={difficulty}

@@ -5,6 +5,7 @@ import { type ReactNode, useId } from "react";
 type SliderProps = {
   label: string;
   description?: string;
+  plain?: boolean;
   value: number;
   min: number;
   max: number;
@@ -18,6 +19,7 @@ type SliderProps = {
 export default function Slider({
   label,
   description,
+  plain = false,
   value,
   min,
   max,
@@ -38,7 +40,11 @@ export default function Slider({
   const position = (i: number): string => `${(i / notches) * 100}%`;
 
   return (
-    <div className="flex w-full flex-col gap-3 rounded-md bg-foreground/10 p-3">
+    <div
+      className={`flex w-full flex-col gap-3 ${
+        plain ? "py-3" : "rounded-md bg-foreground/10 p-3"
+      }`}
+    >
       <div className="flex flex-col gap-0.5">
         <div className="flex items-baseline justify-between gap-3">
           <span id={labelId} className="text-sm font-semibold tracking-wide">

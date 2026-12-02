@@ -47,14 +47,7 @@ export default function JoinRoom() {
   };
 
   return (
-    <form onSubmit={handleJoin} className="flex flex-col gap-3">
-      <label
-        htmlFor="room-code"
-        className="text-sm font-semibold tracking-wide text-muted-foreground"
-      >
-        JOIN A FRIEND
-      </label>
-
+    <form onSubmit={handleJoin} className="flex flex-col gap-3 py-3">
       <div className="relative">
         <div className="flex gap-2" aria-hidden="true">
           {SLOT_INDEXES.map((index) => (

@@ -2,8 +2,8 @@
 
 import { useEffect, useRef, useState } from "react";
 
-import GameBoard, { type PlayedWord } from "@/components/game/GameBoard";
-import GameOverDialog from "@/components/game/GameOverDialog";
+import GameBoard from "@/components/game/GameBoard";
+import GameResult from "@/components/game/GameResult";
 import { Button } from "@/components/ui";
 
 import { getGameResult, isSelectable } from "@/game/grid";
@@ -62,13 +62,6 @@ export default function OnlineGame({
   const play = useSounds();
   const soundedTurn = useRef(turn);
 
-  const playedEvent = events.find((event) => event.type === "played");
-  const played: PlayedWord | undefined = playedEvent && {
-    player: playedEvent.player,
-    word: playedEvent.word,
-    keys: playedEvent.keys,
-  };
-
   const perspective: Perspective = { kind: "online", you };
   const result = getGameResult(grid);
   const isMyTurn = currentPlayer === you && !result.over && connected;
@@ -115,51 +108,43 @@ export default function OnlineGame({
   };
 
   return (
-    <>
-      <GameBoard
-        grid={grid}
-        selectedKeys={isTheirTurn ? new Set(opponentSelection) : selectedKeys}
-        currentPlayer={currentPlayer}
-        wins={wins}
-        turn={turn}
-        secondsLeft={secondsLeft}
-        turnSeconds={room.turnSeconds}
-        status={status}
-        events={events}
-        perspective={perspective}
-        isValidWord={isValidWord}
-        played={played}
-        canPlay={isMyTurn}
-        flipped={false}
-        onSelect={handleSelect}
-        onSubmit={handleSubmit}
-      />
-
-      {result.over && (
-        <GameOverDialog winner={result.winner} perspective={perspective}>
-          <p
-            role="status"
-            className="min-h-5 text-center text-sm text-muted-foreground"
+    <GameBoard
+      grid={grid}
+      selectedKeys={isTheirTurn ? new Set(opponentSelection) : selectedKeys}
+      currentPlayer={result.over ? result.winner : currentPlayer}
+      wins={wins}
+      turn={turn}
+      secondsLeft={secondsLeft}
+      turnSeconds={room.turnSeconds}
+      status={status}
+      events={events}
+      perspective={perspective}
+      isValidWord={isValidWord}
+      canPlay={isMyTurn}
+      flipped={false}
+      gameOver={
+        result.over && (
+          <GameResult
+            winner={result.winner}
+            perspective={perspective}
+            note={describeRematch(room)}
           >
-            {describeRematch(room)}
-          </p>
-          <Button
-            autoFocus
-            className="w-full"
-            disabled={room.self.ready}
-            onClick={onPlayAgain}
-          >
-            PLAY AGAIN
-          </Button>
-          <button
-            type="button"
-            onClick={onLeave}
-            className="cursor-pointer text-sm text-muted-foreground underline underline-offset-4 hover:text-foreground"
-          >
-            Leave room
-          </button>
-        </GameOverDialog>
-      )}
-    </>
+            <Button variant="secondary" onClick={onLeave}>
+              LEAVE ROOM
+            </Button>
+            <Button
+              autoFocus
+              className="flex-1 sm:min-w-28 sm:flex-none"
+              disabled={room.self.ready}
+              onClick={onPlayAgain}
+            >
+              PLAY AGAIN
+            </Button>
+          </GameResult>
+        )
+      }
+      onSelect={handleSelect}
+      onSubmit={handleSubmit}
+    />
   );
 }
