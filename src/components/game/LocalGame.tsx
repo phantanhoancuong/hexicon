@@ -3,7 +3,7 @@
 import { useState } from "react";
 
 import GameBoard from "@/components/game/GameBoard";
-import GameOverDialog from "@/components/game/GameOverDialog";
+import GameResult from "@/components/game/GameResult";
 import { Button } from "@/components/ui";
 
 import { chooseMove } from "@/game/bot";
@@ -164,32 +164,35 @@ export default function LocalGame({ botPlayer }: LocalGameProps) {
   };
 
   return (
-    <>
-      <GameBoard
-        grid={grid}
-        selectedKeys={selectedKeys}
-        currentPlayer={currentPlayer}
-        wins={wins}
-        turn={turn}
-        secondsLeft={secondsLeft}
-        turnSeconds={turnSeconds}
-        status={status}
-        events={events}
-        perspective={perspective}
-        isValidWord={isValidWord}
-        canPlay={!result.over && !isBotTurn}
-        flipped={isFlipped}
-        onSelect={handleSelect}
-        onSubmit={handleSubmit}
-      />
-
-      {result.over && (
-        <GameOverDialog winner={result.winner} perspective={perspective}>
-          <Button autoFocus onClick={resetGame}>
-            PLAY AGAIN
-          </Button>
-        </GameOverDialog>
-      )}
-    </>
+    <GameBoard
+      grid={grid}
+      selectedKeys={selectedKeys}
+      currentPlayer={result.over ? result.winner : currentPlayer}
+      wins={wins}
+      turn={turn}
+      secondsLeft={secondsLeft}
+      turnSeconds={turnSeconds}
+      status={status}
+      events={events}
+      perspective={perspective}
+      isValidWord={isValidWord}
+      canPlay={!result.over && !isBotTurn}
+      flipped={isFlipped}
+      gameOver={
+        result.over && (
+          <GameResult winner={result.winner} perspective={perspective}>
+            <Button
+              autoFocus
+              className="flex-1 sm:min-w-28 sm:flex-none"
+              onClick={resetGame}
+            >
+              PLAY AGAIN
+            </Button>
+          </GameResult>
+        )
+      }
+      onSelect={handleSelect}
+      onSubmit={handleSubmit}
+    />
   );
 }

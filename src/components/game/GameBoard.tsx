@@ -44,6 +44,7 @@ type GameBoardProps = {
   notice?: string;
   tileClassName?: (key: string) => string;
   footer?: ReactNode;
+  gameOver?: ReactNode;
   onSelect: (coord: HexCoord) => void;
   onSubmit: () => void;
 };
@@ -54,7 +55,7 @@ type GameBoardProps = {
  * 2. Notices
  * 3. Game grid
  * 4. Selected word
- * 5. Submit button
+ * 5. Submit button, or the result once the game has ended
  */
 export default function GameBoard({
   grid,
@@ -74,6 +75,7 @@ export default function GameBoard({
   notice,
   tileClassName,
   footer,
+  gameOver,
   onSelect,
   onSubmit,
 }: GameBoardProps) {
@@ -131,21 +133,27 @@ export default function GameBoard({
           onSelect={onSelect}
         />
 
-        <div className="w-full shrink-0">
-          <WordDisplay word={word} isValid={showPlayed || selectedIsValid}>
-            {!footer && (
-              <Button
-                className="w-full shrink-0 sm:w-auto sm:min-w-28"
-                onClick={onSubmit}
-                disabled={!canPlay || !selectedIsValid}
-              >
-                SUBMIT
-              </Button>
-            )}
-          </WordDisplay>
-        </div>
+        {gameOver ? (
+          <div className="w-full shrink-0">{gameOver}</div>
+        ) : (
+          <>
+            <div className="w-full shrink-0">
+              <WordDisplay word={word} isValid={showPlayed || selectedIsValid}>
+                {!footer && (
+                  <Button
+                    className="w-full shrink-0 sm:w-auto sm:min-w-28"
+                    onClick={onSubmit}
+                    disabled={!canPlay || !selectedIsValid}
+                  >
+                    SUBMIT
+                  </Button>
+                )}
+              </WordDisplay>
+            </div>
 
-        {footer}
+            {footer}
+          </>
+        )}
       </div>
     </div>
   );
