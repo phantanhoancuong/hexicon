@@ -29,6 +29,7 @@ type HexGridProps = {
   /** Keys of the enemy tiles that would turn `neutral` on submit. */
   neutralizedKeys: Set<string>;
   tileClassName?: (key: string) => string;
+  gameOver?: boolean;
   onSelect: (coord: HexCoord) => void;
 };
 
@@ -62,6 +63,7 @@ export default function HexGrid({
   currentPlayer,
   neutralizedKeys,
   tileClassName,
+  gameOver,
   onSelect,
 }: HexGridProps) {
   return (
@@ -86,6 +88,7 @@ export default function HexGrid({
                     currentPlayer,
                     neutralizedKeys.has(key),
                   )} ${tileClassName?.(key) ?? ""}`}
+                  disabled={gameOver}
                   onSelect={onSelect}
                 />
               );

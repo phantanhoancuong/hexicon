@@ -92,15 +92,21 @@ type HexTileProps = {
   tile: HexTileData;
   /** Tailwind classes for the tile's background and text color. */
   colorClass: string;
+  disabled?: boolean;
   /** Called with the tile's coordinate when it is clicked. */
   onSelect: (coord: HexCoord) => void;
 };
 
 /** One clickable hexagon tile on the grid. */
-export default function HexTile({ tile, colorClass, onSelect }: HexTileProps) {
+export default function HexTile({
+  tile,
+  colorClass,
+  disabled,
+  onSelect,
+}: HexTileProps) {
   return (
     <button
-      className={`${colorClass} ${tile.status === "neutral" ? `cursor-pointer` : ``} flex items-center justify-center transition select-none`}
+      className={`${colorClass} ${tile.status === "neutral" ? `enabled:cursor-pointer` : ``} flex items-center justify-center transition select-none`}
       style={{
         width: HEX_WIDTH,
         height: HEX_HEIGHT,
@@ -108,6 +114,7 @@ export default function HexTile({ tile, colorClass, onSelect }: HexTileProps) {
         fontSize: "calc(var(--hex-w) * 0.4)",
       }}
       data-key={coordToKey(tile.coord)}
+      disabled={disabled}
       onClick={() => onSelect(tile.coord)}
       aria-label={tile.isCapital ? `Player ${tile.status} capital` : undefined}
     >

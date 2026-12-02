@@ -130,6 +130,7 @@ export default function GameBoard({
           currentPlayer={shownPlayer}
           neutralizedKeys={neutralizedKeys}
           tileClassName={tileClassName}
+          gameOver={Boolean(gameOver)}
           onSelect={onSelect}
         />
 
