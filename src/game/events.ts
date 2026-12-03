@@ -24,6 +24,10 @@ const describeEvent = (event: GameEvent, perspective?: Perspective): string => {
       return `${name(event.player)} played ${event.word}`;
     case "capital-captured":
       return `Capital captured, ${nameMid(event.captor)} ${verb(event.captor, "go", "goes")} again`;
+    case "bomb":
+      return event.cleared === 0
+        ? `${name(event.player)} captured the bomb`
+        : `${name(event.player)} captured the bomb and cleared ${event.cleared} ${event.cleared === 1 ? "tile" : "tiles"}`;
     case "capital-reformed":
       return `${name(event.player)} ${verb(event.player, "get", "gets")} a new capital`;
     case "redeal":
@@ -36,6 +40,7 @@ const describeEvent = (event: GameEvent, perspective?: Perspective): string => {
 const PRIORITY: GameEvent["type"][] = [
   "redeal",
   "capital-captured",
+  "bomb",
   "played",
   "timeout",
   "pass",

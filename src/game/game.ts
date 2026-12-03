@@ -8,6 +8,7 @@ import {
   initHexGrid,
   isSelectable,
   nextPlayer,
+  placeBomb,
   reformCapital,
   resolveSubmit,
 } from "@/game/grid";
@@ -29,10 +30,14 @@ type TurnStart = Pick<GameState, "grid" | "pendingCapitals" | "events">;
  * Creates the default state of a new match (the neutral tiles don't have any letters yet).
  *
  * @param starter - The player who moves first. Defaults to the first player.
+ * @param bombs - Whether the game has a bomb tile. Defaults to off.
  * @returns The starting state.
  */
-export const createGameState = (starter: Player = PLAYERS[0]): GameState => ({
-  grid: initHexGrid(),
+export const createGameState = (
+  starter: Player = PLAYERS[0],
+  bombs = false,
+): GameState => ({
+  grid: bombs ? placeBomb(initHexGrid()) : initHexGrid(),
   turn: 1,
   currentPlayer: starter,
   starter,
@@ -40,6 +45,7 @@ export const createGameState = (starter: Player = PLAYERS[0]): GameState => ({
   pendingCapitals: [],
   firstPasser: null,
   events: [],
+  bombs,
 });
 
 /**
@@ -70,7 +76,7 @@ export const nextGame = (
   const starter = alternate ? nextPlayer(state.starter) : state.starter;
 
   return {
-    ...dealState(createGameState(starter), dictionary),
+    ...dealState(createGameState(starter, state.bombs), dictionary),
     wins: state.wins,
   };
 };
@@ -108,7 +114,8 @@ const refuse = (reason: MoveError): MoveResult => ({ ok: false, reason });
  * 2. Captures the eligible tiles, and records a win if this move ends the game.
  * 3. Picks the next player.
  * 4. Gives that player a new capital if theirs was destroyed.
- * 5. Redeals the letters if no valid word can be played.
+ * 5. Places a new bomb if the bomb exploded (OPTIONAL).
+ * 6. Redeals the letters if no valid word can be played.
  *
  * @param state - The state before the move.
  * @param keys - Keys of the selected tiles, in word order.
@@ -137,7 +144,7 @@ const applySubmit = (
 
   const player = state.currentPlayer;
   const capturableKeys = getCapturableKeys(state.grid, selectedKeys, player);
-  const { grid, extraTurn, lostCapitalPlayers } = resolveSubmit(
+  const { grid, extraTurn, lostCapitalPlayers, bombCleared } = resolveSubmit(
     state.grid,
     selectedKeys,
     capturableKeys,
@@ -155,7 +162,11 @@ const applySubmit = (
     [...new Set([...state.pendingCapitals, ...lostCapitalPlayers])],
     nextToMove,
   );
-  const playableGrid = ensurePlayable(next.grid, dictionary);
+  const bombGrid =
+    state.bombs && bombCleared !== null && !result.over
+      ? placeBomb(next.grid)
+      : next.grid;
+  const playableGrid = ensurePlayable(bombGrid, dictionary);
 
   const events: GameEvent[] = [
     ...[...lostCapitalPlayers].map((loser): GameEvent => ({
@@ -165,7 +176,10 @@ const applySubmit = (
     })),
     ...next.events,
   ];
-  if (playableGrid !== next.grid) {
+  if (bombCleared !== null) {
+    events.push({ type: "bomb", player, cleared: bombCleared });
+  }
+  if (playableGrid !== bombGrid) {
     events.push({ type: "redeal", reason: "no-playable-word" });
   }
   events.push({ type: "played", player, word, keys });

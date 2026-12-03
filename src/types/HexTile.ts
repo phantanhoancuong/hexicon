@@ -13,5 +13,6 @@ export type HexTileData = {
   coord: HexCoord;
   character: string;
   isCapital: boolean;
+  isBomb?: boolean;
   status: TileStatus;
 };
