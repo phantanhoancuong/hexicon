@@ -3,7 +3,9 @@ import HexTile from "@/components/game/HexTile";
 import { coordToKey } from "@/game/hex";
 
 import {
+  BOMB_CLASS,
   CAPTURABLE_CLASS,
+  HIDDEN_BOMB_CLASS,
   SELECTED_CLASS,
   STATUS_CLASS,
   THREATENED_CLASS,
@@ -42,15 +44,18 @@ const getHighlight = (
   return capturableKeys.has(key) ? "capturable" : "selected";
 };
 
-/** Picks the color classes for a tile, by highlight first and then by owner. */
+/** Picks the color classes for a tile, by highlight first, then the bomb, and then by owner. */
 const getColorClass = (
   status: TileStatus,
   highlight: Highlight,
   player: Player,
   isNeutralized: boolean,
+  isBomb: boolean | undefined,
 ): string => {
   if (highlight === "capturable") return CAPTURABLE_CLASS[player];
   if (highlight === "selected") return SELECTED_CLASS;
+  if (isBomb)
+    return status === "uninitialized" ? HIDDEN_BOMB_CLASS : BOMB_CLASS;
   if (isNeutralized && typeof status === "number")
     return THREATENED_CLASS[status];
   return STATUS_CLASS[status];
@@ -87,6 +92,7 @@ export default function HexGrid({
                     highlight,
                     currentPlayer,
                     neutralizedKeys.has(key),
+                    tile.isBomb,
                   )} ${tileClassName?.(key) ?? ""}`}
                   disabled={gameOver}
                   onSelect={onSelect}
