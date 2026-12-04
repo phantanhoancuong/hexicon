@@ -11,6 +11,7 @@ import { Button, buttonClass, SegmentedControl } from "@/components/ui";
 
 import {
   DEFAULT_ALTERNATE,
+  DEFAULT_BOMBS,
   TURN_SECONDS,
   TURN_SECONDS_OPTIONS,
 } from "@/game/constants";
@@ -103,6 +104,7 @@ export default function OnlineRoom({ code }: { code: string }) {
     setReady,
     setAlternate,
     setTurnSeconds,
+    setBombs,
     submit,
     select,
     leave,
@@ -142,11 +144,12 @@ export default function OnlineRoom({ code }: { code: string }) {
       />
     );
 
-  const { self, opponent, alternate, turnSeconds } = room ?? {
+  const { self, opponent, alternate, turnSeconds, bombs } = room ?? {
     self: null,
     opponent: null,
     alternate: DEFAULT_ALTERNATE,
     turnSeconds: TURN_SECONDS,
+    bombs: DEFAULT_BOMBS,
   };
   const canReady =
     self !== null &&
@@ -154,7 +157,7 @@ export default function OnlineRoom({ code }: { code: string }) {
     !(opponent?.ready === true && opponent.side === self.side);
 
   return (
-    <div className="h-full w-full scrollbar-thin [scrollbar-color:var(--color-border)_transparent] scrollbar-gutter-both overflow-y-auto">
+    <div className="scrollbar-soft h-full w-full overflow-y-auto">
       <div className="mx-auto flex min-h-full w-full max-w-xs flex-col items-center justify-center gap-5 pb-12">
         <section className="flex w-full items-center justify-between gap-3 rounded-md bg-foreground/10 px-4 py-3">
           <div className="flex flex-col">
@@ -206,6 +209,21 @@ export default function OnlineRoom({ code }: { code: string }) {
                 value={turnSeconds}
                 disabled={self.ready}
                 onChange={setTurnSeconds}
+              />
+            </section>
+
+            <section
+              aria-label="Special tiles"
+              className="flex w-full flex-col gap-2"
+            >
+              <h2 className="text-xs font-semibold tracking-widest text-muted-foreground">
+                SPECIAL TILES
+              </h2>
+              <RoomSetting
+                label="Bomb tile"
+                checked={bombs}
+                disabled={self.ready}
+                onChange={setBombs}
               />
             </section>
 

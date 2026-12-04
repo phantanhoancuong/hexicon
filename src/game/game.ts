@@ -66,17 +66,19 @@ export const dealState = (
  * @param state - The state of the game that ended.
  * @param dictionary - Used to deal letters.
  * @param alternate - Whether the first move alternates between games. If not, the same player starts again.
+ * @param bombs - Whether the new game has a bomb tile.
  * @returns The state of the new game.
  */
 export const nextGame = (
   state: GameState,
   dictionary: Dictionary,
   alternate: boolean,
+  bombs = state.bombs,
 ): GameState => {
   const starter = alternate ? nextPlayer(state.starter) : state.starter;
 
   return {
-    ...dealState(createGameState(starter, state.bombs), dictionary),
+    ...dealState(createGameState(starter, bombs), dictionary),
     wins: state.wins,
   };
 };

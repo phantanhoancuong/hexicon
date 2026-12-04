@@ -5,6 +5,7 @@ import { useState, type ReactNode } from "react";
 
 import AlternateOption from "@/components/menu/AlternateOption";
 import AutoFlipSwitch from "@/components/menu/AutoFlipSwitch";
+import BombOption from "@/components/menu/BombOption";
 import CreateRoomButton from "@/components/menu/CreateRoomButton";
 import DifficultySelect from "@/components/menu/DifficultySelect";
 import FirstTimePrompt from "@/components/menu/FirstTimePrompt";
@@ -27,6 +28,7 @@ const MODE_BUTTONS: {
   icon: typeof group;
   heading: string;
   options: ReactNode;
+  special?: ReactNode;
 }[] = [
   {
     mode: "online",
@@ -47,6 +49,7 @@ const MODE_BUTTONS: {
         <AlternateOption mode="local" />
       </>
     ),
+    special: <BombOption mode="local" />,
   },
   {
     mode: "bot",
@@ -60,6 +63,7 @@ const MODE_BUTTONS: {
         <AlternateOption mode="bot" />
       </>
     ),
+    special: <BombOption mode="bot" />,
   },
 ];
 
@@ -74,11 +78,13 @@ export default function MenuPanel() {
   );
 
   return (
-    <div className={`flex w-full flex-col gap-4 ${mounted ? "" : "invisible"}`}>
+    <div
+      className={`flex min-h-0 w-full flex-col gap-4 ${mounted ? "" : "invisible"}`}
+    >
       <div
         role="group"
         aria-label="Game mode"
-        className="grid grid-cols-3 gap-2"
+        className="grid shrink-0 grid-cols-3 gap-2"
       >
         {MODE_BUTTONS.map(({ mode: buttonMode, label, icon }) => {
           const selected = buttonMode === mode;
@@ -101,37 +107,49 @@ export default function MenuPanel() {
         })}
       </div>
 
-      <div className="relative rounded-xl border border-foreground/10 bg-card px-4">
+      <div className="relative flex min-h-0 flex-col rounded-xl border border-foreground/10 bg-card">
         <span
           aria-hidden="true"
           className="absolute -top-2 size-3 -translate-x-1/2 rotate-45 border-t border-l border-foreground/10 bg-card transition-[left] duration-200 motion-reduce:transition-none"
           style={{ left: `${((selectedIndex * 2 + 1) / 6) * 100}%` }}
         />
-        <div className="grid">
-          {MODE_BUTTONS.map(({ mode: buttonMode, heading, options }) => (
-            <section
-              key={buttonMode}
-              aria-label={heading}
-              inert={buttonMode !== mode}
-              className={`col-start-1 row-start-1 flex flex-col transition-[opacity,visibility] duration-200 motion-reduce:transition-none ${
-                buttonMode === mode ? "opacity-100" : "invisible opacity-0"
-              }`}
-            >
-              <h2 className="pt-3.5 pb-2.5 text-xs font-semibold tracking-widest text-muted-foreground">
-                {heading}
-              </h2>
-              <div className="grid auto-rows-fr divide-y divide-foreground/10 border-t border-foreground/10">
-                {options}
-              </div>
-            </section>
-          ))}
+        <div className="scrollbar-soft grid min-h-0 overflow-y-auto px-4">
+          {MODE_BUTTONS.map(
+            ({ mode: buttonMode, heading, options, special }) => (
+              <section
+                key={buttonMode}
+                aria-label={heading}
+                inert={buttonMode !== mode}
+                className={`col-start-1 row-start-1 flex flex-col transition-[opacity,visibility] duration-200 motion-reduce:transition-none ${
+                  buttonMode === mode ? "opacity-100" : "invisible opacity-0"
+                }`}
+              >
+                <h2 className="pt-3.5 pb-2.5 text-xs font-semibold tracking-widest text-muted-foreground">
+                  {heading}
+                </h2>
+                <div className="grid auto-rows-fr divide-y divide-foreground/10 border-t border-foreground/10">
+                  {options}
+                </div>
+                {special && (
+                  <>
+                    <h2 className="border-t border-foreground/10 pt-3.5 pb-2.5 text-xs font-semibold tracking-widest text-muted-foreground">
+                      SPECIAL TILES
+                    </h2>
+                    <div className="grid auto-rows-fr divide-y divide-foreground/10 border-t border-foreground/10">
+                      {special}
+                    </div>
+                  </>
+                )}
+              </section>
+            ),
+          )}
         </div>
       </div>
 
       {mode === "online" ? (
         <CreateRoomButton />
       ) : (
-        <div className="flex flex-col gap-2">
+        <div className="flex shrink-0 flex-col gap-2">
           <Link
             href={`/play/${mode}`}
             onClick={(event) => {

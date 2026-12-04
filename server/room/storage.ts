@@ -1,5 +1,9 @@
 import type { TurnSeconds } from "@/game/constants";
-import { DEFAULT_ALTERNATE, TURN_SECONDS } from "@/game/constants";
+import {
+  DEFAULT_ALTERNATE,
+  DEFAULT_BOMBS,
+  TURN_SECONDS,
+} from "@/game/constants";
 
 import type { Sides } from "@server/room/lobby";
 import type { StoredGame } from "@server/room/turn";
@@ -47,6 +51,9 @@ export const createRoomStorage = (storage: DurableObjectStorage) => {
 
     /** If the player who goes first alternates between matches. */
     alternate: entry<boolean>("alternate", () => DEFAULT_ALTERNATE),
+
+    /** If the game has a bomb tile. */
+    bombs: entry<boolean>("bombs", () => DEFAULT_BOMBS),
 
     /** How long a turn lasts, in seconds. */
     turnSeconds: entry<TurnSeconds>("turnSeconds", () => TURN_SECONDS),

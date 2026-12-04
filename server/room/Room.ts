@@ -81,6 +81,7 @@ export class Room extends Server<Env> {
           parsed.token,
           parsed.alternate,
           parsed.turnSeconds,
+          parsed.bombs,
         );
         return;
       case "choose-side":
@@ -94,6 +95,9 @@ export class Room extends Server<Env> {
         return;
       case "set-turn-seconds":
         await this.setTurnSeconds(connection, parsed.turnSeconds);
+        return;
+      case "set-bombs":
+        await this.setBombs(connection, parsed.bombs);
         return;
       case "leave":
         await this.leave(connection);
@@ -155,12 +159,14 @@ export class Room extends Server<Env> {
    * @param token - The token from an earlier `welcome`, or `null` for a new player.
    * @param alternate - The player's ALTERNATE FIRST TURN setting if the client sent one. Used only for the first player in the room to set the room's setting.
    * @param turnSeconds - The player's turn time if the client sent one. Used only for the first player in the room to set the room's setting.
+   * @param bombs - The player's bomb tile setting if the client sent one. Used only for the first player in the room to set the room's setting.
    */
   private async join(
     connection: Connection,
     token: string | null,
     alternate?: boolean,
     turnSeconds?: TurnSeconds,
+    bombs?: boolean,
   ) {
     if (tokenOf(connection) !== null) {
       send(connection, { type: "error", reason: "invalid-message" });
@@ -188,6 +194,7 @@ export class Room extends Server<Env> {
         if (alternate !== undefined) await this.store.alternate.set(alternate);
         if (turnSeconds !== undefined)
           await this.store.turnSeconds.set(turnSeconds);
+        if (bombs !== undefined) await this.store.bombs.set(bombs);
       }
     }
 
@@ -292,6 +299,7 @@ export class Room extends Server<Env> {
         previous,
         getDictionary(),
         await this.store.alternate.get(),
+        await this.store.bombs.get(),
         turnMsFor(await this.store.turnSeconds.get()),
         Date.now(),
       ),
@@ -332,6 +340,22 @@ export class Room extends Server<Env> {
     if (this.requireToken(connection) === null) return;
 
     await this.changeRule(connection, turnSeconds, this.store.turnSeconds);
+  }
+
+  /**
+   * Sets whether the game has a bomb tile.
+   *
+   * Changing the value is refused during a game or while the player is ready.
+   *
+   * Changing the value successfully will unready every player in the room.
+   *
+   * @param connection - The connection that sent `set-bombs`.
+   * @param bombs - `true` if the game has a bomb tile.
+   */
+  private async setBombs(connection: Connection, bombs: boolean) {
+    if (this.requireToken(connection) === null) return;
+
+    await this.changeRule(connection, bombs, this.store.bombs);
   }
 
   /**
@@ -423,6 +447,7 @@ export class Room extends Server<Env> {
     const inGame = (await this.store.game.get()) !== null;
     const alternate = await this.store.alternate.get();
     const turnSeconds = await this.store.turnSeconds.get();
+    const bombs = await this.store.bombs.get();
     const joined = this.joined(closing);
     const connected = new Set(joined.map(({ token }) => token));
     const ready = this.readyTokens(closing);
@@ -444,6 +469,7 @@ export class Room extends Server<Env> {
         inGame,
         alternate,
         turnSeconds,
+        bombs,
       });
     }
   }

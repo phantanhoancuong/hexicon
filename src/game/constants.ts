@@ -70,6 +70,9 @@ export const TURN_SECONDS = 90;
 /** Default value for the setting whether the first player alternates between games. */
 export const DEFAULT_ALTERNATE = true;
 
+/** Default value for the setting whether the game has a bomb tile. */
+export const DEFAULT_BOMBS = false;
+
 /** How long a notice stays on screen. */
 export const NOTICE_MS = 4000;
 
