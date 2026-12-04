@@ -237,6 +237,39 @@ export const getBlastKeys = (
   );
 
 /**
+ * Finds the bomb tile among the tiles being captured.
+ *
+ * @param grid - Current hex grid state.
+ * @param capturableKeys - Keys of the tiles being captured.
+ * @returns The key of the bomb tile, or `undefined` if the capture does not include a bomb.
+ */
+const findCapturedBomb = (
+  grid: HexTileData[][],
+  capturableKeys: Set<string>,
+): string | undefined =>
+  [...capturableKeys].find((key) => getTile(grid, keyToCoord(key))!.isBomb);
+
+/**
+ * Finds the tiles that a capture would turn `neutral` by exploding the bomb.
+ *
+ * @param grid - Current hex grid state.
+ * @param capturableKeys - Keys of the tiles being captured.
+ * @param player - The player making the move.
+ * @returns Keys of the tiles that would become `neutral`.
+ */
+export const getBombBlastKeys = (
+  grid: HexTileData[][],
+  capturableKeys: Set<string>,
+  player: Player,
+): Set<string> => {
+  const bombKey = findCapturedBomb(grid, capturableKeys);
+
+  return bombKey === undefined
+    ? new Set<string>()
+    : getBlastKeys(grid, keyToCoord(bombKey), player);
+};
+
+/**
  * Applies a submitted move to a copy of the grid.
  *
  * Captured tiles go to `player`. Enemy and uninitialized tiles next to a captured tile become `neutral` with a new letter assigned. Selected tile but are not capturable also get a new letter assigned.
@@ -258,13 +291,8 @@ export const resolveSubmit = (
   const newGrid = grid.map((column) => [...column]);
   const lostCapitalPlayers = new Set<Player>();
 
-  const bombKey = [...capturableKeys].find(
-    (key) => getTile(grid, keyToCoord(key))!.isBomb,
-  );
-  const blastKeys =
-    bombKey === undefined
-      ? new Set<string>()
-      : getBlastKeys(grid, keyToCoord(bombKey), player);
+  const bombKey = findCapturedBomb(grid, capturableKeys);
+  const blastKeys = getBombBlastKeys(grid, capturableKeys, player);
   const neutralizedKeys = new Set([
     ...getNeutralizedKeys(grid, capturableKeys, player),
     ...blastKeys,
