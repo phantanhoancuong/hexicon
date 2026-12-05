@@ -14,7 +14,7 @@ export default function AlternateOption({ mode }: { mode: Mode }) {
     <Toggle
       plain
       label="Alternate first turn"
-      description="Players take turns going first between each new game."
+      description="Players alternate going first."
       checked={alternate}
       onChange={setAlternate}
     />

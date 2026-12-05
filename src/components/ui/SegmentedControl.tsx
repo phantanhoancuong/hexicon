@@ -31,15 +31,15 @@ export default function SegmentedControl<T extends string | number>({
 
   return (
     <div
-      className={`flex w-full ${
+      className={`w-full ${
         inline
-          ? "min-h-14 items-center justify-between gap-4 rounded-md border border-border bg-surface px-4"
+          ? "flex min-h-14 items-center justify-between gap-4 rounded-md border border-border bg-surface px-4"
           : plain
-            ? "flex-wrap content-center items-center gap-x-4 gap-y-2 py-3"
-            : "flex-col gap-1.5"
+            ? "flex flex-col gap-3 py-4"
+            : "flex flex-col gap-1.5"
       }`}
     >
-      <div className={`flex flex-col gap-0.5 ${plain ? "w-36" : ""}`}>
+      <div className="flex flex-col gap-0.5">
         <div className="flex items-center gap-2">
           <span
             id={headingId}
@@ -66,7 +66,7 @@ export default function SegmentedControl<T extends string | number>({
         role="group"
         aria-labelledby={headingId}
         className={`flex gap-1 rounded-md bg-foreground/10 p-1 ${
-          inline ? "" : plain ? "min-w-min flex-1 basis-60" : "w-full"
+          inline ? "" : "w-full"
         }`}
       >
         {options.map((option) => {

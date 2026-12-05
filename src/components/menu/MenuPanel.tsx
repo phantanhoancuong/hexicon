@@ -127,7 +127,7 @@ export default function MenuPanel() {
                 <h2 className="pt-3.5 pb-2.5 text-xs font-semibold tracking-widest text-muted-foreground">
                   {heading}
                 </h2>
-                <div className="grid auto-rows-fr divide-y divide-foreground/10 border-t border-foreground/10">
+                <div className="grid divide-y divide-foreground/10 border-t border-foreground/10">
                   {options}
                 </div>
                 {special && (
@@ -135,7 +135,7 @@ export default function MenuPanel() {
                     <h2 className="border-t border-foreground/10 pt-3.5 pb-2.5 text-xs font-semibold tracking-widest text-muted-foreground">
                       SPECIAL TILES
                     </h2>
-                    <div className="grid auto-rows-fr divide-y divide-foreground/10 border-t border-foreground/10">
+                    <div className="grid divide-y divide-foreground/10 border-t border-foreground/10">
                       {special}
                     </div>
                   </>
