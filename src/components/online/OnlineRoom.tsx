@@ -1,19 +1,15 @@
 "use client";
 
+import OnlineGame from "@/components/game/OnlineGame";
+import RoomLobby from "@/components/online/RoomLobby";
+import { buttonClass } from "@/components/ui";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useState } from "react";
-
-import OnlineGame from "@/components/game/OnlineGame";
-import RoomSetting from "@/components/online/RoomSetting";
-import Seats from "@/components/online/Seats";
-import { Button, buttonClass, SegmentedControl } from "@/components/ui";
 
 import {
   DEFAULT_ALTERNATE,
   DEFAULT_BOMBS,
   TURN_SECONDS,
-  TURN_SECONDS_OPTIONS,
 } from "@/game/constants";
 import { playerName } from "@/game/names";
 
@@ -25,14 +21,6 @@ import {
 } from "@/hooks/useOnlineRoom";
 
 import { normalizeRoomCode } from "@/online/roomCode";
-
-const TURN_TIME_OPTIONS = TURN_SECONDS_OPTIONS.map((seconds) => ({
-  value: seconds,
-  label: `${seconds}s`,
-}));
-
-/** How long "COPIED" stays on the button, in milliseconds. */
-const COPIED_MESSAGE_MS = 2000;
 
 /** Maps internal server error messages to readable messages for the players. */
 const ERROR_MESSAGE: Record<OnlineError, string> = {
@@ -64,8 +52,8 @@ const describeRoom = (
   ) {
     const side = playerName(self.side).toUpperCase();
     return opponent.ready
-      ? `Your opponent is ready as ${side}. Pick the other side to be ready.`
-      : `You both picked ${side}. Only one of you can be ready as ${side}.`;
+      ? `Your opponent is ready as ${side}. Pick the other side.`
+      : `You both picked ${side}. Only one of you can be ready.`;
   }
   return null;
 };
@@ -109,21 +97,10 @@ export default function OnlineRoom({ code }: { code: string }) {
     select,
     leave,
   } = useOnlineRoom(normalized);
-  const [copied, setCopied] = useState<boolean>(false);
-
   if (normalized === null)
     return <Problem message="You've entered an invalid room code." />;
   if (status === "closed" && error !== null)
     return <Problem message={ERROR_MESSAGE[error]} />;
-
-  /** Copies the room code to the clipboard and shows "COPIED" for a moment. */
-  const handleCopy = async (): Promise<void> => {
-    try {
-      await navigator.clipboard.writeText(normalized);
-      setCopied(true);
-      window.setTimeout(() => setCopied(false), COPIED_MESSAGE_MS);
-    } catch {}
-  };
 
   const handleLeave = (): void => {
     leave();
@@ -157,105 +134,21 @@ export default function OnlineRoom({ code }: { code: string }) {
     !(opponent?.ready === true && opponent.side === self.side);
 
   return (
-    <div className="scrollbar-soft h-full w-full overflow-y-auto">
-      <div className="mx-auto flex min-h-full w-full max-w-xs flex-col items-center justify-center gap-5 pb-12">
-        <section className="flex w-full items-center justify-between gap-3 rounded-md bg-foreground/10 px-4 py-3">
-          <div className="flex flex-col">
-            <span className="text-xs text-muted-foreground">Room code</span>
-            <span className="text-2xl font-semibold tracking-[0.18em]">
-              {normalized}
-            </span>
-          </div>
-          <Button
-            variant="secondary"
-            className="px-3 text-sm"
-            onClick={handleCopy}
-          >
-            {copied ? "COPIED" : "COPY"}
-          </Button>
-        </section>
-
-        {self !== null && (
-          <>
-            <section
-              aria-label="Players"
-              className="flex w-full flex-col gap-2"
-            >
-              <h2 className="text-xs font-semibold tracking-widest text-muted-foreground">
-                PLAYERS
-              </h2>
-              <div className="divide-y divide-border overflow-hidden rounded-md border border-border bg-surface">
-                <Seats self={self} opponent={opponent} onChoose={chooseSide} />
-              </div>
-            </section>
-
-            <section
-              aria-label="Room settings"
-              className="flex w-full flex-col gap-2"
-            >
-              <h2 className="text-xs font-semibold tracking-widest text-muted-foreground">
-                ROOM SETTINGS
-              </h2>
-              <RoomSetting
-                label="Alternate first turn"
-                checked={alternate}
-                disabled={self.ready}
-                onChange={setAlternate}
-              />
-              <SegmentedControl
-                inline
-                label="Turn time"
-                options={TURN_TIME_OPTIONS}
-                value={turnSeconds}
-                disabled={self.ready}
-                onChange={setTurnSeconds}
-              />
-            </section>
-
-            <section
-              aria-label="Special tiles"
-              className="flex w-full flex-col gap-2"
-            >
-              <h2 className="text-xs font-semibold tracking-widest text-muted-foreground">
-                SPECIAL TILES
-              </h2>
-              <RoomSetting
-                label="Bomb tile"
-                checked={bombs}
-                disabled={self.ready}
-                onChange={setBombs}
-              />
-            </section>
-
-            <div className="sticky bottom-0 z-10 -my-2 w-full bg-background py-2">
-              <Button
-                size="lg"
-                variant={self.ready ? "secondary" : "primary"}
-                className="w-full"
-                disabled={!self.ready && !canReady}
-                onClick={() => setReady(!self.ready)}
-              >
-                {self.ready ? "NOT READY" : "READY"}
-              </Button>
-            </div>
-          </>
-        )}
-
-        <p
-          role="status"
-          className="min-h-10 text-center text-sm text-muted-foreground"
-        >
-          {describeRoom(status, room)}
-        </p>
-
-        <button
-          type="button"
-          onClick={handleLeave}
-          className="cursor-pointer text-sm text-muted-foreground underline underline-offset-4 hover:text-foreground"
-        >
-          Leave room
-        </button>
-      </div>
-    </div>
+    <RoomLobby
+      code={normalized}
+      self={self}
+      opponent={opponent}
+      alternate={alternate}
+      turnSeconds={turnSeconds}
+      bombs={bombs}
+      canReady={canReady}
+      message={describeRoom(status, room)}
+      onChoose={chooseSide}
+      onAlternateChange={setAlternate}
+      onTurnSecondsChange={setTurnSeconds}
+      onBombsChange={setBombs}
+      onReadyChange={setReady}
+      onLeave={handleLeave}
+    />
   );
 }

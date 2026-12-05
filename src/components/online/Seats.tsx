@@ -35,13 +35,17 @@ function SideHex({ side, dim = false }: { side: Player; dim?: boolean }) {
 }
 
 function Status({ info }: { info: PlayerInfo }) {
-  if (info.ready)
-    return (
-      <span className="rounded-full bg-accent/15 px-3 py-1 text-sm font-semibold text-accent">
-        Ready
-      </span>
-    );
-  return <span className="text-sm text-muted-foreground">Not ready</span>;
+  return (
+    <span
+      className={`inline-flex h-7 items-center rounded px-2.5 text-xs font-semibold tracking-wide whitespace-nowrap uppercase ${
+        info.ready
+          ? "bg-accent text-accent-foreground"
+          : "bg-foreground/10 text-muted-foreground"
+      }`}
+    >
+      {info.ready ? "Ready" : "Not ready"}
+    </span>
+  );
 }
 
 export default function Seats({ self, opponent, onChoose }: SeatsProps) {
@@ -49,7 +53,7 @@ export default function Seats({ self, opponent, onChoose }: SeatsProps) {
 
   return (
     <>
-      <div className="flex flex-col gap-3 p-4">
+      <div className="flex flex-col gap-3 py-3">
         <div className="flex min-h-7 items-center justify-between gap-3">
           <span className="font-semibold">You</span>
           <Status info={self} />
@@ -68,7 +72,7 @@ export default function Seats({ self, opponent, onChoose }: SeatsProps) {
                 aria-pressed={picked}
                 disabled={self.ready}
                 onClick={() => onChoose(picked ? null : side)}
-                className={`flex h-14 cursor-pointer items-center justify-center gap-2.5 rounded-md border-2 text-sm font-semibold transition-colors disabled:cursor-not-allowed disabled:opacity-50 motion-reduce:transition-none ${
+                className={`flex h-12 min-w-0 cursor-pointer items-center justify-center gap-1.5 rounded-md border-2 px-1.5 text-sm font-semibold whitespace-nowrap transition-colors disabled:cursor-not-allowed disabled:opacity-50 motion-reduce:transition-none ${
                   picked
                     ? `${SIDE_PICKED_CLASS[side]} text-foreground`
                     : "border-border text-muted-foreground"
@@ -82,8 +86,8 @@ export default function Seats({ self, opponent, onChoose }: SeatsProps) {
         </div>
       </div>
 
-      <div className="flex items-center justify-between gap-3 p-4">
-        <div className="flex flex-col gap-1.5">
+      <div className="flex items-center justify-between gap-3 py-3">
+        <div className="flex min-w-0 flex-col gap-1.5">
           <span
             className={`flex items-center gap-2 font-semibold ${seated === null ? "text-muted-foreground" : ""}`}
           >
@@ -113,7 +117,11 @@ export default function Seats({ self, opponent, onChoose }: SeatsProps) {
             )}
           </span>
         </div>
-        {seated !== null && <Status info={seated} />}
+        {seated !== null && (
+          <span className="shrink-0">
+            <Status info={seated} />
+          </span>
+        )}
       </div>
     </>
   );
