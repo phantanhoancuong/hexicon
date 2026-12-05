@@ -10,6 +10,7 @@ export type GameState = {
   pendingCapitals: Player[];
   firstPasser: Player | null;
   events: GameEvent[];
+  bombs: boolean;
 };
 
 export type PassReason = "timeout" | "pass";

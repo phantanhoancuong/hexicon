@@ -1,9 +1,13 @@
 "use client";
 
+import { type StaticImageData } from "next/image";
+
 import Badge from "@/components/ui/Badge";
+import Icon from "@/components/ui/Icon";
 
 type ToggleProps = {
   label: string;
+  icon?: StaticImageData;
   badge?: string;
   description?: string;
   plain?: boolean;
@@ -14,6 +18,7 @@ type ToggleProps = {
 
 export default function Toggle({
   label,
+  icon,
   badge,
   description,
   plain = false,
@@ -30,13 +35,14 @@ export default function Toggle({
       onClick={() => onChange(!checked)}
       className={`flex w-full cursor-pointer items-center justify-between gap-3 text-left transition-colors disabled:cursor-not-allowed disabled:opacity-50 motion-reduce:transition-none ${
         plain
-          ? "py-3"
+          ? "min-h-20 py-3"
           : "rounded-md bg-foreground/10 p-3 not-disabled:hover:bg-foreground/15"
       }`}
     >
       <span className="flex flex-col gap-0.5">
         <span className="flex items-center gap-2">
           <span className="text-sm font-semibold tracking-wide">{label}</span>
+          {icon && <Icon src={icon} className="size-4" />}
           {badge && <Badge>{badge}</Badge>}
         </span>
         {description && (

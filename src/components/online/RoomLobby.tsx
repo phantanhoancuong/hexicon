@@ -1,0 +1,189 @@
+"use client";
+
+import { useState } from "react";
+
+import Seats from "@/components/online/Seats";
+import { Button, SegmentedControl, Toggle } from "@/components/ui";
+
+import {
+  BOMB_RADIUS,
+  TURN_SECONDS_OPTIONS,
+  type TurnSeconds,
+} from "@/game/constants";
+import type { Player } from "@/types/HexTile";
+import type { PlayerInfo } from "@/types/Online";
+
+import { explosion } from "@/icons";
+
+const TURN_TIME_OPTIONS = TURN_SECONDS_OPTIONS.map((seconds) => ({
+  value: seconds,
+  label: `${seconds}s`,
+}));
+
+/** How long "COPIED" stays on the button, in milliseconds. */
+const COPIED_MESSAGE_MS = 2000;
+
+const HEADING_CLASS =
+  "pt-3.5 pb-2.5 text-xs font-semibold tracking-widest text-muted-foreground";
+
+const ROWS_CLASS =
+  "grid divide-y divide-foreground/10 border-t border-foreground/10";
+
+type RoomLobbyProps = {
+  code: string;
+  /** `null` until the server has sent the state of the game room. */
+  self: PlayerInfo | null;
+  opponent: PlayerInfo | null;
+  alternate: boolean;
+  turnSeconds: TurnSeconds;
+  bombs: boolean;
+  canReady: boolean;
+  message: string | null;
+  onChoose: (side: Player | null) => void;
+  onAlternateChange: (alternate: boolean) => void;
+  onTurnSecondsChange: (seconds: TurnSeconds) => void;
+  onBombsChange: (bombs: boolean) => void;
+  onReadyChange: (ready: boolean) => void;
+  onLeave: () => void;
+};
+
+/** Screen where the players pick sides and settings before an online game. */
+export default function RoomLobby({
+  code,
+  self,
+  opponent,
+  alternate,
+  turnSeconds,
+  bombs,
+  canReady,
+  message,
+  onChoose,
+  onAlternateChange,
+  onTurnSecondsChange,
+  onBombsChange,
+  onReadyChange,
+  onLeave,
+}: RoomLobbyProps) {
+  const [copied, setCopied] = useState<boolean>(false);
+
+  const handleCopy = async (): Promise<void> => {
+    try {
+      await navigator.clipboard.writeText(code);
+      setCopied(true);
+      window.setTimeout(() => setCopied(false), COPIED_MESSAGE_MS);
+    } catch {}
+  };
+
+  return (
+    <div className="scrollbar-soft h-full w-full overflow-y-auto">
+      <div className="mx-auto flex min-h-full w-full max-w-sm flex-col items-center justify-center pb-12">
+        <div className="flex w-full flex-col gap-4">
+          <section className="flex shrink-0 flex-col rounded-xl border border-foreground/10 bg-card px-4">
+            <div className="flex items-center justify-between gap-3 py-2.5">
+              <div className="flex flex-col">
+                <span className="text-xs text-muted-foreground">Room code</span>
+                <span className="text-2xl font-semibold tracking-[0.18em]">
+                  {code}
+                </span>
+              </div>
+              <Button
+                variant="secondary"
+                className="px-3 text-sm"
+                onClick={handleCopy}
+              >
+                {copied ? "COPIED" : "COPY"}
+              </Button>
+            </div>
+
+            {self !== null && (
+              <div
+                role="group"
+                aria-label="Players"
+                className="flex flex-col border-t border-foreground/10"
+              >
+                <div className={ROWS_CLASS}>
+                  <Seats self={self} opponent={opponent} onChoose={onChoose} />
+                </div>
+              </div>
+            )}
+          </section>
+
+          {self !== null && (
+            <>
+              <div className="flex shrink-0 flex-col rounded-xl border border-foreground/10 bg-card">
+                <div className="grid px-4">
+                  <section aria-label="Room settings" className="flex flex-col">
+                    <h2 className={HEADING_CLASS}>ROOM SETTINGS</h2>
+                    <div className={ROWS_CLASS}>
+                      <SegmentedControl
+                        plain
+                        label="Turn time"
+                        options={TURN_TIME_OPTIONS}
+                        value={turnSeconds}
+                        disabled={self.ready}
+                        onChange={onTurnSecondsChange}
+                      />
+                      <Toggle
+                        plain
+                        label="Alternate first turn"
+                        description="Players alternate going first."
+                        checked={alternate}
+                        disabled={self.ready}
+                        onChange={onAlternateChange}
+                      />
+                    </div>
+                  </section>
+
+                  <section
+                    aria-label="Special tiles"
+                    className="flex flex-col border-t border-foreground/10"
+                  >
+                    <h2 className={HEADING_CLASS}>SPECIAL TILES</h2>
+                    <div className={ROWS_CLASS}>
+                      <Toggle
+                        plain
+                        icon={explosion}
+                        label="Bomb tile"
+                        description={`Capturing the bomb blasts enemy tiles within ${BOMB_RADIUS}\u00A0tiles.`}
+                        checked={bombs}
+                        disabled={self.ready}
+                        onChange={onBombsChange}
+                      />
+                    </div>
+                  </section>
+                </div>
+              </div>
+
+              <div className="sticky bottom-0 z-10 -my-2 w-full bg-background py-2">
+                <Button
+                  size="lg"
+                  variant={self.ready ? "secondary" : "primary"}
+                  className="w-full"
+                  disabled={!self.ready && !canReady}
+                  onClick={() => onReadyChange(!self.ready)}
+                >
+                  {self.ready ? "UNREADY" : "READY"}
+                </Button>
+              </div>
+            </>
+          )}
+
+          <p
+            role="status"
+            className="min-h-10 text-center text-sm text-muted-foreground"
+          >
+            {message}
+          </p>
+
+          <button
+            type="button"
+            onClick={onLeave}
+            className="cursor-pointer self-center text-sm text-muted-foreground underline underline-offset-4 hover:text-foreground"
+          >
+            Leave room
+          </button>
+        </div>
+      </div>
+    </div>
+  );
+}

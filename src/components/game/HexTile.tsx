@@ -6,7 +6,7 @@ import { Icon } from "@/components/ui";
 
 import { coordToKey } from "@/game/hex";
 
-import { crown } from "@/icons";
+import { crown, explosion } from "@/icons";
 
 import { HexCoord, HexTileData } from "@/types/HexTile";
 
@@ -88,6 +88,28 @@ const getLabel = (tile: HexTileData): ReactNode => {
   return "";
 };
 
+const getAriaLabel = (tile: HexTileData): string | undefined => {
+  if (tile.isCapital) return `Player ${tile.status} capital`;
+  if (tile.isBomb) return `Bomb ${tile.character}`.trim();
+  return undefined;
+};
+
+type BombProps = {
+  colorClass: string;
+  children: ReactNode;
+};
+
+function Bomb({ colorClass, children }: BombProps) {
+  return (
+    <span
+      className={`${colorClass} flex aspect-square w-full shrink-0 items-center justify-center`}
+      style={{ mask: `url("${explosion.src}") no-repeat center / contain` }}
+    >
+      {children}
+    </span>
+  );
+}
+
 type HexTileProps = {
   tile: HexTileData;
   /** Tailwind classes for the tile's background and text color. */
@@ -106,19 +128,23 @@ export default function HexTile({
 }: HexTileProps) {
   return (
     <button
-      className={`${colorClass} ${tile.status === "neutral" ? `enabled:cursor-pointer` : ``} flex items-center justify-center transition select-none`}
+      className={`${tile.isBomb ? "" : colorClass} ${tile.status === "neutral" ? `enabled:cursor-pointer` : ``} flex items-center justify-center transition select-none`}
       style={{
         width: HEX_WIDTH,
         height: HEX_HEIGHT,
-        clipPath: HEX_CLIP,
+        clipPath: tile.isBomb ? undefined : HEX_CLIP,
         fontSize: "calc(var(--hex-w) * 0.4)",
       }}
       data-key={coordToKey(tile.coord)}
       disabled={disabled}
       onClick={() => onSelect(tile.coord)}
-      aria-label={tile.isCapital ? `Player ${tile.status} capital` : undefined}
+      aria-label={getAriaLabel(tile)}
     >
-      {getLabel(tile)}
+      {tile.isBomb ? (
+        <Bomb colorClass={colorClass}>{getLabel(tile)}</Bomb>
+      ) : (
+        getLabel(tile)
+      )}
     </button>
   );
 }

@@ -48,6 +48,7 @@ export const isRunning = (game: StoredGame | null): boolean =>
  * @param previous - The game that has finished in this room, or `null` if there is none.
  * @param dictionary - Used to deal letters.
  * @param alternate - Whether the player who goes first alternates between matches. If not the same player starts again.
+ * @param bombs - Whether the game has a bomb tile.
  * @param turnMs - How long each turn lasts, in milliseconds.
  * @param now - The time now, in milliseconds.
  * @returns The new game.
@@ -56,13 +57,14 @@ export const startGame = (
   previous: StoredGame | null,
   dictionary: Dictionary,
   alternate: boolean,
+  bombs: boolean,
   turnMs: number,
   now: number,
 ): StoredGame =>
   withTurnClock(
     previous === null
-      ? dealState(createGameState(PLAYERS[0]), dictionary)
-      : nextGame(previous.state, dictionary, alternate),
+      ? dealState(createGameState(PLAYERS[0], bombs), dictionary)
+      : nextGame(previous.state, dictionary, alternate, bombs),
     now,
     turnMs,
   );

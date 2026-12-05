@@ -6,7 +6,7 @@ import type { TurnSeconds } from "@/game/constants";
 
 import { getServerHost, isServerSecure } from "@/lib/online/server";
 import { clearSession, loadSession, saveSession } from "@/lib/online/session";
-import { useAlternate, useTurnSeconds } from "@/lib/settings";
+import { useAlternate, useBombs, useTurnSeconds } from "@/lib/settings";
 import { CLOSE_REPLACED } from "@/online/closeCodes";
 
 import type { GameState } from "@/types/GameState";
@@ -64,13 +64,16 @@ export const useOnlineRoom = (code: string | null) => {
   const alternateRef = useRef(alternate);
   const [turnSeconds, setOwnTurnSeconds] = useTurnSeconds("online");
   const turnSecondsRef = useRef(turnSeconds);
+  const [bombs, setOwnBombs] = useBombs("online");
+  const bombsRef = useRef(bombs);
   const controlsRef = useRef<Controls | null>(null);
 
   // Lets the socket read the latest rule when it reconnects, without restarting it.
   useEffect(() => {
     alternateRef.current = alternate;
     turnSecondsRef.current = turnSeconds;
-  }, [alternate, turnSeconds]);
+    bombsRef.current = bombs;
+  }, [alternate, turnSeconds, bombs]);
 
   useEffect(() => {
     if (code === null) return;
@@ -113,6 +116,7 @@ export const useOnlineRoom = (code: string | null) => {
         token,
         alternate: alternateRef.current,
         turnSeconds: turnSecondsRef.current,
+        bombs: bombsRef.current,
       });
     });
 
@@ -206,6 +210,14 @@ export const useOnlineRoom = (code: string | null) => {
     [setOwnTurnSeconds],
   );
 
+  const setBombs = useCallback(
+    (value: boolean) => {
+      setOwnBombs(value);
+      controlsRef.current?.send({ type: "set-bombs", bombs: value });
+    },
+    [setOwnBombs],
+  );
+
   const submit = useCallback((keys: string[]) => {
     controlsRef.current?.send({ type: "submit", keys });
   }, []);
@@ -228,6 +240,7 @@ export const useOnlineRoom = (code: string | null) => {
     setReady,
     setAlternate,
     setTurnSeconds,
+    setBombs,
     submit,
     select,
     leave,

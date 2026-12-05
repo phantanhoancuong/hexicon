@@ -3,6 +3,7 @@ import { isBoolean } from "@/lib/guards";
 
 import {
   DEFAULT_ALTERNATE,
+  DEFAULT_BOMBS,
   isTurnSeconds,
   TURN_SECONDS,
   type TurnSeconds,
@@ -67,6 +68,15 @@ const alternateByMode = {
 
 /** If the first turn belongs to alternating players between matches. */
 export const useAlternate = (mode: Mode) => alternateByMode[mode]();
+
+const bombsByMode = {
+  local: createLocalSetting("bombs", DEFAULT_BOMBS, isBoolean),
+  bot: createBotSetting("bombs", DEFAULT_BOMBS, isBoolean),
+  online: createOnlineSetting("bombs", DEFAULT_BOMBS, isBoolean),
+} satisfies Record<Mode, unknown>;
+
+/** If the game has a bomb tile. */
+export const useBombs = (mode: Mode) => bombsByMode[mode]();
 
 const turnSecondsByMode = {
   local: createLocalSetting<TurnSeconds>(

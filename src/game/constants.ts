@@ -12,6 +12,15 @@ export const CAPITAL_COORDS: Record<Player, HexCoord> = {
   2: { q: 5, r: 2 },
 };
 
+/** How far an explosion reaches, in tiles: enemy tiles this close to the bomb turn neutral. */
+export const BOMB_RADIUS = 2;
+
+/** A new bomb is placed more than this many tiles from every capital, unless no tile is that far. */
+export const BOMB_CAPITAL_BUFFER = 2;
+
+/** How much more uneven than the most even tile a new bomb's tile may be, in tiles. */
+export const BOMB_BALANCE = 1;
+
 /** The six direction offsets to a tile's neighbors. */
 export const NEIGHBOR_OFFSETS: readonly HexCoord[] = [
   { q: 1, r: 0 },
@@ -60,6 +69,9 @@ export const TURN_SECONDS = 90;
 
 /** Default value for the setting whether the first player alternates between games. */
 export const DEFAULT_ALTERNATE = true;
+
+/** Default value for the setting whether the game has a bomb tile. */
+export const DEFAULT_BOMBS = false;
 
 /** How long a notice stays on screen. */
 export const NOTICE_MS = 4000;

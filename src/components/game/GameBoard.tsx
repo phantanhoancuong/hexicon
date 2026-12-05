@@ -6,7 +6,11 @@ import StatusMessage from "@/components/game/StatusMessage";
 import WordDisplay from "@/components/game/WordDisplay";
 import { Button } from "@/components/ui";
 
-import { getCapturableKeys, getNeutralizedKeys } from "@/game/grid";
+import {
+  getBombBlastKeys,
+  getCapturableKeys,
+  getNeutralizedKeys,
+} from "@/game/grid";
 import { getTile, keyToCoord } from "@/game/hex";
 
 import { Perspective } from "@/game/names";
@@ -93,7 +97,10 @@ export default function GameBoard({
     : getCapturableKeys(grid, selectedKeys, currentPlayer);
   const neutralizedKeys = showPlayed
     ? new Set<string>()
-    : getNeutralizedKeys(grid, capturableKeys, currentPlayer);
+    : new Set([
+        ...getNeutralizedKeys(grid, capturableKeys, currentPlayer),
+        ...getBombBlastKeys(grid, capturableKeys, currentPlayer),
+      ]);
 
   const selectedWord = [...selectedKeys]
     .map((key) => getTile(grid, keyToCoord(key))?.character ?? "")

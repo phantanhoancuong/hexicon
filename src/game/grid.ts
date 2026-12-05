@@ -11,12 +11,20 @@ import {
 } from "@/game/hex";
 import { pickRandomLetter } from "@/game/letters";
 
-import { CAPITAL_COORDS, COLUMN_HEIGHTS, PLAYERS } from "@/game/constants";
+import {
+  BOMB_BALANCE,
+  BOMB_CAPITAL_BUFFER,
+  BOMB_RADIUS,
+  CAPITAL_COORDS,
+  COLUMN_HEIGHTS,
+  PLAYERS,
+} from "@/game/constants";
 
 export type SubmitResult = {
   grid: HexTileData[][];
   extraTurn: boolean;
   lostCapitalPlayers: Set<Player>;
+  bombCleared: number | null;
 };
 
 export type GameResult = { over: false } | { over: true; winner: Player };
@@ -204,15 +212,75 @@ export const getNeutralizedKeys = (
 };
 
 /**
+ * Finds the tiles a captured bomb would turn neutral: the tiles of other players within {@link BOMB_RADIUS} tiles of the bomb.
+ *
+ * @param grid - Current hex grid state.
+ * @param center - Where the bomb is.
+ * @param player - The player who captured the bomb (their own tiles are not affected).
+ * @returns Keys of the tiles that would become `neutral`.
+ */
+export const getBlastKeys = (
+  grid: HexTileData[][],
+  center: HexCoord,
+  player: Player,
+): Set<string> =>
+  new Set(
+    grid
+      .flat()
+      .filter(
+        (tile) =>
+          typeof tile.status === "number" &&
+          tile.status !== player &&
+          hexDistance(center, tile.coord) <= BOMB_RADIUS,
+      )
+      .map((tile) => coordToKey(tile.coord)),
+  );
+
+/**
+ * Finds the bomb tile among the tiles being captured.
+ *
+ * @param grid - Current hex grid state.
+ * @param capturableKeys - Keys of the tiles being captured.
+ * @returns The key of the bomb tile, or `undefined` if the capture does not include a bomb.
+ */
+const findCapturedBomb = (
+  grid: HexTileData[][],
+  capturableKeys: Set<string>,
+): string | undefined =>
+  [...capturableKeys].find((key) => getTile(grid, keyToCoord(key))!.isBomb);
+
+/**
+ * Finds the tiles that a capture would turn `neutral` by exploding the bomb.
+ *
+ * @param grid - Current hex grid state.
+ * @param capturableKeys - Keys of the tiles being captured.
+ * @param player - The player making the move.
+ * @returns Keys of the tiles that would become `neutral`.
+ */
+export const getBombBlastKeys = (
+  grid: HexTileData[][],
+  capturableKeys: Set<string>,
+  player: Player,
+): Set<string> => {
+  const bombKey = findCapturedBomb(grid, capturableKeys);
+
+  return bombKey === undefined
+    ? new Set<string>()
+    : getBlastKeys(grid, keyToCoord(bombKey), player);
+};
+
+/**
  * Applies a submitted move to a copy of the grid.
  *
  * Captured tiles go to `player`. Enemy and uninitialized tiles next to a captured tile become `neutral` with a new letter assigned. Selected tile but are not capturable also get a new letter assigned.
+ *
+ * If a captured tile is the bomb, the bomb explodes: the tiles of other players within {@link BOMB_RADIUS} tiles of it also become `neutral`.
  *
  * @param grid - Current hex grid state.
  * @param selectedKeys - Keys of the tiles the player picked.
  * @param capturableKeys - Subset of `selectedKeys` connected to the `player`'s territory.
  * @param player - The player making the move.
- * @returns The new grid, if the move earns an extra turn (a capital was captured) and which players lost a capital.
+ * @returns The new grid, if the move earns an extra turn (a capital was captured), which players lost a capital, and how many tiles the bomb cleared (`null` if no bomb exploded).
  */
 export const resolveSubmit = (
   grid: HexTileData[][],
@@ -223,7 +291,14 @@ export const resolveSubmit = (
   const newGrid = grid.map((column) => [...column]);
   const lostCapitalPlayers = new Set<Player>();
 
-  for (const key of getNeutralizedKeys(grid, capturableKeys, player)) {
+  const bombKey = findCapturedBomb(grid, capturableKeys);
+  const blastKeys = getBombBlastKeys(grid, capturableKeys, player);
+  const neutralizedKeys = new Set([
+    ...getNeutralizedKeys(grid, capturableKeys, player),
+    ...blastKeys,
+  ]);
+
+  for (const key of neutralizedKeys) {
     const coord = keyToCoord(key);
     const tile = getTile(grid, coord)!;
     if (tile.isCapital && typeof tile.status === "number") {
@@ -237,7 +312,11 @@ export const resolveSubmit = (
   }
 
   for (const key of capturableKeys) {
-    setTile(newGrid, keyToCoord(key), { status: player, character: "" });
+    setTile(newGrid, keyToCoord(key), {
+      status: player,
+      character: "",
+      isBomb: false,
+    });
   }
 
   for (const key of selectedKeys) {
@@ -249,6 +328,7 @@ export const resolveSubmit = (
     grid: newGrid,
     extraTurn: lostCapitalPlayers.size > 0,
     lostCapitalPlayers,
+    bombCleared: bombKey === undefined ? null : blastKeys.size,
   };
 };
 
@@ -327,6 +407,57 @@ export const reformCapital = (
 
   const newGrid = grid.map((column) => [...column]);
   setTile(newGrid, site, { isCapital: true });
+  return newGrid;
+};
+
+/**
+ * Places the bomb on a free tile that is fair to both players. A free tile is a `neutral` or `uninitialized` tile.
+ *
+ * Tiles within {@link BOMB_CAPITAL_BUFFER} tiles of a capital are left out, unless no tile is farther away. Then:
+ * 1. Keep the tiles that are the most even: about as close to one player's land as to the other's (see {@link BOMB_BALANCE}).
+ * 2. Of those, keep the ones closest to the players' land, so the bomb is not placed in a corner.
+ * 3. Pick one of the remaining tiles at random.
+ *
+ * @param grid - Current hex grid state.
+ * @param random - Returns a number from 0 to 1. Defaults to `Math.random`.
+ * @returns A copy of the grid with the bomb set.
+ */
+export const placeBomb = (
+  grid: HexTileData[][],
+  random: () => number = Math.random,
+): HexTileData[][] => {
+  const tiles = grid.flat();
+  const free = tiles.filter(
+    (tile) =>
+      (tile.status === "neutral" || tile.status === "uninitialized") &&
+      !tile.isBomb,
+  );
+  const capitals = tiles.filter((tile) => tile.isCapital);
+  const awayFromCapitals = free.filter(
+    (tile) => minDistance(tile.coord, capitals) > BOMB_CAPITAL_BUFFER,
+  );
+  const pool = awayFromCapitals.length > 0 ? awayFromCapitals : free;
+  if (pool.length === 0) return grid;
+
+  const lands = PLAYERS.map((player) =>
+    tiles.filter((tile) => tile.status === player),
+  );
+  const spots = pool.map((tile) => {
+    const distances = lands.map((land) => minDistance(tile.coord, land));
+    return {
+      tile,
+      gap: Math.max(...distances) - Math.min(...distances),
+      near: Math.min(...distances),
+    };
+  });
+  const fairest = Math.min(...spots.map((spot) => spot.gap));
+  const fair = spots.filter((spot) => spot.gap <= fairest + BOMB_BALANCE);
+  const closest = Math.min(...fair.map((spot) => spot.near));
+  const best = fair.filter((spot) => spot.near === closest);
+  const site = best[Math.floor(random() * best.length)].tile;
+
+  const newGrid = grid.map((column) => [...column]);
+  setTile(newGrid, site.coord, { isBomb: true });
   return newGrid;
 };
 

@@ -25,6 +25,7 @@ export type ClientMessage =
       token: string | null;
       alternate?: boolean;
       turnSeconds?: TurnSeconds;
+      bombs?: boolean;
     }
   /** The player selects a side, or unselects a side (`null`). */
   | { type: "choose-side"; side: Player | null }
@@ -42,6 +43,12 @@ export type ClientMessage =
    * This setting is applied to the entire room.
    */
   | { type: "set-turn-seconds"; turnSeconds: TurnSeconds }
+  /**
+   * The player sets whether the game has a bomb tile.
+   *
+   * This setting is applied to the entire room.
+   */
+  | { type: "set-bombs"; bombs: boolean }
   /** The player leaves the room for good. */
   | { type: "leave" }
   /**
@@ -78,6 +85,8 @@ export type ServerMessage =
    * `alternate` is `true` if the player who goes first alternates between matches. This setting is shared by both players.
    *
    * `turnSeconds` is how long a turn lasts in seconds.
+   *
+   * `bombs` is `true` if the game has a bomb tile. This setting is shared by both players.
    */
   | {
       type: "room";
@@ -86,6 +95,7 @@ export type ServerMessage =
       inGame: boolean;
       alternate: boolean;
       turnSeconds: TurnSeconds;
+      bombs: boolean;
     }
   /** Current state of the game, sent when the game starts, after a move, and when a player joins or reconnects during a game. */
   | {

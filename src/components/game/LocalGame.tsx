@@ -26,6 +26,7 @@ import { useSounds } from "@/hooks/useSounds";
 
 import {
   useAlternate,
+  useBombs,
   useDifficulty,
   useFlip,
   useTurnSeconds,
@@ -51,6 +52,7 @@ export default function LocalGame({ botPlayer }: LocalGameProps) {
   const [flip] = useFlip();
   const mode = botPlayer === undefined ? "local" : "bot";
   const [alternate] = useAlternate(mode);
+  const [bombs] = useBombs(mode);
   const [difficulty] = useDifficulty();
   const [turnSeconds] = useTurnSeconds(mode);
   const play = useSounds();
@@ -69,7 +71,7 @@ export default function LocalGame({ botPlayer }: LocalGameProps) {
   // Letters are dealt once the word list is ready.
   if (dictionary && dealtFor !== dictionary) {
     setDealtFor(dictionary);
-    setState(dealState(state, dictionary));
+    setState(dealState(createGameState(PLAYERS[0], bombs), dictionary));
   }
 
   /**

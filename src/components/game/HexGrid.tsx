@@ -42,7 +42,7 @@ const getHighlight = (
   return capturableKeys.has(key) ? "capturable" : "selected";
 };
 
-/** Picks the color classes for a tile, by highlight first and then by owner. */
+/** Picks the color classes for a tile, by highlight first, then by owner. */
 const getColorClass = (
   status: TileStatus,
   highlight: Highlight,
