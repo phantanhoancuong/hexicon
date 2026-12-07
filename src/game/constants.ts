@@ -21,6 +21,9 @@ export const BOMB_CAPITAL_BUFFER = 2;
 /** How much more uneven than the most even tile a new bomb's tile may be, in tiles. */
 export const BOMB_BALANCE = 1;
 
+/** A new bomb is placed at least this many tiles from the land of the player who moves next.*/
+export const BOMB_REACH = 3;
+
 /** The six direction offsets to a tile's neighbors. */
 export const NEIGHBOR_OFFSETS: readonly HexCoord[] = [
   { q: 1, r: 0 },
@@ -32,7 +35,7 @@ export const NEIGHBOR_OFFSETS: readonly HexCoord[] = [
 ];
 
 /** English Scrabble tile counts, used as simple letter frequencies. */
-const LETTER_COUNTS: Record<string, number> = {
+export const LETTER_COUNTS: Record<string, number> = {
   A: 9,
   B: 2,
   C: 2,

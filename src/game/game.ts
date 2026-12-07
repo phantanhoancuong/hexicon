@@ -166,7 +166,7 @@ const applySubmit = (
   );
   const bombGrid =
     state.bombs && bombCleared !== null && !result.over
-      ? placeBomb(next.grid)
+      ? placeBomb(next.grid, nextToMove)
       : next.grid;
   const playableGrid = ensurePlayable(bombGrid, dictionary);
 

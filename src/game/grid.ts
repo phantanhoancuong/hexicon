@@ -15,8 +15,10 @@ import {
   BOMB_BALANCE,
   BOMB_CAPITAL_BUFFER,
   BOMB_RADIUS,
+  BOMB_REACH,
   CAPITAL_COORDS,
   COLUMN_HEIGHTS,
+  LETTER_COUNTS,
   PLAYERS,
 } from "@/game/constants";
 
@@ -241,7 +243,7 @@ export const getBlastKeys = (
  *
  * @param grid - Current hex grid state.
  * @param capturableKeys - Keys of the tiles being captured.
- * @returns The key of the bomb tile, or `undefined` if the capture does not include a bomb.
+ * @returns The key of the bomb tile, or `undefined` if the capture does not include it.
  */
 const findCapturedBomb = (
   grid: HexTileData[][],
@@ -250,7 +252,7 @@ const findCapturedBomb = (
   [...capturableKeys].find((key) => getTile(grid, keyToCoord(key))!.isBomb);
 
 /**
- * Finds the tiles that a capture would turn `neutral` by exploding the bomb.
+ * Finds the tiles that a capture would turn neutral by exploding the bomb. Nothing explodes if the bomb is not among the captured tiles.
  *
  * @param grid - Current hex grid state.
  * @param capturableKeys - Keys of the tiles being captured.
@@ -415,15 +417,20 @@ export const reformCapital = (
  *
  * Tiles within {@link BOMB_CAPITAL_BUFFER} tiles of a capital are left out, unless no tile is farther away. Then:
  * 1. Keep the tiles that are the most even: about as close to one player's land as to the other's (see {@link BOMB_BALANCE}).
- * 2. Of those, keep the ones closest to the players' land, so the bomb is not placed in a corner.
- * 3. Pick one of the remaining tiles at random.
+ * 2. Keep the tiles at least {@link BOMB_REACH} tiles from the land of the player who moves next, so they cannot take the bomb right away.
+ * This is skipped if no tile is that far.
+ * 3. Keep the tiles with the rarest letter, so the bomb is harder to use in a word.
+ * 4. Of those, keep the ones closest to the players' land, so the bomb is not placed in a corner.
+ * 5. Pick one of the remaining tiles at random.
  *
  * @param grid - Current hex grid state.
+ * @param nextPlayer - The player who moves next. If omitted, step 2 is skipped.
  * @param random - Returns a number from 0 to 1. Defaults to `Math.random`.
  * @returns A copy of the grid with the bomb set.
  */
 export const placeBomb = (
   grid: HexTileData[][],
+  nextPlayer?: Player,
   random: () => number = Math.random,
 ): HexTileData[][] => {
   const tiles = grid.flat();
@@ -448,12 +455,24 @@ export const placeBomb = (
       tile,
       gap: Math.max(...distances) - Math.min(...distances),
       near: Math.min(...distances),
+      reach:
+        nextPlayer === undefined
+          ? Infinity
+          : distances[PLAYERS.indexOf(nextPlayer)],
     };
   });
   const fairest = Math.min(...spots.map((spot) => spot.gap));
   const fair = spots.filter((spot) => spot.gap <= fairest + BOMB_BALANCE);
-  const closest = Math.min(...fair.map((spot) => spot.near));
-  const best = fair.filter((spot) => spot.near === closest);
+  const unreached = fair.filter((spot) => spot.reach >= BOMB_REACH);
+  const candidates = unreached.length > 0 ? unreached : fair;
+  const letterCount = (tile: HexTileData): number =>
+    LETTER_COUNTS[tile.character] ?? Infinity;
+  const rarest = Math.min(...candidates.map((spot) => letterCount(spot.tile)));
+  const hardest = candidates.filter(
+    (spot) => letterCount(spot.tile) === rarest,
+  );
+  const closest = Math.min(...hardest.map((spot) => spot.near));
+  const best = hardest.filter((spot) => spot.near === closest);
   const site = best[Math.floor(random() * best.length)].tile;
 
   const newGrid = grid.map((column) => [...column]);
