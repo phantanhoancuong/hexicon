@@ -80,7 +80,9 @@ export default function OnlineGame({
     if (soundedTurn.current === turn) return;
     soundedTurn.current = turn;
 
-    if (result.over) play("over");
+    const bombed = state.events.some((event) => event.type === "bomb");
+    if (result.over) play(bombed ? "bombOver" : "over");
+    else if (bombed) play("bomb");
     else if (currentPlayer === you) play("turn");
     else if (state.events.some((event) => event.type === "played"))
       play("play");
