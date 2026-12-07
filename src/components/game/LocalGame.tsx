@@ -80,7 +80,9 @@ export default function LocalGame({ botPlayer }: LocalGameProps) {
    * The "played" notice is only shown for the bot's moves, so local play looks the same as before.
    */
   const commit = (next: GameState): void => {
-    if (getGameResult(next.grid).over) play("over");
+    const bombed = next.events.some((event) => event.type === "bomb");
+    if (getGameResult(next.grid).over) play(bombed ? "bombOver" : "over");
+    else if (bombed) play("bomb");
     else if (next.events.some((event) => event.type === "played")) play("play");
 
     setState(next);
