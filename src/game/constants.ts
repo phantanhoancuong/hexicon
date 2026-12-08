@@ -14,15 +14,19 @@ export const CAPITAL_COORDS: Record<Player, HexCoord> = {
 
 /** How far an explosion reaches, in tiles: enemy tiles this close to the bomb turn neutral. */
 export const BOMB_RADIUS = 2;
-
 /** A new bomb is placed more than this many tiles from every capital, unless no tile is that far. */
 export const BOMB_CAPITAL_BUFFER = 2;
-
 /** How much more uneven than the most even tile a new bomb's tile may be, in tiles. */
 export const BOMB_BALANCE = 1;
-
 /** A new bomb is placed at least this many tiles from the land of the player who moves next.*/
 export const BOMB_REACH = 3;
+
+export const WILDCARD = "?";
+/** A wildcard that is missing from the board is placed when the turn number is a multiple of this. */
+export const WILDCARD_INTERVAL = 6;
+
+/** How much more uneven than the most even tile a wildcard's tile may be, in tiles. */
+export const WILDCARD_BALANCE = 1;
 
 /** The six direction offsets to a tile's neighbors. */
 export const NEIGHBOR_OFFSETS: readonly HexCoord[] = [
@@ -75,6 +79,9 @@ export const DEFAULT_ALTERNATE = true;
 
 /** Default value for the setting whether the game has a bomb tile. */
 export const DEFAULT_BOMBS = false;
+
+/** Default value for the setting whether the game has a wildcard tile. */
+export const DEFAULT_WILDCARDS = false;
 
 /** How long a notice stays on screen. */
 export const NOTICE_MS = 4000;

@@ -14,5 +14,6 @@ export type HexTileData = {
   character: string;
   isCapital: boolean;
   isBomb?: boolean;
+  isWildcard?: boolean;
   status: TileStatus;
 };

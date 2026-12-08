@@ -20,6 +20,8 @@ import {
   COLUMN_HEIGHTS,
   LETTER_COUNTS,
   PLAYERS,
+  WILDCARD,
+  WILDCARD_BALANCE,
 } from "@/game/constants";
 
 export type SubmitResult = {
@@ -27,6 +29,7 @@ export type SubmitResult = {
   extraTurn: boolean;
   lostCapitalPlayers: Set<Player>;
   bombCleared: number | null;
+  wildcardCaptured: boolean;
 };
 
 export type GameResult = { over: false } | { over: true; winner: Player };
@@ -49,6 +52,10 @@ export const nextPlayer = (player: Player): Player =>
 export const isSelectable = (tile: HexTileData): boolean =>
   tile.status === "neutral";
 
+/** Whether a tile is suited to get a random letter when letters are dealt (`neutral` tile and not a wildcard). */
+export const isDealt = (tile: HexTileData): boolean =>
+  isSelectable(tile) && !tile.isWildcard;
+
 /**
  * Assigns every neutral tile a new random letter. Guarantees at least a valid word can be formed.
  *
@@ -61,7 +68,7 @@ export const dealNeutral = (
   dictionary: Dictionary,
 ): HexTileData[][] => {
   const count = grid.reduce(
-    (total, column) => total + column.filter(isSelectable).length,
+    (total, column) => total + column.filter(isDealt).length,
     0,
   );
   const letters = dictionary.dealLetters(count);
@@ -69,7 +76,7 @@ export const dealNeutral = (
   let next = 0;
   return grid.map((column) =>
     column.map((tile) =>
-      isSelectable(tile) ? { ...tile, character: letters[next++] } : tile,
+      isDealt(tile) ? { ...tile, character: letters[next++] } : tile,
     ),
   );
 };
@@ -272,6 +279,19 @@ export const getBombBlastKeys = (
 };
 
 /**
+ * Finds the wildcard tile among the captured tiles.
+ *
+ * @param grid - Current hex grid state.
+ * @param capturableKeys - Keys of the tiles being captured.
+ * @returns The key of the wildcard tile, or `undefined` if the wildcard wasn't captured.
+ */
+const findCapturedWildcard = (
+  grid: HexTileData[][],
+  capturableKeys: Set<string>,
+): string | undefined =>
+  [...capturableKeys].find((key) => getTile(grid, keyToCoord(key))!.isWildcard);
+
+/**
  * Applies a submitted move to a copy of the grid.
  *
  * Captured tiles go to `player`. Enemy and uninitialized tiles next to a captured tile become `neutral` with a new letter assigned. Selected tile but are not capturable also get a new letter assigned.
@@ -282,7 +302,8 @@ export const getBombBlastKeys = (
  * @param selectedKeys - Keys of the tiles the player picked.
  * @param capturableKeys - Subset of `selectedKeys` connected to the `player`'s territory.
  * @param player - The player making the move.
- * @returns The new grid, if the move earns an extra turn (a capital was captured), which players lost a capital, and how many tiles the bomb cleared (`null` if no bomb exploded).
+ * @returns The new grid, if the move earns an extra turn (a capital was captured), which players lost a capital,
+ * how many tiles the bomb cleared (`null` if no bomb exploded), and whether the wildcard was captured.
  */
 export const resolveSubmit = (
   grid: HexTileData[][],
@@ -318,12 +339,16 @@ export const resolveSubmit = (
       status: player,
       character: "",
       isBomb: false,
+      isWildcard: false,
     });
   }
 
   for (const key of selectedKeys) {
     if (capturableKeys.has(key)) continue;
-    setTile(newGrid, keyToCoord(key), { character: pickRandomLetter() });
+
+    const coord = keyToCoord(key);
+    if (getTile(grid, coord)!.isWildcard) continue;
+    setTile(newGrid, coord, { character: pickRandomLetter() });
   }
 
   return {
@@ -331,6 +356,7 @@ export const resolveSubmit = (
     extraTurn: lostCapitalPlayers.size > 0,
     lostCapitalPlayers,
     bombCleared: bombKey === undefined ? null : blastKeys.size,
+    wildcardCaptured: findCapturedWildcard(grid, capturableKeys) !== undefined,
   };
 };
 
@@ -437,7 +463,8 @@ export const placeBomb = (
   const free = tiles.filter(
     (tile) =>
       (tile.status === "neutral" || tile.status === "uninitialized") &&
-      !tile.isBomb,
+      !tile.isBomb &&
+      !tile.isWildcard,
   );
   const capitals = tiles.filter((tile) => tile.isCapital);
   const awayFromCapitals = free.filter(
@@ -477,6 +504,46 @@ export const placeBomb = (
 
   const newGrid = grid.map((column) => [...column]);
   setTile(newGrid, site.coord, { isBomb: true });
+  return newGrid;
+};
+
+/**
+ * Places the wildcard on a neutral tile.
+ *
+ * The chosen tile is picked at random from the tiles that are about as near to one player's land as to the other's (see {@link WILDCARD_BALANCE}).
+ *
+ * The bomb tile and the current wildcard are skipped. If no tile is even enough, nothing is placed.
+ *
+ * @param grid - Current hex grid state.
+ * @param random - Returns a number from 0 to 1. Defaults to `Math.random`.
+ * @returns A copy of the grid with the wildcard set.
+ */
+export const placeWildcard = (
+  grid: HexTileData[][],
+  random: () => number = Math.random,
+): HexTileData[][] => {
+  const tiles = grid.flat();
+  const lands = PLAYERS.map((player) =>
+    tiles.filter((tile) => tile.status === player),
+  );
+  if (lands.some((land) => land.length === 0)) return grid;
+
+  const spots = tiles
+    .filter((tile) => isSelectable(tile) && !tile.isBomb && !tile.isWildcard)
+    .map((tile) => {
+      const distances = lands.map((land) => minDistance(tile.coord, land));
+      return {
+        tile,
+        gap: Math.max(...distances) - Math.min(...distances),
+      };
+    })
+    .filter((spot) => spot.gap <= WILDCARD_BALANCE);
+  if (spots.length === 0) return grid;
+
+  const site = spots[Math.floor(random() * spots.length)].tile;
+
+  const newGrid = grid.map((column) => [...column]);
+  setTile(newGrid, site.coord, { isWildcard: true, character: WILDCARD });
   return newGrid;
 };
 
