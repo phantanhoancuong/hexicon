@@ -9,6 +9,8 @@ import { Difficulty } from "@/game/difficulty";
 export type BotProfile = {
   /** NOTICE: The chance of spotting a tile with a bias towards tiles closer to the bot's territory. */
   attention: number;
+  /** NOTICE: The chance of spotting the bomb tile. */
+  bombAttention: number;
   /** RECALL: How fast recall drops for less common words. A common word is recalled with a chance of its commonness raised to this power, so higher values forget less common words more often. */
   recallPower: number;
   /** RECALL: The longest uncommon word the bot will try to guess. Guesses start at 2 letters and it is increasingly rare for the bot to guess longer words. */
@@ -20,6 +22,8 @@ export type BotProfile = {
   placements: number;
   /** PLACE: How strongly the enemy capital draws the tiles the bot places. */
   goalPull: number;
+  /** RECALL AND PLACE: The chance the bot goes for the bomb in a turn, by looking for words with the bomb's letter and growing some islands towards the bomb tile. */
+  bombFocus: number;
   /** SCORE: The weight of the damage a move does to the enemy. */
   damage: number;
   /** SCORE: The weight of how common a word is. */
@@ -30,6 +34,8 @@ export type BotProfile = {
   perimeter: number;
   /** SCORE: The penalty for open tiles around the bot's capital. */
   holes: number;
+  /** SCORE: The penalty for leaving the bot's tiles near the bomb when the enemy could capture it. */
+  bombFear: number;
   /** SCORE: How many rings of tiles around the bot's capital the bot tries to keep filled. */
   baseLayers: number;
   /** SCORE: How near an enemy tile must be for an open tile to count as a threat. */
@@ -41,6 +47,9 @@ export type BotProfile = {
 export const PROFILES: Record<Difficulty, BotProfile> = {
   easy: {
     attention: 0.85,
+    bombAttention: 0.5,
+    bombFocus: 0.3,
+    bombFear: 0.2,
     damage: 0.5,
     familiarity: 0.3,
     approach: 0.15,
@@ -57,6 +66,9 @@ export const PROFILES: Record<Difficulty, BotProfile> = {
   },
   medium: {
     attention: 0.95,
+    bombAttention: 0.8,
+    bombFocus: 0.6,
+    bombFear: 0.5,
     damage: 0.7,
     familiarity: 0.3,
     approach: 0.3,
@@ -73,6 +85,9 @@ export const PROFILES: Record<Difficulty, BotProfile> = {
   },
   hard: {
     attention: 0.97,
+    bombAttention: 1,
+    bombFocus: 0.9,
+    bombFear: 0.8,
     damage: 1,
     familiarity: 0.2,
     approach: 0.5,
