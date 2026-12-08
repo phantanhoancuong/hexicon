@@ -8,6 +8,7 @@
  *
  * 2. NOTICE
  * The bot spots some of the neutral tiles with a bias towards the ones near its territory and put into a pool.
+ * The bomb is spotted separately.
  *
  * 3. FIND
  * The bot finds every word that can be spelt with the letters from the pool.
@@ -17,10 +18,14 @@
  * The bot keeps some of the words with a bias towards more common words.
  * If no words get recalled then the bot guess a few short, uncommon words.
  * If it keeps nothing by that time, it's a PASS.
+ * When the bot goes for the bomb, it also tries to recall a few words with the bomb's letter.
  *
  * 5. PLACE
  * For each word the bot keeps, the bot grows several islands towards the enemy capital (`growIsland`).
+ * When the bot goes for the bomb, some islands for words with the bomb's letter grow towards the bomb instead.
  * The bot then scores each of them (`scoreMove`) and keeps the best one.
+ * Capturing the bomb is scored using the blasted tiles.
+ * Other moves are penalized for leaving the bot's tiles near a bomb that the enemy can capture.
  *
  * 6. CHOOSE
  * The bot picks one of the placed words.
@@ -29,8 +34,10 @@
  * The settings for each level are in `botProfiles.ts`
  */
 import { BotProfile, PROFILES } from "@/game/botProfiles";
+import { BOMB_RADIUS } from "@/game/constants";
 import { Dictionary } from "@/game/dictionary";
 import {
+  getBombBlastKeys,
   getCapturableKeys,
   getNeutralizedKeys,
   isSelectable,
@@ -69,6 +76,12 @@ const CAPITAL_DAMAGE = 20;
 /** PLACE: How many steps closer to the enemy capital give a full progress bonus. */
 const FULL_APPROACH = 4;
 
+/** RECALL: The most words with the bomb's letter the bot recalls when it goes for the bomb. */
+const BOMB_WORDS = 5;
+
+/** SCORE: The most that the bot's tiles near the bomb count as, in points. */
+const MAX_BOMB_EXPOSURE = 2;
+
 /** What the bot knows about the board before it moves. */
 type Situation = {
   grid: HexTileData[][];
@@ -79,6 +92,8 @@ type Situation = {
   enemies: HexCoord[];
   /** Where the opponent's capital is, or `null` if the opponent's capital is not placed. */
   enemyCapital: HexCoord | null;
+  /** The bomb tile, or `null` if there is no bomb on the board. */
+  bomb: HexTileData | null;
   /** The tiles around the bot's capital, one array per ring, nearest ring first. */
   rings: HexTileData[][];
   /** Length of the bot's border before it moves. */
@@ -187,6 +202,7 @@ const readSituation = (
     mine,
     enemies,
     enemyCapital,
+    bomb: tiles.find((tile) => tile.isBomb) ?? null,
     rings,
     border: borderLength(
       grid,
@@ -435,6 +451,35 @@ const openBase = (
 };
 
 /**
+ * Measures how much the bot would lose if the enemy captured the bomb after the move.
+ *
+ * Counts the bot's tiles within the blast radius of the bomb and scales the count by how near the enemy's territory is to the bomb.
+ *
+ * @param situation - The grid before the move.
+ * @param captured - Coordinates of the tiles the move captures.
+ * @param enemiesAfter - Coordinates of the enemy tiles left after the move.
+ * @returns A number from 0 (safe) to `MAX_BOMB_EXPOSURE`.
+ */
+const bombExposure = (
+  situation: Situation,
+  captured: HexCoord[],
+  enemiesAfter: HexCoord[],
+): number => {
+  const { grid, bomb } = situation;
+  const center = bomb!.coord;
+  const chance = Math.exp(-(nearest(center, enemiesAfter) - 1) / DISTANCE_TAU);
+
+  const exposed = [...situation.mine, ...captured]
+    .filter((coord) => hexDistance(center, coord) <= BOMB_RADIUS)
+    .reduce(
+      (total, coord) =>
+        total + (getTile(grid, coord)!.isCapital ? CAPITAL_DAMAGE : 1),
+      0,
+    );
+  return chance * clamp(exposed / TILES_PER_POINT, 0, MAX_BOMB_EXPOSURE);
+};
+
+/**
  * Scores a move.
  *
  * Adds the tiles captured, the damage to the enemy, the word's commoness, and progress towards the enemy capitals.
@@ -457,7 +502,10 @@ const scoreMove = (
 ): number => {
   const { grid, player } = situation;
   const capturable = getCapturableKeys(grid, new Set(keys), player);
-  const neutralized = getNeutralizedKeys(grid, capturable, player);
+  const neutralized = new Set([
+    ...getNeutralizedKeys(grid, capturable, player),
+    ...getBombBlastKeys(grid, capturable, player),
+  ]);
   const { damage, lost } = enemyDamage(grid, neutralized);
 
   const captured = [...capturable].map(keyToCoord);
@@ -492,13 +540,19 @@ const scoreMove = (
     profile.threatReach,
   );
 
+  const bombRisk =
+    situation.bomb && !capturable.has(coordToKey(situation.bomb.coord))
+      ? bombExposure(situation, captured, enemiesAfter)
+      : 0;
+
   return (
     capturable.size / TILES_PER_POINT +
     (profile.damage * damage) / TILES_PER_POINT +
     profile.familiarity * dictionary.commonness(word) +
     profile.approach * approach -
     profile.perimeter * borderGrowth -
-    profile.holes * holes
+    profile.holes * holes -
+    profile.bombFear * bombRisk
   );
 };
 
@@ -509,6 +563,7 @@ const scoreMove = (
  * @param word - The word to place.
  * @param pool - T he tiles the word can use.
  * @param neighbors - The key of each pool tile's neighbors, by tile key.
+ * @param bomb - The bomb tile the bot goes for this turn, or `null` if it does not.
  * @param profile - Sets how many plaacements to try and how strongly to goal pulls.
  * @param dictionary - Provides how common the word iis.
  * @param random - Returns a number in [0, 1).
@@ -519,11 +574,13 @@ const bestPlacement = (
   word: string,
   pool: HexTileData[],
   neighbors: Map<string, string[]>,
+  bomb: HexTileData | null,
   profile: BotProfile,
   dictionary: Dictionary,
   random: () => number,
 ): { keys: string[]; appeal: number } => {
   let best = { keys: [] as string[], appeal: -Infinity };
+  const aimsAtBomb = bomb !== null && word.includes(bomb.character);
 
   for (let i = 0; i < profile.placements; i++) {
     const keys = growIsland(
@@ -531,7 +588,7 @@ const bestPlacement = (
       pool,
       neighbors,
       situation.mine,
-      situation.enemyCapital,
+      aimsAtBomb && i % 2 === 0 ? bomb.coord : situation.enemyCapital,
       profile.goalPull,
       random,
     );
@@ -569,6 +626,10 @@ export const chooseMove = (
     profile.attention,
     random,
   );
+  const { bomb } = situation;
+  if (bomb && !pool.includes(bomb) && random() < profile.bombAttention) {
+    pool.push(bomb);
+  }
   const words = dictionary.findWords(lettersOf(pool));
   if (words.length === 0) return null;
 
@@ -578,17 +639,31 @@ export const chooseMove = (
       getNeighbors(grid, tile.coord).map(coordToKey),
     ]),
   );
-  const candidates = recallWords(words, dictionary, profile, random).map(
-    (word) =>
-      bestPlacement(
-        situation,
-        word,
-        pool,
-        neighbors,
-        profile,
+  const target =
+    bomb && pool.includes(bomb) && random() < profile.bombFocus ? bomb : null;
+  const recalled = recallWords(words, dictionary, profile, random);
+  if (target) {
+    const bombWords = words.filter((word) => word.includes(target.character));
+    recalled.push(
+      ...recallWords(
+        bombWords,
         dictionary,
+        { ...profile, candidateWords: BOMB_WORDS },
         random,
       ),
+    );
+  }
+  const candidates = [...new Set(recalled)].map((word) =>
+    bestPlacement(
+      situation,
+      word,
+      pool,
+      neighbors,
+      target,
+      profile,
+      dictionary,
+      random,
+    ),
   );
   if (candidates.length === 0) return null;
 
