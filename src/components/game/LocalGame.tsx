@@ -30,6 +30,7 @@ import {
   useDifficulty,
   useFlip,
   useTurnSeconds,
+  useWildcards,
 } from "@/lib/settings";
 
 import { GameState, PassReason } from "@/types/GameState";
@@ -53,6 +54,7 @@ export default function LocalGame({ botPlayer }: LocalGameProps) {
   const mode = botPlayer === undefined ? "local" : "bot";
   const [alternate] = useAlternate(mode);
   const [bombs] = useBombs(mode);
+  const [wildcards] = useWildcards(mode);
   const [difficulty] = useDifficulty();
   const [turnSeconds] = useTurnSeconds(mode);
   const play = useSounds();
@@ -71,7 +73,9 @@ export default function LocalGame({ botPlayer }: LocalGameProps) {
   // Letters are dealt once the word list is ready.
   if (dictionary && dealtFor !== dictionary) {
     setDealtFor(dictionary);
-    setState(dealState(createGameState(PLAYERS[0], bombs), dictionary));
+    setState(
+      dealState(createGameState(PLAYERS[0], bombs, wildcards), dictionary),
+    );
   }
 
   /**
@@ -83,7 +87,11 @@ export default function LocalGame({ botPlayer }: LocalGameProps) {
     const bombed = next.events.some((event) => event.type === "bomb");
     if (getGameResult(next.grid).over) play(bombed ? "bombOver" : "over");
     else if (bombed) play("bomb");
-    else if (next.events.some((event) => event.type === "played")) play("play");
+    else if (next.events.some((event) => event.type === "wildcard")) {
+      play("wildcard");
+    } else if (next.events.some((event) => event.type === "played")) {
+      play("play");
+    }
 
     setState(next);
     setEvents(

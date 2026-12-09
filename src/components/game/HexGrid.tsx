@@ -7,6 +7,7 @@ import {
   SELECTED_CLASS,
   STATUS_CLASS,
   THREATENED_CLASS,
+  WILDCARD_CLASS,
 } from "@/lib/tileStyles";
 
 import {
@@ -48,11 +49,13 @@ const getColorClass = (
   highlight: Highlight,
   player: Player,
   isNeutralized: boolean,
+  isWildcard: boolean,
 ): string => {
   if (highlight === "capturable") return CAPTURABLE_CLASS[player];
   if (highlight === "selected") return SELECTED_CLASS;
   if (isNeutralized && typeof status === "number")
     return THREATENED_CLASS[status];
+  if (isWildcard) return WILDCARD_CLASS;
   return STATUS_CLASS[status];
 };
 
@@ -87,6 +90,7 @@ export default function HexGrid({
                     highlight,
                     currentPlayer,
                     neutralizedKeys.has(key),
+                    Boolean(tile.isWildcard),
                   )} ${tileClassName?.(key) ?? ""}`}
                   disabled={gameOver}
                   onSelect={onSelect}

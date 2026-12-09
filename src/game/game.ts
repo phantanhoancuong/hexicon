@@ -167,8 +167,8 @@ const applySubmit = (
     tiles.push(tile);
   }
 
-  const word = dictionary.resolve(tiles.map((tile) => tile.character).join(""));
-  if (word === null) return refuse("invalid-word");
+  const word = tiles.map((tile) => tile.character).join("");
+  if (!dictionary.has(word)) return refuse("invalid-word");
 
   const player = state.currentPlayer;
   const capturableKeys = getCapturableKeys(state.grid, selectedKeys, player);

@@ -23,7 +23,7 @@ export const BOMB_REACH = 3;
 
 export const WILDCARD = "?";
 /** A wildcard that is missing from the board is placed when the turn number is a multiple of this. */
-export const WILDCARD_INTERVAL = 6;
+export const WILDCARD_INTERVAL = 5;
 
 /** How much more uneven than the most even tile a wildcard's tile may be, in tiles. */
 export const WILDCARD_BALANCE = 1;

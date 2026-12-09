@@ -1,6 +1,6 @@
 /** The sounds the game can make. */
 export type SoundName =
-  "select" | "play" | "turn" | "over" | "bomb" | "bombOver";
+  "select" | "play" | "wildcard" | "turn" | "over" | "bomb" | "bombOver";
 
 type Tone = {
   frequency: number;
@@ -37,6 +37,12 @@ const SOUNDS: Record<SoundName, (step: number) => Tone[]> = {
     { frequency: note(0), start: 0, duration: 0.12, type: "triangle" },
     { frequency: note(4), start: 0.07, duration: 0.12, type: "triangle" },
     { frequency: note(7), start: 0.14, duration: 0.2, type: "triangle" },
+  ],
+  wildcard: () => [
+    { frequency: note(7), start: 0, duration: 0.1, type: "triangle" },
+    { frequency: note(12), start: 0.07, duration: 0.1, type: "triangle" },
+    { frequency: note(16), start: 0.14, duration: 0.1, type: "triangle" },
+    { frequency: note(19), start: 0.21, duration: 0.3, type: "triangle" },
   ],
   turn: () => [
     { frequency: note(4), start: 0, duration: 0.14 },

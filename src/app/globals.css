@@ -18,6 +18,7 @@
   --tile-neutral: var(--color-white);
   --tile-neutral-foreground: var(--color-slate-900);
   --tile-uninitialized: var(--color-slate-300);
+  --tile-wildcard: oklch(0.55 0.22 305);
 }
 
 [data-theme="dark"] {
@@ -66,6 +67,7 @@
   --color-tile-neutral: var(--tile-neutral);
   --color-tile-neutral-foreground: var(--tile-neutral-foreground);
   --color-tile-uninitialized: var(--tile-uninitialized);
+  --color-tile-wildcard: var(--tile-wildcard);
   --font-sans: var(--font-inter);
   --font-mono: var(--font-jetbrains-mono);
 }

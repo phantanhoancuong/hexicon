@@ -16,15 +16,12 @@ const BLANK = ALPHABET_SIZE;
 const COMMONNESS_FALLOFF = 8000;
 
 export type Dictionary = {
-  /** If a word is in the dictionary. Ignores case and surrounding spaces. */
-  has: (word: string) => boolean;
-
   /**
-   * Finds the word that fits the letters, if none does then return `null`.
+   * If a word is in the dictionary. Ignores case and surrounding spaces.
    *
-   * The wildcard `?` can be any letter so multiple words can suit, in that case return the most common one.
+   * `?` is a wildcard that can match any letter.
    */
-  resolve: (spelling: string) => string | null;
+  has: (word: string) => boolean;
 
   /** If at least one word can be spelt using some or all of the letters. */
   canSpellFrom: (letters: string) => boolean;
@@ -154,22 +151,16 @@ export const createDictionary = (
     else byLength.set(word.length, [word]);
   }
 
-  const resolve = (spelling: string): string | null => {
-    const normalized = normalize(spelling);
-    if (!normalized.includes(WILDCARD)) {
-      return ranks.has(normalized) || binarySearch(uncommon, normalized)
-        ? normalized
-        : null;
-    }
-
-    const group = byLength.get(normalized.length) ?? [];
-    return group.find((word) => matches(word, normalized)) ?? null;
-  };
-
   return {
-    has: (word) => resolve(word) !== null,
-
-    resolve,
+    has: (word) => {
+      const normalized = normalize(word);
+      if (normalized.includes(WILDCARD)) {
+        return (byLength.get(normalized.length) ?? []).some((candidate) =>
+          matches(candidate, normalized),
+        );
+      }
+      return ranks.has(normalized) || binarySearch(uncommon, normalized);
+    },
 
     canSpellFrom: (letters) => {
       const counts = countLetters(normalize(letters));

@@ -91,6 +91,7 @@ const getLabel = (tile: HexTileData): ReactNode => {
 const getAriaLabel = (tile: HexTileData): string | undefined => {
   if (tile.isCapital) return `Player ${tile.status} capital`;
   if (tile.isBomb) return `Bomb ${tile.character}`.trim();
+  if (tile.isWildcard) return "Wildcard";
   return undefined;
 };
 

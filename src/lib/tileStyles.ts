@@ -8,6 +8,9 @@ export const STATUS_CLASS: Record<TileStatus, string> = {
   2: "bg-player-2 text-player-2-foreground",
 };
 
+/** Unselected wildcard tile. */
+export const WILDCARD_CLASS = "bg-tile-wildcard text-white";
+
 /** Selected tiles that would be captured, in the current player's color. */
 export const CAPTURABLE_CLASS: Record<Player, string> = {
   1: "bg-player-1-soft text-slate-900",
