@@ -2,6 +2,7 @@ import type { TurnSeconds } from "@/game/constants";
 import {
   DEFAULT_ALTERNATE,
   DEFAULT_BOMBS,
+  DEFAULT_WILDCARDS,
   TURN_SECONDS,
 } from "@/game/constants";
 
@@ -54,6 +55,9 @@ export const createRoomStorage = (storage: DurableObjectStorage) => {
 
     /** If the game has a bomb tile. */
     bombs: entry<boolean>("bombs", () => DEFAULT_BOMBS),
+
+    /** If the game has a wildcard tile. */
+    wildcards: entry<boolean>("wildcards", () => DEFAULT_WILDCARDS),
 
     /** How long a turn lasts, in seconds. */
     turnSeconds: entry<TurnSeconds>("turnSeconds", () => TURN_SECONDS),

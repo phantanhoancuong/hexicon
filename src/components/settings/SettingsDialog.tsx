@@ -145,10 +145,6 @@ export default function SettingsDialog({ onClose }: SettingsDialogProps) {
               </div>
             </Section>
           </div>
-          <p className="rounded-md bg-foreground/10 p-3 text-xs text-muted-foreground">
-            Looking for turn time or bot difficulty? Those are on the menu,
-            saved for each mode.
-          </p>
         </>
       )}
     </Dialog>

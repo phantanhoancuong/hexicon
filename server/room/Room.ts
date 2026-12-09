@@ -82,6 +82,7 @@ export class Room extends Server<Env> {
           parsed.alternate,
           parsed.turnSeconds,
           parsed.bombs,
+          parsed.wildcards,
         );
         return;
       case "choose-side":
@@ -98,6 +99,9 @@ export class Room extends Server<Env> {
         return;
       case "set-bombs":
         await this.setBombs(connection, parsed.bombs);
+        return;
+      case "set-wildcards":
+        await this.setWildcards(connection, parsed.wildcards);
         return;
       case "leave":
         await this.leave(connection);
@@ -160,6 +164,7 @@ export class Room extends Server<Env> {
    * @param alternate - The player's ALTERNATE FIRST TURN setting if the client sent one. Used only for the first player in the room to set the room's setting.
    * @param turnSeconds - The player's turn time if the client sent one. Used only for the first player in the room to set the room's setting.
    * @param bombs - The player's bomb tile setting if the client sent one. Used only for the first player in the room to set the room's setting.
+   * @param wildcards - The player's wildcard tile setting if the client sent one. Used only for the first player in the room to set the room's setting.
    */
   private async join(
     connection: Connection,
@@ -167,6 +172,7 @@ export class Room extends Server<Env> {
     alternate?: boolean,
     turnSeconds?: TurnSeconds,
     bombs?: boolean,
+    wildcards?: boolean,
   ) {
     if (tokenOf(connection) !== null) {
       send(connection, { type: "error", reason: "invalid-message" });
@@ -195,6 +201,7 @@ export class Room extends Server<Env> {
         if (turnSeconds !== undefined)
           await this.store.turnSeconds.set(turnSeconds);
         if (bombs !== undefined) await this.store.bombs.set(bombs);
+        if (wildcards !== undefined) await this.store.wildcards.set(wildcards);
       }
     }
 
@@ -300,6 +307,7 @@ export class Room extends Server<Env> {
         getDictionary(),
         await this.store.alternate.get(),
         await this.store.bombs.get(),
+        await this.store.wildcards.get(),
         turnMsFor(await this.store.turnSeconds.get()),
         Date.now(),
       ),
@@ -356,6 +364,22 @@ export class Room extends Server<Env> {
     if (this.requireToken(connection) === null) return;
 
     await this.changeRule(connection, bombs, this.store.bombs);
+  }
+
+  /**
+   * Sets whether the game has a wildcard tile.
+   *
+   * Changing the value is refused during a game or while the player is ready.
+   *
+   * Changing the value successfully will unready every player in the room.
+   *
+   * @param connection - The connection that sent `set-wildcards`.
+   * @param wildcards - `true` if the game has a wildcard tile.
+   */
+  private async setWildcards(connection: Connection, wildcards: boolean) {
+    if (this.requireToken(connection) === null) return;
+
+    await this.changeRule(connection, wildcards, this.store.wildcards);
   }
 
   /**
@@ -448,6 +472,7 @@ export class Room extends Server<Env> {
     const alternate = await this.store.alternate.get();
     const turnSeconds = await this.store.turnSeconds.get();
     const bombs = await this.store.bombs.get();
+    const wildcards = await this.store.wildcards.get();
     const joined = this.joined(closing);
     const connected = new Set(joined.map(({ token }) => token));
     const ready = this.readyTokens(closing);
@@ -470,6 +495,7 @@ export class Room extends Server<Env> {
         alternate,
         turnSeconds,
         bombs,
+        wildcards,
       });
     }
   }

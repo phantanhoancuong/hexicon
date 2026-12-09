@@ -13,7 +13,7 @@ import {
 import type { Player } from "@/types/HexTile";
 import type { PlayerInfo } from "@/types/Online";
 
-import { explosion } from "@/icons";
+import { explosion, help } from "@/icons";
 
 const TURN_TIME_OPTIONS = TURN_SECONDS_OPTIONS.map((seconds) => ({
   value: seconds,
@@ -37,12 +37,14 @@ type RoomLobbyProps = {
   alternate: boolean;
   turnSeconds: TurnSeconds;
   bombs: boolean;
+  wildcards: boolean;
   canReady: boolean;
   message: string | null;
   onChoose: (side: Player | null) => void;
   onAlternateChange: (alternate: boolean) => void;
   onTurnSecondsChange: (seconds: TurnSeconds) => void;
   onBombsChange: (bombs: boolean) => void;
+  onWildcardsChange: (wildcards: boolean) => void;
   onReadyChange: (ready: boolean) => void;
   onLeave: () => void;
 };
@@ -55,12 +57,14 @@ export default function RoomLobby({
   alternate,
   turnSeconds,
   bombs,
+  wildcards,
   canReady,
   message,
   onChoose,
   onAlternateChange,
   onTurnSecondsChange,
   onBombsChange,
+  onWildcardsChange,
   onReadyChange,
   onLeave,
 }: RoomLobbyProps) {
@@ -148,6 +152,15 @@ export default function RoomLobby({
                         checked={bombs}
                         disabled={self.ready}
                         onChange={onBombsChange}
+                      />
+                      <Toggle
+                        plain
+                        icon={help}
+                        label="Wildcard tile"
+                        description="Wildcard can substitute for a missing letter in a word."
+                        checked={wildcards}
+                        disabled={self.ready}
+                        onChange={onWildcardsChange}
                       />
                     </div>
                   </section>
