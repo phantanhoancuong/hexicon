@@ -9,6 +9,7 @@
  * 2. NOTICE
  * The bot spots some of the neutral tiles with a bias towards the ones near its territory and put into a pool.
  * The bomb is spotted separately.
+ * A wildcard can replace any letter in the pool.
  *
  * 3. FIND
  * The bot finds every word that can be spelt with the letters from the pool.
@@ -557,11 +558,41 @@ const scoreMove = (
 };
 
 /**
+ * Lends the wildcard in the pool to stand for a missing letter in the word that is missing.
+ *
+ * @param word - The word to spell.
+ * @param pool - The tiles the word can use.
+ * @returns The pool, with the wildcard holding the missing letter.
+ * If the pool is the same, then the wildcard is not used or if the pool doesn't have a wildcard.
+ */
+const lendWildcard = (word: string, pool: HexTileData[]): HexTileData[] => {
+  const wildcard = pool.find((tile) => tile.isWildcard);
+  if (!wildcard) return pool;
+
+  const supply = new Map<string, number>();
+  for (const tile of pool) {
+    if (tile.isWildcard) continue;
+    supply.set(tile.character, (supply.get(tile.character) ?? 0) + 1);
+  }
+
+  const missing = [...word].find((letter) => {
+    const left = supply.get(letter) ?? 0;
+    supply.set(letter, left - 1);
+    return left <= 0;
+  });
+  return missing === undefined
+    ? pool
+    : pool.map((tile) =>
+        tile === wildcard ? { ...tile, character: missing } : tile,
+      );
+};
+
+/**
  * Places a word several times then keeps highest scoring placement.
  *
  * @param situation - The board before the move.
  * @param word - The word to place.
- * @param pool - T he tiles the word can use.
+ * @param pool - The tiles the word can use.
  * @param neighbors - The key of each pool tile's neighbors, by tile key.
  * @param bomb - The bomb tile the bot goes for this turn, or `null` if it does not.
  * @param profile - Sets how many plaacements to try and how strongly to goal pulls.
@@ -657,7 +688,7 @@ export const chooseMove = (
     bestPlacement(
       situation,
       word,
-      pool,
+      lendWildcard(word, pool),
       neighbors,
       target,
       profile,
