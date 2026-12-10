@@ -30,6 +30,8 @@ const describeEvent = (event: GameEvent, perspective?: Perspective): string => {
         : `${name(event.player)} captured the bomb and cleared ${event.cleared} ${event.cleared === 1 ? "tile" : "tiles"}`;
     case "wildcard":
       return `${name(event.player)} captured the wildcard`;
+    case "invalid-word":
+      return `${name(event.player)} submitted an invalid word`;
     case "capital-reformed":
       return `${name(event.player)} ${verb(event.player, "get", "gets")} a new capital`;
     case "redeal":
@@ -45,6 +47,7 @@ const PRIORITY: GameEvent["type"][] = [
   "bomb",
   "played",
   "wildcard",
+  "invalid-word",
   "timeout",
   "pass",
   "capital-reformed",

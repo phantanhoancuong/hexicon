@@ -33,7 +33,7 @@ type TurnStart = Pick<GameState, "grid" | "pendingCapitals" | "events">;
  * @param starter - The player who moves first. Defaults to the first player.
  * @param bombs - Whether the game has a bomb tile. Defaults to off.
  * @param wildcards - Whether the game has a wildcard tile. Defaults to off.
- * @param wordPenalty - Whether submitting an invalid word costs time. Defaults to off.
+ * @param wordPenalty - Whether submitting an invalid word is penalized. Defaults to off.
  * @returns The starting state.
  */
 export const createGameState = (

@@ -8,4 +8,5 @@ export type GameEvent =
   | { type: "capital-reformed"; player: Player }
   | { type: "bomb"; player: Player; cleared: number }
   | { type: "wildcard"; player: Player }
+  | { type: "invalid-word"; player: Player }
   | { type: "redeal"; reason: "all-passed" | "no-playable-word" };

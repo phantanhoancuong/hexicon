@@ -10,6 +10,8 @@ type UseCountdownOptions = {
   startDelayMs: number;
   /** A value that changes every turn, so the ring knows when to start over. */
   resetKey: number;
+  /** Seconds taken off the turn so far. Defaults to none. */
+  penaltySeconds?: number;
   /** Called once when the time runs out. */
   onExpire: () => void;
 };
@@ -25,6 +27,8 @@ type Tick = {
  *
  * The full duration is shown for `startDelayMs` before the countdown begins.
  *
+ * `penaltySeconds` moves the end of the turn earlier without restarting the countdown.
+ *
  * @param  options - The countdown settings.
  * @returns Whole seconds left, or `null` when the countdown is not active.
  */
@@ -33,19 +37,25 @@ export const useCountdown = ({
   durationSeconds,
   startDelayMs,
   resetKey,
+  penaltySeconds = 0,
   onExpire,
 }: UseCountdownOptions): number | null => {
   const [tick, setTick] = useState<Tick | null>(null);
   const onExpireRef = useRef(onExpire);
+  const turnEndRef = useRef(0);
 
   useEffect(() => {
     onExpireRef.current = onExpire;
   });
 
   useEffect(() => {
+    turnEndRef.current = Date.now() + startDelayMs + durationSeconds * 1000;
+  }, [resetKey, running, durationSeconds, startDelayMs]);
+
+  useEffect(() => {
     if (!running) return;
 
-    const deadline = Date.now() + startDelayMs + durationSeconds * 1000;
+    const deadline = turnEndRef.current - penaltySeconds * 1000;
 
     const update = () => {
       const remaining = Math.ceil((deadline - Date.now()) / 1000);
@@ -70,7 +80,7 @@ export const useCountdown = ({
       clearInterval(display);
       clearTimeout(expiry);
     };
-  }, [resetKey, running, durationSeconds, startDelayMs]);
+  }, [resetKey, running, durationSeconds, startDelayMs, penaltySeconds]);
 
   if (!running || tick === null || tick.key !== resetKey) return null;
   return tick.secondsLeft;
