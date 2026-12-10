@@ -61,6 +61,7 @@ export default function OnlineGame({
   const secondsLeft = useDeadlineCountdown(turnEndsAt, room.turnSeconds);
   const play = useSounds();
   const soundedTurn = useRef(turn);
+  const soundedGame = useRef(game);
 
   const perspective: Perspective = { kind: "online", you };
   const result = getGameResult(grid);
@@ -96,6 +97,13 @@ export default function OnlineGame({
     else if (state.events.some((event) => event.type === "played"))
       play("play");
   }, [turn, result.over, currentPlayer, you, state.events, play]);
+
+  useEffect(() => {
+    if (soundedGame.current === game) return;
+    soundedGame.current = game;
+
+    if (game.penalized) play("penalty");
+  }, [game, play]);
 
   /** Toggles a tile in the current word. */
   const handleSelect = (coord: HexCoord): void => {

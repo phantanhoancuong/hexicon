@@ -153,6 +153,7 @@ export default function LocalGame({ botPlayer }: LocalGameProps) {
       return;
     }
 
+    play("penalty");
     setPenalty({ turn, seconds: penaltySeconds + WORD_PENALTY_SECONDS });
     setEvents([{ type: "invalid-word", player: currentPlayer }]);
   };
