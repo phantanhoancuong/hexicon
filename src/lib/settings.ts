@@ -5,6 +5,7 @@ import {
   DEFAULT_ALTERNATE,
   DEFAULT_BOMBS,
   DEFAULT_WILDCARDS,
+  DEFAULT_WORD_PENALTY,
   isTurnSeconds,
   TURN_SECONDS,
   type TurnSeconds,
@@ -87,6 +88,15 @@ const wildcardsByMode = {
 
 /** If the game has a wildcard tile. */
 export const useWildcards = (mode: Mode) => wildcardsByMode[mode]();
+
+const wordPenaltyByMode = {
+  local: createLocalSetting("wordPenalty", DEFAULT_WORD_PENALTY, isBoolean),
+  bot: createBotSetting("wordPenalty", DEFAULT_WORD_PENALTY, isBoolean),
+  online: createOnlineSetting("wordPenalty", DEFAULT_WORD_PENALTY, isBoolean),
+} satisfies Record<Mode, unknown>;
+
+/** If submitting an invalid word is penalized. */
+export const useWordPenalty = (mode: Mode) => wordPenaltyByMode[mode]();
 
 const turnSecondsByMode = {
   local: createLocalSetting<TurnSeconds>(

@@ -23,7 +23,7 @@ import {
   isRunning,
   isTurnOf,
   msUntilTurnEnds,
-  playMove,
+  playWord,
   selectableKeys,
   startGame,
 } from "@server/room/turn";
@@ -83,6 +83,7 @@ export class Room extends Server<Env> {
           parsed.turnSeconds,
           parsed.bombs,
           parsed.wildcards,
+          parsed.wordPenalty,
         );
         return;
       case "choose-side":
@@ -102,6 +103,9 @@ export class Room extends Server<Env> {
         return;
       case "set-wildcards":
         await this.setWildcards(connection, parsed.wildcards);
+        return;
+      case "set-word-penalty":
+        await this.setWordPenalty(connection, parsed.wordPenalty);
         return;
       case "leave":
         await this.leave(connection);
@@ -165,6 +169,7 @@ export class Room extends Server<Env> {
    * @param turnSeconds - The player's turn time if the client sent one. Used only for the first player in the room to set the room's setting.
    * @param bombs - The player's bomb tile setting if the client sent one. Used only for the first player in the room to set the room's setting.
    * @param wildcards - The player's wildcard tile setting if the client sent one. Used only for the first player in the room to set the room's setting.
+   * @param wordPenalty - The player's word penalty setting if the client sent one. Used only for the first player in the room to set the room's setting.
    */
   private async join(
     connection: Connection,
@@ -173,6 +178,7 @@ export class Room extends Server<Env> {
     turnSeconds?: TurnSeconds,
     bombs?: boolean,
     wildcards?: boolean,
+    wordPenalty?: boolean,
   ) {
     if (tokenOf(connection) !== null) {
       send(connection, { type: "error", reason: "invalid-message" });
@@ -202,6 +208,8 @@ export class Room extends Server<Env> {
           await this.store.turnSeconds.set(turnSeconds);
         if (bombs !== undefined) await this.store.bombs.set(bombs);
         if (wildcards !== undefined) await this.store.wildcards.set(wildcards);
+        if (wordPenalty !== undefined)
+          await this.store.wordPenalty.set(wordPenalty);
       }
     }
 
@@ -308,6 +316,7 @@ export class Room extends Server<Env> {
         await this.store.alternate.get(),
         await this.store.bombs.get(),
         await this.store.wildcards.get(),
+        await this.store.wordPenalty.get(),
         turnMsFor(await this.store.turnSeconds.get()),
         Date.now(),
       ),
@@ -383,7 +392,25 @@ export class Room extends Server<Env> {
   }
 
   /**
-   * Plays a word for a player, if it is their turn and the word is valid.
+   * Sets whether submitting an invalid word is penalized.
+   *
+   * Changing the value is refused during a game or while the player is ready.
+   *
+   * Changing the value successfully will unready every player in the room.
+   *
+   * @param connection - The connection that sent `set-word-penalty`.
+   * @param wordPenalty - `true` if submitting an invalid word is penalized.
+   */
+  private async setWordPenalty(connection: Connection, wordPenalty: boolean) {
+    if (this.requireToken(connection) === null) return;
+
+    await this.changeRule(connection, wordPenalty, this.store.wordPenalty);
+  }
+
+  /**
+   * Plays a word for a player, if it is their turn.
+   *
+   * An invalid word is refused, unless the game has a word penalty. Then it takes time off the player's turn, and both players are sent the new time.
    *
    * @param connection - The connection that sent `submit`.
    * @param keys - The keys of the selected tiles, in word order.
@@ -402,14 +429,14 @@ export class Room extends Server<Env> {
     const sides = await this.store.sides.get();
 
     const game = expireTurn(stored, dictionary, Date.now());
-    const next = isTurnOf(game, sides, own)
-      ? playMove(game, { type: "submit", keys }, dictionary, Date.now())
+    const outcome = isTurnOf(game, sides, own)
+      ? playWord(game, keys, dictionary, Date.now())
       : null;
 
-    const changed = next ?? game;
+    const changed = outcome?.game ?? game;
     if (changed !== stored) {
       await this.putGame(changed);
-      await this.broadcastGame();
+      await this.broadcastGame(outcome?.penalized);
     } else {
       this.sendGame(connection, game, own, sides);
     }
@@ -473,6 +500,7 @@ export class Room extends Server<Env> {
     const turnSeconds = await this.store.turnSeconds.get();
     const bombs = await this.store.bombs.get();
     const wildcards = await this.store.wildcards.get();
+    const wordPenalty = await this.store.wordPenalty.get();
     const joined = this.joined(closing);
     const connected = new Set(joined.map(({ token }) => token));
     const ready = this.readyTokens(closing);
@@ -496,18 +524,23 @@ export class Room extends Server<Env> {
         turnSeconds,
         bombs,
         wildcards,
+        wordPenalty,
       });
     }
   }
 
-  /** Sends every joined player the current game. */
-  private async broadcastGame() {
+  /**
+   * Sends every joined player the current game.
+   *
+   * @param penalized - `true` if the game changed because the current player submitted an invalid word and lost time.
+   */
+  private async broadcastGame(penalized = false) {
     const game = await this.store.game.get();
     if (game === null) return;
 
     const sides = await this.store.sides.get();
     for (const { connection, token } of this.joined())
-      this.sendGame(connection, game, token, sides);
+      this.sendGame(connection, game, token, sides, penalized);
   }
 
   /**
@@ -517,12 +550,14 @@ export class Room extends Server<Env> {
    * @param game - The game.
    * @param token - The player's token.
    * @param sides - The side each player has taken, by token.
+   * @param penalized - `true` if the game changed because the current player submitted an invalid word and lost time.
    */
   private sendGame(
     connection: Connection,
     game: StoredGame,
     token: string,
     sides: Sides,
+    penalized = false,
   ) {
     const you = sides[token];
     if (you === undefined) return;
@@ -532,6 +567,7 @@ export class Room extends Server<Env> {
       state: game.state,
       you,
       turnEndsInMs: msUntilTurnEnds(game, Date.now()),
+      penalized,
     });
   }
 

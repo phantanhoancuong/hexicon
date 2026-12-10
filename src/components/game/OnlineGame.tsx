@@ -9,7 +9,7 @@ import { Button } from "@/components/ui";
 import { getGameResult, isSelectable } from "@/game/grid";
 import { coordToKey, getTile } from "@/game/hex";
 import { Perspective } from "@/game/names";
-import { toggleKey } from "@/game/selection";
+import { hasLetters, toggleKey } from "@/game/selection";
 
 import { useDeadlineCountdown } from "@/hooks/useDeadlineCountdown";
 import { useDictionary } from "@/hooks/useDictionary";
@@ -61,6 +61,7 @@ export default function OnlineGame({
   const secondsLeft = useDeadlineCountdown(turnEndsAt, room.turnSeconds);
   const play = useSounds();
   const soundedTurn = useRef(turn);
+  const soundedGame = useRef(game);
 
   const perspective: Perspective = { kind: "online", you };
   const result = getGameResult(grid);
@@ -72,6 +73,13 @@ export default function OnlineGame({
     setShownTurn(turn);
     setSelectedKeys(new Set());
     setEvents(state.events);
+  }
+
+  const [shownGame, setShownGame] = useState(game);
+  if (shownGame !== game) {
+    setShownGame(game);
+    if (game.penalized)
+      setEvents([{ type: "invalid-word", player: currentPlayer }]);
   }
 
   useMarkHelpSeen();
@@ -89,6 +97,13 @@ export default function OnlineGame({
     else if (state.events.some((event) => event.type === "played"))
       play("play");
   }, [turn, result.over, currentPlayer, you, state.events, play]);
+
+  useEffect(() => {
+    if (soundedGame.current === game) return;
+    soundedGame.current = game;
+
+    if (game.penalized) play("penalty");
+  }, [game, play]);
 
   /** Toggles a tile in the current word. */
   const handleSelect = (coord: HexCoord): void => {
@@ -123,7 +138,7 @@ export default function OnlineGame({
       status={status}
       events={events}
       perspective={perspective}
-      isValidWord={isValidWord}
+      isValidWord={state.wordPenalty ? hasLetters : isValidWord}
       canPlay={isMyTurn}
       flipped={false}
       gameOver={

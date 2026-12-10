@@ -146,7 +146,13 @@ export default function GameBoard({
         ) : (
           <>
             <div className="w-full shrink-0">
-              <WordDisplay word={word} isValid={showPlayed || selectedIsValid}>
+              <WordDisplay
+                word={word}
+                isValid={showPlayed || selectedIsValid}
+                invalidWord={events.find(
+                  (event) => event.type === "invalid-word",
+                )}
+              >
                 {!footer && (
                   <Button
                     className="w-full shrink-0 sm:w-auto sm:min-w-28"

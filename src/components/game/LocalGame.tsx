@@ -8,14 +8,14 @@ import { Button } from "@/components/ui";
 
 import { chooseMove } from "@/game/bot";
 import { PROFILES } from "@/game/botProfiles";
-import { PLAYERS, TURN_PAUSE_MS } from "@/game/constants";
+import { PLAYERS, TURN_PAUSE_MS, WORD_PENALTY_SECONDS } from "@/game/constants";
 
 import { Dictionary } from "@/game/dictionary";
 import { applyMove, createGameState, dealState, nextGame } from "@/game/game";
 import { getGameResult, isSelectable } from "@/game/grid";
 import { coordToKey, getTile } from "@/game/hex";
 import { LOCAL, Perspective } from "@/game/names";
-import { toggleKey } from "@/game/selection";
+import { hasLetters, toggleKey } from "@/game/selection";
 
 import { useBotTurn } from "@/hooks/useBotTurn";
 import { useCountdown } from "@/hooks/useCountdown";
@@ -31,6 +31,7 @@ import {
   useFlip,
   useTurnSeconds,
   useWildcards,
+  useWordPenalty,
 } from "@/lib/settings";
 
 import { GameState, PassReason } from "@/types/GameState";
@@ -55,11 +56,14 @@ export default function LocalGame({ botPlayer }: LocalGameProps) {
   const [alternate] = useAlternate(mode);
   const [bombs] = useBombs(mode);
   const [wildcards] = useWildcards(mode);
+  const [wordPenalty] = useWordPenalty(mode);
   const [difficulty] = useDifficulty();
   const [turnSeconds] = useTurnSeconds(mode);
+  const [penalty, setPenalty] = useState({ turn: 0, seconds: 0 });
   const play = useSounds();
 
   const { grid, turn, currentPlayer, wins } = state;
+  const penaltySeconds = penalty.turn === turn ? penalty.seconds : 0;
   const result = getGameResult(grid);
   const perspective: Perspective =
     botPlayer === undefined ? LOCAL : { kind: "bot", bot: botPlayer };
@@ -74,7 +78,10 @@ export default function LocalGame({ botPlayer }: LocalGameProps) {
   if (dictionary && dealtFor !== dictionary) {
     setDealtFor(dictionary);
     setState(
-      dealState(createGameState(PLAYERS[0], bombs, wildcards), dictionary),
+      dealState(
+        createGameState(PLAYERS[0], bombs, wildcards, wordPenalty),
+        dictionary,
+      ),
     );
   }
 
@@ -114,18 +121,6 @@ export default function LocalGame({ botPlayer }: LocalGameProps) {
     setSelectedKeys((prev) => toggleKey(prev, key));
   };
 
-  /** Plays the selected word. Does nothing if the move is refused. */
-  const handleSubmit = (): void => {
-    if (result.over || !dictionary) return;
-
-    const outcome = applyMove(
-      state,
-      { type: "submit", keys: [...selectedKeys] },
-      dictionary,
-    );
-    if (outcome.ok) commit(outcome.state);
-  };
-
   /**
    * Passes the turn, because time ran out or the bot has no move.
    *
@@ -143,8 +138,38 @@ export default function LocalGame({ botPlayer }: LocalGameProps) {
     durationSeconds: turnSeconds,
     startDelayMs: TURN_PAUSE_MS,
     resetKey: turn,
+    penaltySeconds,
     onExpire: () => handlePass(),
   });
+
+  /**
+   * Takes {@link WORD_PENALTY_SECONDS} off the turn for an invalid word.
+   *
+   * If that is all the time left, the turn is passed as if the clock ran out.
+   */
+  const penalize = (): void => {
+    if (secondsLeft === null || secondsLeft <= WORD_PENALTY_SECONDS) {
+      handlePass();
+      return;
+    }
+
+    play("penalty");
+    setPenalty({ turn, seconds: penaltySeconds + WORD_PENALTY_SECONDS });
+    setEvents([{ type: "invalid-word", player: currentPlayer }]);
+  };
+
+  /** Plays the selected word. */
+  const handleSubmit = (): void => {
+    if (result.over || !dictionary) return;
+
+    const outcome = applyMove(
+      state,
+      { type: "submit", keys: [...selectedKeys] },
+      dictionary,
+    );
+    if (outcome.ok) commit(outcome.state);
+    else if (outcome.reason === "invalid-word" && state.wordPenalty) penalize();
+  };
 
   /** Selects a tile for the bot. */
   const selectKey = (key: string): void =>
@@ -187,7 +212,7 @@ export default function LocalGame({ botPlayer }: LocalGameProps) {
       status={status}
       events={events}
       perspective={perspective}
-      isValidWord={isValidWord}
+      isValidWord={state.wordPenalty ? hasLetters : isValidWord}
       canPlay={!result.over && !isBotTurn}
       flipped={isFlipped}
       gameOver={

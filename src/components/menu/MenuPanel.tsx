@@ -12,6 +12,7 @@ import FirstTimePrompt from "@/components/menu/FirstTimePrompt";
 import JoinRoom from "@/components/menu/JoinRoom";
 import TurnTimeSelect from "@/components/menu/TurnTimeSelect";
 import WildcardOption from "@/components/menu/WildcardOption";
+import WordPenaltyOption from "@/components/menu/WordPenaltyOption";
 
 import { buttonClass, Icon } from "@/components/ui";
 import { globe, group, robot } from "@/icons";
@@ -48,6 +49,7 @@ const MODE_BUTTONS: {
         <TurnTimeSelect mode="local" />
         <AutoFlipSwitch />
         <AlternateOption mode="local" />
+        <WordPenaltyOption mode="local" />
       </>
     ),
     special: (
@@ -67,6 +69,7 @@ const MODE_BUTTONS: {
         <DifficultySelect />
         <TurnTimeSelect mode="bot" />
         <AlternateOption mode="bot" />
+        <WordPenaltyOption mode="bot" />
       </>
     ),
     special: (

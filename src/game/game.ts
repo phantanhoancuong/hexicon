@@ -33,12 +33,14 @@ type TurnStart = Pick<GameState, "grid" | "pendingCapitals" | "events">;
  * @param starter - The player who moves first. Defaults to the first player.
  * @param bombs - Whether the game has a bomb tile. Defaults to off.
  * @param wildcards - Whether the game has a wildcard tile. Defaults to off.
+ * @param wordPenalty - Whether submitting an invalid word is penalized. Defaults to off.
  * @returns The starting state.
  */
 export const createGameState = (
   starter: Player = PLAYERS[0],
   bombs = false,
   wildcards = false,
+  wordPenalty = false,
 ): GameState => ({
   grid: bombs ? placeBomb(initHexGrid()) : initHexGrid(),
   turn: 1,
@@ -50,6 +52,7 @@ export const createGameState = (
   events: [],
   bombs,
   wildcards,
+  wordPenalty,
 });
 
 /**
@@ -72,6 +75,7 @@ export const dealState = (
  * @param alternate - Whether the first move alternates between games. If not, the same player starts again.
  * @param bombs - Whether the new game has a bomb tile.
  * @param wildcards - Whether the new game has a wildcard tile.
+ * @param wordPenalty - Whether the new game has a word penalty.
  * @returns The state of the new game.
  */
 export const nextGame = (
@@ -80,11 +84,15 @@ export const nextGame = (
   alternate: boolean,
   bombs = state.bombs,
   wildcards = state.wildcards,
+  wordPenalty = state.wordPenalty,
 ): GameState => {
   const starter = alternate ? nextPlayer(state.starter) : state.starter;
 
   return {
-    ...dealState(createGameState(starter, bombs, wildcards), dictionary),
+    ...dealState(
+      createGameState(starter, bombs, wildcards, wordPenalty),
+      dictionary,
+    ),
     wins: state.wins,
   };
 };

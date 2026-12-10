@@ -3,6 +3,7 @@ import {
   DEFAULT_ALTERNATE,
   DEFAULT_BOMBS,
   DEFAULT_WILDCARDS,
+  DEFAULT_WORD_PENALTY,
   TURN_SECONDS,
 } from "@/game/constants";
 
@@ -58,6 +59,9 @@ export const createRoomStorage = (storage: DurableObjectStorage) => {
 
     /** If the game has a wildcard tile. */
     wildcards: entry<boolean>("wildcards", () => DEFAULT_WILDCARDS),
+
+    /** If submitting an invalid word is penalized. */
+    wordPenalty: entry<boolean>("wordPenalty", () => DEFAULT_WORD_PENALTY),
 
     /** How long a turn lasts, in seconds. */
     turnSeconds: entry<TurnSeconds>("turnSeconds", () => TURN_SECONDS),
