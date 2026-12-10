@@ -83,6 +83,12 @@ export const DEFAULT_BOMBS = false;
 /** Default value for the setting whether the game has a wildcard tile. */
 export const DEFAULT_WILDCARDS = false;
 
+/** Default value for the setting whether submitting an invalid word costs time. */
+export const DEFAULT_WORD_PENALTY = false;
+
+/** How many seconds an invalid word costs. */
+export const WORD_PENALTY_SECONDS = 15;
+
 /** How long a notice stays on screen. */
 export const NOTICE_MS = 4000;
 
