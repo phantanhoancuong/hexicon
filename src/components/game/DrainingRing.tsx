@@ -12,6 +12,8 @@ export const RING_STROKE_WIDTH = 2;
 
 const CIRCUMFERENCE = 2 * Math.PI * RING_RADIUS;
 
+const RESYNC_SECONDS = 2;
+
 const STROKE_CLASS: Record<Player, string> = {
   1: "stroke-player-1",
   2: "stroke-player-2",
@@ -40,6 +42,7 @@ export default function DrainingRing({
   isLow,
 }: DrainingRingProps) {
   const ringRef = useRef<SVGCircleElement>(null);
+  const animationRef = useRef<Animation | null>(null);
   const secondsLeftRef = useRef(secondsLeft);
 
   useEffect(() => {
@@ -64,8 +67,35 @@ export default function DrainingRing({
       },
     );
 
-    return () => animation.cancel();
+    animationRef.current = animation;
+
+    return () => {
+      animation.cancel();
+      animationRef.current = null;
+    };
   }, [running, durationSeconds, delayMs]);
+
+  useEffect(() => {
+    const animation = animationRef.current;
+    if (!animation || secondsLeft === null) return;
+
+    const delay = Number(animation.effect?.getTiming().delay ?? 0);
+    const secondsUsed = Math.max(
+      0,
+      (Number(animation.currentTime) - delay) / 1000,
+    );
+    if (
+      Math.abs(Math.ceil(durationSeconds - secondsUsed) - secondsLeft) <=
+      RESYNC_SECONDS
+    )
+      return;
+
+    const secondsGone = durationSeconds - secondsLeft;
+    animation.effect?.updateTiming({
+      delay: secondsGone > 0 ? -secondsGone * 1000 : delayMs,
+    });
+    animation.currentTime = 0;
+  }, [secondsLeft, durationSeconds, delayMs]);
 
   return (
     <circle
