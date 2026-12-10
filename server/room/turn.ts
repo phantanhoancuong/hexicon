@@ -1,4 +1,4 @@
-import { PLAYERS } from "@/game/constants";
+import { PLAYERS, WORD_PENALTY_SECONDS } from "@/game/constants";
 import type { Dictionary } from "@/game/dictionary";
 import { applyMove, createGameState, dealState, nextGame } from "@/game/game";
 import { getGameResult, isSelectable } from "@/game/grid";
@@ -17,6 +17,14 @@ export type StoredGame = {
 
   /** How long each turn of this game lasts, in milliseconds. */
   turnMs: number;
+};
+
+/** What a submitted word did to a game. */
+export type WordOutcome = {
+  game: StoredGame;
+
+  /** `true` if the word was invalid and cost the player time. */
+  penalized: boolean;
 };
 
 /** Wraps a state with the time its turn runs out, or with no time if the game is over. */
@@ -50,6 +58,7 @@ export const isRunning = (game: StoredGame | null): boolean =>
  * @param alternate - Whether the player who goes first alternates between matches. If not the same player starts again.
  * @param bombs - Whether the game has a bomb tile.
  * @param wildcards - Whether the game has a wildcard tile.
+ * @param wordPenalty - Whether submitting an invalid word is penalized.
  * @param turnMs - How long each turn lasts, in milliseconds.
  * @param now - The time now, in milliseconds.
  * @returns The new game.
@@ -60,13 +69,24 @@ export const startGame = (
   alternate: boolean,
   bombs: boolean,
   wildcards: boolean,
+  wordPenalty: boolean,
   turnMs: number,
   now: number,
 ): StoredGame =>
   withTurnClock(
     previous === null
-      ? dealState(createGameState(PLAYERS[0], bombs, wildcards), dictionary)
-      : nextGame(previous.state, dictionary, alternate, bombs, wildcards),
+      ? dealState(
+          createGameState(PLAYERS[0], bombs, wildcards, wordPenalty),
+          dictionary,
+        )
+      : nextGame(
+          previous.state,
+          dictionary,
+          alternate,
+          bombs,
+          wildcards,
+          wordPenalty,
+        ),
     now,
     turnMs,
   );
@@ -102,6 +122,51 @@ export const playMove = (
 ): StoredGame | null => {
   const result = applyMove(game.state, move, dictionary);
   return result.ok ? withTurnClock(result.state, now, game.turnMs) : null;
+};
+
+/**
+ * Plays a word for the current player.
+ *
+ * With the word penalty on, an invalid word is not refused. It takes {@link WORD_PENALTY_SECONDS} off the turn instead, or passes the turn if that is all the time left.
+ *
+ * @param game - The game before the word.
+ * @param keys - Keys of the selected tiles, in word order.
+ * @param dictionary - Used to check the word and to deal letters.
+ * @param now - The time now, in milliseconds.
+ * @returns The game after the word and whether it was penalized, or `null` if the word was refused.
+ */
+export const playWord = (
+  game: StoredGame,
+  keys: string[],
+  dictionary: Dictionary,
+  now: number,
+): WordOutcome | null => {
+  const result = applyMove(game.state, { type: "submit", keys }, dictionary);
+  if (result.ok) {
+    return {
+      game: withTurnClock(result.state, now, game.turnMs),
+      penalized: false,
+    };
+  }
+
+  if (
+    result.reason !== "invalid-word" ||
+    !game.state.wordPenalty ||
+    game.turnEndsAt === null
+  )
+    return null;
+
+  const turnEndsAt = game.turnEndsAt - WORD_PENALTY_SECONDS * 1000;
+  if (turnEndsAt > now)
+    return { game: { ...game, turnEndsAt }, penalized: true };
+
+  const passed = playMove(
+    game,
+    { type: "pass", reason: "timeout" },
+    dictionary,
+    now,
+  );
+  return passed === null ? null : { game: passed, penalized: false };
 };
 
 /**

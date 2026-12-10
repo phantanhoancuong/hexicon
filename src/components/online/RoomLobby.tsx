@@ -8,6 +8,7 @@ import { Button, SegmentedControl, Toggle } from "@/components/ui";
 import {
   BOMB_RADIUS,
   TURN_SECONDS_OPTIONS,
+  WORD_PENALTY_SECONDS,
   type TurnSeconds,
 } from "@/game/constants";
 import type { Player } from "@/types/HexTile";
@@ -38,6 +39,7 @@ type RoomLobbyProps = {
   turnSeconds: TurnSeconds;
   bombs: boolean;
   wildcards: boolean;
+  wordPenalty: boolean;
   canReady: boolean;
   message: string | null;
   onChoose: (side: Player | null) => void;
@@ -45,6 +47,7 @@ type RoomLobbyProps = {
   onTurnSecondsChange: (seconds: TurnSeconds) => void;
   onBombsChange: (bombs: boolean) => void;
   onWildcardsChange: (wildcards: boolean) => void;
+  onWordPenaltyChange: (wordPenalty: boolean) => void;
   onReadyChange: (ready: boolean) => void;
   onLeave: () => void;
 };
@@ -58,6 +61,7 @@ export default function RoomLobby({
   turnSeconds,
   bombs,
   wildcards,
+  wordPenalty,
   canReady,
   message,
   onChoose,
@@ -65,6 +69,7 @@ export default function RoomLobby({
   onTurnSecondsChange,
   onBombsChange,
   onWildcardsChange,
+  onWordPenaltyChange,
   onReadyChange,
   onLeave,
 }: RoomLobbyProps) {
@@ -134,6 +139,14 @@ export default function RoomLobby({
                         checked={alternate}
                         disabled={self.ready}
                         onChange={onAlternateChange}
+                      />
+                      <Toggle
+                        plain
+                        label="Word penalty"
+                        description={`Submitting an invalid word costs ${WORD_PENALTY_SECONDS} seconds.`}
+                        checked={wordPenalty}
+                        disabled={self.ready}
+                        onChange={onWordPenaltyChange}
                       />
                     </div>
                   </section>

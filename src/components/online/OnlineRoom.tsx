@@ -10,6 +10,7 @@ import {
   DEFAULT_ALTERNATE,
   DEFAULT_BOMBS,
   DEFAULT_WILDCARDS,
+  DEFAULT_WORD_PENALTY,
   TURN_SECONDS,
 } from "@/game/constants";
 import { playerName } from "@/game/names";
@@ -95,6 +96,7 @@ export default function OnlineRoom({ code }: { code: string }) {
     setTurnSeconds,
     setBombs,
     setWildcards,
+    setWordPenalty,
     submit,
     select,
     leave,
@@ -123,13 +125,22 @@ export default function OnlineRoom({ code }: { code: string }) {
       />
     );
 
-  const { self, opponent, alternate, turnSeconds, bombs, wildcards } = room ?? {
+  const {
+    self,
+    opponent,
+    alternate,
+    turnSeconds,
+    bombs,
+    wildcards,
+    wordPenalty,
+  } = room ?? {
     self: null,
     opponent: null,
     alternate: DEFAULT_ALTERNATE,
     turnSeconds: TURN_SECONDS,
     bombs: DEFAULT_BOMBS,
     wildcards: DEFAULT_WILDCARDS,
+    wordPenalty: DEFAULT_WORD_PENALTY,
   };
   const canReady =
     self !== null &&
@@ -145,6 +156,7 @@ export default function OnlineRoom({ code }: { code: string }) {
       turnSeconds={turnSeconds}
       bombs={bombs}
       wildcards={wildcards}
+      wordPenalty={wordPenalty}
       canReady={canReady}
       message={describeRoom(status, room)}
       onChoose={chooseSide}
@@ -152,6 +164,7 @@ export default function OnlineRoom({ code }: { code: string }) {
       onTurnSecondsChange={setTurnSeconds}
       onBombsChange={setBombs}
       onWildcardsChange={setWildcards}
+      onWordPenaltyChange={setWordPenalty}
       onReadyChange={setReady}
       onLeave={handleLeave}
     />

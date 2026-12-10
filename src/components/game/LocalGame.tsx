@@ -15,7 +15,7 @@ import { applyMove, createGameState, dealState, nextGame } from "@/game/game";
 import { getGameResult, isSelectable } from "@/game/grid";
 import { coordToKey, getTile } from "@/game/hex";
 import { LOCAL, Perspective } from "@/game/names";
-import { toggleKey } from "@/game/selection";
+import { hasLetters, toggleKey } from "@/game/selection";
 
 import { useBotTurn } from "@/hooks/useBotTurn";
 import { useCountdown } from "@/hooks/useCountdown";
@@ -41,9 +41,6 @@ type LocalGameProps = {
   /** Optional bot player. */
   botPlayer?: Player;
 };
-
-/** The word check used when the game has a word penalty (any non-empty string is accepted). */
-const hasLetters = (word: string): boolean => word !== "";
 
 /** Game state handler. */
 export default function LocalGame({ botPlayer }: LocalGameProps) {

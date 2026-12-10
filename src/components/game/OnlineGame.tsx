@@ -9,7 +9,7 @@ import { Button } from "@/components/ui";
 import { getGameResult, isSelectable } from "@/game/grid";
 import { coordToKey, getTile } from "@/game/hex";
 import { Perspective } from "@/game/names";
-import { toggleKey } from "@/game/selection";
+import { hasLetters, toggleKey } from "@/game/selection";
 
 import { useDeadlineCountdown } from "@/hooks/useDeadlineCountdown";
 import { useDictionary } from "@/hooks/useDictionary";
@@ -74,6 +74,13 @@ export default function OnlineGame({
     setEvents(state.events);
   }
 
+  const [shownGame, setShownGame] = useState(game);
+  if (shownGame !== game) {
+    setShownGame(game);
+    if (game.penalized)
+      setEvents([{ type: "invalid-word", player: currentPlayer }]);
+  }
+
   useMarkHelpSeen();
 
   useEffect(() => {
@@ -123,7 +130,7 @@ export default function OnlineGame({
       status={status}
       events={events}
       perspective={perspective}
-      isValidWord={isValidWord}
+      isValidWord={state.wordPenalty ? hasLetters : isValidWord}
       canPlay={isMyTurn}
       flipped={false}
       gameOver={

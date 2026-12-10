@@ -27,6 +27,7 @@ export type ClientMessage =
       turnSeconds?: TurnSeconds;
       bombs?: boolean;
       wildcards?: boolean;
+      wordPenalty?: boolean;
     }
   /** The player selects a side, or unselects a side (`null`). */
   | { type: "choose-side"; side: Player | null }
@@ -56,6 +57,12 @@ export type ClientMessage =
    * This setting is applied to the entire room.
    */
   | { type: "set-wildcards"; wildcards: boolean }
+  /**
+   * The player sets whether submitting an invalid word is penalized.
+   *
+   * This setting is applied to the entire room.
+   */
+  | { type: "set-word-penalty"; wordPenalty: boolean }
   /** The player leaves the room for good. */
   | { type: "leave" }
   /**
@@ -96,6 +103,8 @@ export type ServerMessage =
    * `bombs` is `true` if the game has a bomb tile. This setting is shared by both players.
    *
    * `wildcards` is `true` if the game has a wildcard tile. This setting is shared by both players.
+   *
+   * `wordPenalty` is `true` if submitting an invalid word is penalized. This setting is shared by both players.
    */
   | {
       type: "room";
@@ -106,13 +115,19 @@ export type ServerMessage =
       turnSeconds: TurnSeconds;
       bombs: boolean;
       wildcards: boolean;
+      wordPenalty: boolean;
     }
-  /** Current state of the game, sent when the game starts, after a move, and when a player joins or reconnects during a game. */
+  /**
+   * Current state of the game, sent when the game starts, after a move, and when a player joins or reconnects during a game.
+   *
+   * `penalized` is `true` when the current player submitted an invalid word and lost time.
+   */
   | {
       type: "game";
       state: GameState;
       you: Player;
       turnEndsInMs: number | null;
+      penalized: boolean;
     }
   /** The opponent's selected tiles during their turn. */
   | { type: "selection"; keys: string[] }

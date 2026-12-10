@@ -11,6 +11,7 @@ import {
   useBombs,
   useTurnSeconds,
   useWildcards,
+  useWordPenalty,
 } from "@/lib/settings";
 import { CLOSE_REPLACED } from "@/online/closeCodes";
 
@@ -36,6 +37,8 @@ export type GameView = {
   you: Player;
   /** When the current turn runs out, in milliseconds, or `null` once the game is over. */
   turnEndsAt: number | null;
+  /** `true` if this update is because the current player submitted an invalid word and lost time. */
+  penalized: boolean;
 };
 
 /** Why the player was denied entry to a game room. */
@@ -73,6 +76,8 @@ export const useOnlineRoom = (code: string | null) => {
   const bombsRef = useRef(bombs);
   const [wildcards, setOwnWildcards] = useWildcards("online");
   const wildcardsRef = useRef(wildcards);
+  const [wordPenalty, setOwnWordPenalty] = useWordPenalty("online");
+  const wordPenaltyRef = useRef(wordPenalty);
   const controlsRef = useRef<Controls | null>(null);
 
   // Lets the socket read the latest rule when it reconnects, without restarting it.
@@ -81,7 +86,8 @@ export const useOnlineRoom = (code: string | null) => {
     turnSecondsRef.current = turnSeconds;
     bombsRef.current = bombs;
     wildcardsRef.current = wildcards;
-  }, [alternate, turnSeconds, bombs, wildcards]);
+    wordPenaltyRef.current = wordPenalty;
+  }, [alternate, turnSeconds, bombs, wildcards, wordPenalty]);
 
   useEffect(() => {
     if (code === null) return;
@@ -126,6 +132,7 @@ export const useOnlineRoom = (code: string | null) => {
         turnSeconds: turnSecondsRef.current,
         bombs: bombsRef.current,
         wildcards: wildcardsRef.current,
+        wordPenalty: wordPenaltyRef.current,
       });
     });
 
@@ -160,6 +167,7 @@ export const useOnlineRoom = (code: string | null) => {
               message.turnEndsInMs === null
                 ? null
                 : Date.now() + message.turnEndsInMs,
+            penalized: message.penalized,
           });
           return;
         case "error":
@@ -235,6 +243,17 @@ export const useOnlineRoom = (code: string | null) => {
     [setOwnWildcards],
   );
 
+  const setWordPenalty = useCallback(
+    (value: boolean) => {
+      setOwnWordPenalty(value);
+      controlsRef.current?.send({
+        type: "set-word-penalty",
+        wordPenalty: value,
+      });
+    },
+    [setOwnWordPenalty],
+  );
+
   const submit = useCallback((keys: string[]) => {
     controlsRef.current?.send({ type: "submit", keys });
   }, []);
@@ -259,6 +278,7 @@ export const useOnlineRoom = (code: string | null) => {
     setTurnSeconds,
     setBombs,
     setWildcards,
+    setWordPenalty,
     submit,
     select,
     leave,
