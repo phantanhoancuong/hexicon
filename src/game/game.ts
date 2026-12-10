@@ -1,4 +1,4 @@
-import { PLAYERS } from "@/game/constants";
+import { PLAYERS, WILDCARD_INTERVAL } from "@/game/constants";
 import { Dictionary } from "@/game/dictionary";
 import {
   dealNeutral,
@@ -9,6 +9,7 @@ import {
   isSelectable,
   nextPlayer,
   placeBomb,
+  placeWildcard,
   reformCapital,
   resolveSubmit,
 } from "@/game/grid";
@@ -31,11 +32,13 @@ type TurnStart = Pick<GameState, "grid" | "pendingCapitals" | "events">;
  *
  * @param starter - The player who moves first. Defaults to the first player.
  * @param bombs - Whether the game has a bomb tile. Defaults to off.
+ * @param wildcards - Whether the game has a wildcard tile. Defaults to off.
  * @returns The starting state.
  */
 export const createGameState = (
   starter: Player = PLAYERS[0],
   bombs = false,
+  wildcards = false,
 ): GameState => ({
   grid: bombs ? placeBomb(initHexGrid()) : initHexGrid(),
   turn: 1,
@@ -46,6 +49,7 @@ export const createGameState = (
   firstPasser: null,
   events: [],
   bombs,
+  wildcards,
 });
 
 /**
@@ -67,6 +71,7 @@ export const dealState = (
  * @param dictionary - Used to deal letters.
  * @param alternate - Whether the first move alternates between games. If not, the same player starts again.
  * @param bombs - Whether the new game has a bomb tile.
+ * @param wildcards - Whether the new game has a wildcard tile.
  * @returns The state of the new game.
  */
 export const nextGame = (
@@ -74,11 +79,12 @@ export const nextGame = (
   dictionary: Dictionary,
   alternate: boolean,
   bombs = state.bombs,
+  wildcards = state.wildcards,
 ): GameState => {
   const starter = alternate ? nextPlayer(state.starter) : state.starter;
 
   return {
-    ...dealState(createGameState(starter, bombs), dictionary),
+    ...dealState(createGameState(starter, bombs, wildcards), dictionary),
     wins: state.wins,
   };
 };
@@ -107,6 +113,25 @@ const enterTurn = (
   };
 };
 
+/**
+ * Places a wildcard if the game has the setting on and there's no wildcard tile on the board yet and the turn is a multiple of {@link WILDCARD_INTERVAL}.
+ *
+ * @param grid - The hex grid.
+ * @param wildcards - Whether the game has a wildcard tile.
+ * @param turn - The number of the turn that starts next.
+ * @returns The grid, with a wildcard if possible.
+ */
+const ensureWildcard = (
+  grid: HexTileData[][],
+  wildcards: boolean,
+  turn: number,
+): HexTileData[][] =>
+  wildcards &&
+  turn % WILDCARD_INTERVAL === 0 &&
+  !grid.flat().some((tile) => tile.isWildcard)
+    ? placeWildcard(grid)
+    : grid;
+
 /** A refused move. */
 const refuse = (reason: MoveError): MoveResult => ({ ok: false, reason });
 
@@ -117,7 +142,8 @@ const refuse = (reason: MoveError): MoveResult => ({ ok: false, reason });
  * 3. Picks the next player.
  * 4. Gives that player a new capital if theirs was destroyed.
  * 5. Places a new bomb if the bomb exploded (OPTIONAL).
- * 6. Redeals the letters if no valid word can be played.
+ * 6. Places a wildcard if the board doesn't have one and it is time for one (OPTIONAL).
+ * 7. Redeals the letters if no valid word can be played.
  *
  * @param state - The state before the move.
  * @param keys - Keys of the selected tiles, in word order.
@@ -146,12 +172,8 @@ const applySubmit = (
 
   const player = state.currentPlayer;
   const capturableKeys = getCapturableKeys(state.grid, selectedKeys, player);
-  const { grid, extraTurn, lostCapitalPlayers, bombCleared } = resolveSubmit(
-    state.grid,
-    selectedKeys,
-    capturableKeys,
-    player,
-  );
+  const { grid, extraTurn, lostCapitalPlayers, bombCleared, wildcardCaptured } =
+    resolveSubmit(state.grid, selectedKeys, capturableKeys, player);
 
   const result = getGameResult(grid);
   const wins = result.over
@@ -168,7 +190,10 @@ const applySubmit = (
     state.bombs && bombCleared !== null && !result.over
       ? placeBomb(next.grid, nextToMove)
       : next.grid;
-  const playableGrid = ensurePlayable(bombGrid, dictionary);
+  const wildcardGrid = result.over
+    ? bombGrid
+    : ensureWildcard(bombGrid, state.wildcards, state.turn + 1);
+  const playableGrid = ensurePlayable(wildcardGrid, dictionary);
 
   const events: GameEvent[] = [
     ...[...lostCapitalPlayers].map((loser): GameEvent => ({
@@ -181,7 +206,8 @@ const applySubmit = (
   if (bombCleared !== null) {
     events.push({ type: "bomb", player, cleared: bombCleared });
   }
-  if (playableGrid !== bombGrid) {
+  if (wildcardCaptured) events.push({ type: "wildcard", player });
+  if (playableGrid !== wildcardGrid) {
     events.push({ type: "redeal", reason: "no-playable-word" });
   }
   events.push({ type: "played", player, word, keys });
@@ -206,9 +232,10 @@ const applySubmit = (
  * 1. Picks the next player.
  * 2. Gives that player a new capital if theirs was destroyed.
  * 3. Redeals all letters if every player has passed in a row.
+ * 4. Places a wildcard if the board doesn't have one and it is time for one (OPTIONAL).
  *
  * @param state - The state before the pass.
- * @param reason - Whhy the turn is passed.
+ * @param reason - Why the turn is passed.
  * @param dictionary - Used to redeal letters.
  * @returns The state after the pass.
  */
@@ -230,7 +257,11 @@ const applyPass = (
 
   return {
     ...state,
-    grid: allPassed ? dealNeutral(next.grid, dictionary) : next.grid,
+    grid: ensureWildcard(
+      allPassed ? dealNeutral(next.grid, dictionary) : next.grid,
+      state.wildcards,
+      state.turn + 1,
+    ),
     turn: state.turn + 1,
     currentPlayer: nextToMove,
     pendingCapitals: next.pendingCapitals,

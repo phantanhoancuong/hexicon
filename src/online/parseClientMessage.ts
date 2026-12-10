@@ -44,19 +44,35 @@ export const parseClientMessage = (raw: string): ClientMessage | null => {
 
   switch (data.type) {
     case "join": {
-      const { token, alternate, turnSeconds, bombs } = data;
+      const { token, alternate, turnSeconds, bombs, wildcards } = data;
       if (alternate !== undefined && !isBoolean(alternate)) return null;
       if (turnSeconds !== undefined && !isTurnSeconds(turnSeconds)) return null;
       if (bombs !== undefined && !isBoolean(bombs)) return null;
+      if (wildcards !== undefined && !isBoolean(wildcards)) return null;
 
-      if (token === null)
-        return { type: "join", token: null, alternate, turnSeconds, bombs };
+      if (token === null) {
+        return {
+          type: "join",
+          token: null,
+          alternate,
+          turnSeconds,
+          bombs,
+          wildcards,
+        };
+      }
       if (
         typeof token === "string" &&
         token.length > 0 &&
         token.length <= MAX_TOKEN_LENGTH
       ) {
-        return { type: "join", token, alternate, turnSeconds, bombs };
+        return {
+          type: "join",
+          token,
+          alternate,
+          turnSeconds,
+          bombs,
+          wildcards,
+        };
       }
       return null;
     }
@@ -79,6 +95,11 @@ export const parseClientMessage = (raw: string): ClientMessage | null => {
     case "set-bombs": {
       const { bombs } = data;
       if (isBoolean(bombs)) return { type: "set-bombs", bombs };
+      return null;
+    }
+    case "set-wildcards": {
+      const { wildcards } = data;
+      if (isBoolean(wildcards)) return { type: "set-wildcards", wildcards };
       return null;
     }
     case "set-ready": {

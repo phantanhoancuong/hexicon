@@ -6,7 +6,12 @@ import type { TurnSeconds } from "@/game/constants";
 
 import { getServerHost, isServerSecure } from "@/lib/online/server";
 import { clearSession, loadSession, saveSession } from "@/lib/online/session";
-import { useAlternate, useBombs, useTurnSeconds } from "@/lib/settings";
+import {
+  useAlternate,
+  useBombs,
+  useTurnSeconds,
+  useWildcards,
+} from "@/lib/settings";
 import { CLOSE_REPLACED } from "@/online/closeCodes";
 
 import type { GameState } from "@/types/GameState";
@@ -66,6 +71,8 @@ export const useOnlineRoom = (code: string | null) => {
   const turnSecondsRef = useRef(turnSeconds);
   const [bombs, setOwnBombs] = useBombs("online");
   const bombsRef = useRef(bombs);
+  const [wildcards, setOwnWildcards] = useWildcards("online");
+  const wildcardsRef = useRef(wildcards);
   const controlsRef = useRef<Controls | null>(null);
 
   // Lets the socket read the latest rule when it reconnects, without restarting it.
@@ -73,7 +80,8 @@ export const useOnlineRoom = (code: string | null) => {
     alternateRef.current = alternate;
     turnSecondsRef.current = turnSeconds;
     bombsRef.current = bombs;
-  }, [alternate, turnSeconds, bombs]);
+    wildcardsRef.current = wildcards;
+  }, [alternate, turnSeconds, bombs, wildcards]);
 
   useEffect(() => {
     if (code === null) return;
@@ -117,6 +125,7 @@ export const useOnlineRoom = (code: string | null) => {
         alternate: alternateRef.current,
         turnSeconds: turnSecondsRef.current,
         bombs: bombsRef.current,
+        wildcards: wildcardsRef.current,
       });
     });
 
@@ -218,6 +227,14 @@ export const useOnlineRoom = (code: string | null) => {
     [setOwnBombs],
   );
 
+  const setWildcards = useCallback(
+    (value: boolean) => {
+      setOwnWildcards(value);
+      controlsRef.current?.send({ type: "set-wildcards", wildcards: value });
+    },
+    [setOwnWildcards],
+  );
+
   const submit = useCallback((keys: string[]) => {
     controlsRef.current?.send({ type: "submit", keys });
   }, []);
@@ -241,6 +258,7 @@ export const useOnlineRoom = (code: string | null) => {
     setAlternate,
     setTurnSeconds,
     setBombs,
+    setWildcards,
     submit,
     select,
     leave,

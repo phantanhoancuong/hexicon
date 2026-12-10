@@ -1,3 +1,4 @@
+import { WILDCARD } from "@/game/constants";
 import { pickRandomLetter, shuffle } from "@/game/letters";
 
 const MIN_WORD_LENGTH = 2;
@@ -8,11 +9,18 @@ const PLANT_MAX_LENGTH = 12;
 const CODE_A = 65;
 const ALPHABET_SIZE = 26;
 
+/** Where wildcards are counted in the letter counts, after Z. */
+const BLANK = ALPHABET_SIZE;
+
 /** How quickly commonness falls with rank. */
 const COMMONNESS_FALLOFF = 8000;
 
 export type Dictionary = {
-  /** If a word is in the dictionary. Ignores case and surrounding spaces. */
+  /**
+   * If a word is in the dictionary. Ignores case and surrounding spaces.
+   *
+   * `?` is a wildcard that can match any letter.
+   */
   has: (word: string) => boolean;
 
   /** If at least one word can be spelt using some or all of the letters. */
@@ -46,8 +54,13 @@ const normalize = (word: string): string => word.trim().toUpperCase();
 
 /** Counts how many times each letter A-Z appears, indexed from A. */
 const countLetters = (letters: string): number[] => {
-  const counts = new Array<number>(ALPHABET_SIZE).fill(0);
+  const counts = new Array<number>(ALPHABET_SIZE + 1).fill(0);
   for (const letter of letters) {
+    if (letter === WILDCARD) {
+      counts[BLANK]++;
+      continue;
+    }
+
     const index = letter.charCodeAt(0) - CODE_A;
     if (index >= 0 && index < ALPHABET_SIZE) counts[index]++;
   }
@@ -62,19 +75,33 @@ const countLetters = (letters: string): number[] => {
  * @returns `true` if the word fits.
  */
 const fits = (word: string, counts: number[]): boolean => {
+  const blanks = counts[BLANK];
+  let missing = 0;
   let used = 0;
-  let ok = true;
-  for (; used < word.length; used++) {
+
+  while (used < word.length && missing <= blanks) {
     const index = word.charCodeAt(used) - CODE_A;
-    if (counts[index] === 0) {
-      ok = false;
-      break;
-    }
+    if (counts[index] <= 0) missing++;
     counts[index]--;
+    used++;
   }
 
   for (let i = 0; i < used; i++) counts[word.charCodeAt(i) - CODE_A]++;
-  return ok;
+  return missing <= blanks;
+};
+
+/**
+ * Checks if a word has the same letters as a spelling, apart from the wildcards.
+ *
+ * @param word - An uppercase word.
+ * @param spelling - An uppercase spelling of the same length.
+ * @returns `true` if every letter of the spelling that is not a wildcard is the same in the word.
+ */
+const matches = (word: string, spelling: string): boolean => {
+  for (let i = 0; i < spelling.length; i++) {
+    if (spelling[i] !== WILDCARD && spelling[i] !== word[i]) return false;
+  }
+  return true;
 };
 
 /**
@@ -117,18 +144,21 @@ export const createDictionary = (
   const playable = ranked.concat(uncommon);
   const ranks = new Map(ranked.map((word, rank) => [word, rank]));
 
-  const buckets: string[][] = Array.from(
-    { length: PLANT_MAX_LENGTH + 1 },
-    () => [],
-  );
-
+  const byLength = new Map<number, string[]>();
   for (const word of playable) {
-    if (word.length <= PLANT_MAX_LENGTH) buckets[word.length].push(word);
+    const group = byLength.get(word.length);
+    if (group) group.push(word);
+    else byLength.set(word.length, [word]);
   }
 
   return {
     has: (word) => {
       const normalized = normalize(word);
+      if (normalized.includes(WILDCARD)) {
+        return (byLength.get(normalized.length) ?? []).some((candidate) =>
+          matches(candidate, normalized),
+        );
+      }
       return ranks.has(normalized) || binarySearch(uncommon, normalized);
     },
 
@@ -155,7 +185,7 @@ export const createDictionary = (
       if (maxLength >= MIN_WORD_LENGTH) {
         const length =
           minLength + Math.floor(Math.random() * (maxLength - minLength + 1));
-        const bucket = buckets[length];
+        const bucket = byLength.get(length) ?? [];
         if (bucket.length > 0) {
           const word = bucket[Math.floor(Math.random() * bucket.length)];
           letters.push(...word.split(""));

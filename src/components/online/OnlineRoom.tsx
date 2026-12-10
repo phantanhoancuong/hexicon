@@ -9,6 +9,7 @@ import { useRouter } from "next/navigation";
 import {
   DEFAULT_ALTERNATE,
   DEFAULT_BOMBS,
+  DEFAULT_WILDCARDS,
   TURN_SECONDS,
 } from "@/game/constants";
 import { playerName } from "@/game/names";
@@ -93,6 +94,7 @@ export default function OnlineRoom({ code }: { code: string }) {
     setAlternate,
     setTurnSeconds,
     setBombs,
+    setWildcards,
     submit,
     select,
     leave,
@@ -121,12 +123,13 @@ export default function OnlineRoom({ code }: { code: string }) {
       />
     );
 
-  const { self, opponent, alternate, turnSeconds, bombs } = room ?? {
+  const { self, opponent, alternate, turnSeconds, bombs, wildcards } = room ?? {
     self: null,
     opponent: null,
     alternate: DEFAULT_ALTERNATE,
     turnSeconds: TURN_SECONDS,
     bombs: DEFAULT_BOMBS,
+    wildcards: DEFAULT_WILDCARDS,
   };
   const canReady =
     self !== null &&
@@ -141,12 +144,14 @@ export default function OnlineRoom({ code }: { code: string }) {
       alternate={alternate}
       turnSeconds={turnSeconds}
       bombs={bombs}
+      wildcards={wildcards}
       canReady={canReady}
       message={describeRoom(status, room)}
       onChoose={chooseSide}
       onAlternateChange={setAlternate}
       onTurnSecondsChange={setTurnSeconds}
       onBombsChange={setBombs}
+      onWildcardsChange={setWildcards}
       onReadyChange={setReady}
       onLeave={handleLeave}
     />

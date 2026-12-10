@@ -83,6 +83,8 @@ export default function OnlineGame({
     const bombed = state.events.some((event) => event.type === "bomb");
     if (result.over) play(bombed ? "bombOver" : "over");
     else if (bombed) play("bomb");
+    else if (state.events.some((event) => event.type === "wildcard"))
+      play("wildcard");
     else if (currentPlayer === you) play("turn");
     else if (state.events.some((event) => event.type === "played"))
       play("play");

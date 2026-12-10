@@ -11,6 +11,7 @@ import DifficultySelect from "@/components/menu/DifficultySelect";
 import FirstTimePrompt from "@/components/menu/FirstTimePrompt";
 import JoinRoom from "@/components/menu/JoinRoom";
 import TurnTimeSelect from "@/components/menu/TurnTimeSelect";
+import WildcardOption from "@/components/menu/WildcardOption";
 
 import { buttonClass, Icon } from "@/components/ui";
 import { globe, group, robot } from "@/icons";
@@ -49,7 +50,12 @@ const MODE_BUTTONS: {
         <AlternateOption mode="local" />
       </>
     ),
-    special: <BombOption mode="local" />,
+    special: (
+      <>
+        <BombOption mode="local" />
+        <WildcardOption mode="local" />
+      </>
+    ),
   },
   {
     mode: "bot",
@@ -63,7 +69,12 @@ const MODE_BUTTONS: {
         <AlternateOption mode="bot" />
       </>
     ),
-    special: <BombOption mode="bot" />,
+    special: (
+      <>
+        <BombOption mode="bot" />
+        <WildcardOption mode="bot" />
+      </>
+    ),
   },
 ];
 

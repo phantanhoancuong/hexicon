@@ -11,6 +11,7 @@ export type GameState = {
   firstPasser: Player | null;
   events: GameEvent[];
   bombs: boolean;
+  wildcards: boolean;
 };
 
 export type PassReason = "timeout" | "pass";

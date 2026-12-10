@@ -4,6 +4,7 @@ import { isBoolean } from "@/lib/guards";
 import {
   DEFAULT_ALTERNATE,
   DEFAULT_BOMBS,
+  DEFAULT_WILDCARDS,
   isTurnSeconds,
   TURN_SECONDS,
   type TurnSeconds,
@@ -77,6 +78,15 @@ const bombsByMode = {
 
 /** If the game has a bomb tile. */
 export const useBombs = (mode: Mode) => bombsByMode[mode]();
+
+const wildcardsByMode = {
+  local: createLocalSetting("wildcards", DEFAULT_WILDCARDS, isBoolean),
+  bot: createBotSetting("wildcards", DEFAULT_WILDCARDS, isBoolean),
+  online: createOnlineSetting("wildcards", DEFAULT_WILDCARDS, isBoolean),
+} satisfies Record<Mode, unknown>;
+
+/** If the game has a wildcard tile. */
+export const useWildcards = (mode: Mode) => wildcardsByMode[mode]();
 
 const turnSecondsByMode = {
   local: createLocalSetting<TurnSeconds>(
