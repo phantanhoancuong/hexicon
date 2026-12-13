@@ -16,7 +16,7 @@ export default function HomeTitle() {
         href="/"
         aria-label="hexicon, go to the menu"
         aria-current="page"
-        className="-ml-1 flex cursor-pointer items-center rounded-md px-1 py-1 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+        className="-ml-1 flex touch-target cursor-pointer items-center rounded-md px-1 py-1 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
       >
         <Image
           src={logoBlack}

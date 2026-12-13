@@ -20,7 +20,7 @@ export default function SettingsButton() {
     <>
       <button
         ref={buttonRef}
-        className="group -mr-1 flex size-7 cursor-pointer items-center justify-center rounded-md text-muted-foreground transition-colors hover:text-foreground sm:size-8 lg:size-9"
+        className="group -mr-[10px] flex size-[44px] cursor-pointer items-center justify-center rounded-md text-muted-foreground transition-colors hover:text-foreground sm:-mr-1 sm:size-8 lg:size-9"
         onClick={() => setOpen(true)}
         aria-haspopup="dialog"
         aria-label="Settings"

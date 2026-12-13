@@ -72,6 +72,22 @@
   --font-mono: var(--font-jetbrains-mono);
 }
 
+@media (max-width: 639px) {
+  html {
+    font-size: 87.5%;
+  }
+
+  :root {
+    --text-xs: calc(12rem / 14);
+    --text-sm: 1rem;
+    --text-base: calc(16rem / 14);
+    --text-lg: calc(18rem / 14);
+    --text-xl: calc(20rem / 14);
+    --text-2xl: calc(24rem / 14);
+    --text-3xl: 2rem;
+  }
+}
+
 body {
   background: var(--background);
   color: var(--foreground);
@@ -79,10 +95,34 @@ body {
 
 @utility hex-vars {
   --hex-w: clamp(
-    1rem,
-    min((100cqw - 0.75rem) / 5.5, (100cqh - 0.75rem) / 6.06),
-    4rem
+    16px,
+    min((100cqw - 12px) / 5.5, (100cqh - 12px) / 6.06),
+    64px
   );
+}
+
+@utility touch-target {
+  @media (max-width: 639px) {
+    min-height: 44px;
+  }
+}
+
+@utility hit-area {
+  @media (max-width: 639px) {
+    position: relative;
+
+    &::after {
+      content: "";
+      position: absolute;
+      inset: -12px;
+    }
+  }
+}
+
+@utility touch-target-sm {
+  @media (max-width: 639px) {
+    min-height: 40px;
+  }
 }
 
 @utility scrollbar-soft {

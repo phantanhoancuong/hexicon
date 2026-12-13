@@ -11,7 +11,7 @@ type ButtonStyle = {
 };
 
 const BASE_CLASS =
-  "flex cursor-pointer items-center justify-center rounded-md px-4 font-semibold tracking-wide transition disabled:cursor-not-allowed";
+  "touch-target flex cursor-pointer items-center justify-center rounded-md px-4 font-semibold tracking-wide transition disabled:cursor-not-allowed";
 
 const VARIANT_CLASS: Record<Variant, string> = {
   primary:

@@ -93,12 +93,12 @@ export default function MenuPanel() {
 
   return (
     <div
-      className={`flex min-h-0 w-full flex-col gap-4 ${mounted ? "" : "invisible"}`}
+      className={`flex min-h-0 w-full flex-col gap-4 max-sm:flex-1 ${mounted ? "" : "invisible"}`}
     >
       <div
         role="group"
         aria-label="Game mode"
-        className="grid shrink-0 grid-cols-3 gap-2"
+        className="grid shrink-0 grid-cols-3 gap-2 max-sm:mt-auto"
       >
         {MODE_BUTTONS.map(({ mode: buttonMode, label, icon }) => {
           const selected = buttonMode === mode;
@@ -108,7 +108,7 @@ export default function MenuPanel() {
               type="button"
               aria-pressed={selected}
               onClick={() => setMode(buttonMode)}
-              className={`flex cursor-pointer flex-col items-center gap-1.5 rounded-xl border-2 px-2 py-3 text-sm font-bold transition-colors motion-reduce:transition-none ${
+              className={`flex cursor-pointer items-center justify-center gap-1.5 rounded-xl border-2 px-2 py-3 text-sm font-bold transition-colors motion-reduce:transition-none max-sm:min-h-14 sm:flex-col ${
                 selected
                   ? "border-accent bg-[color-mix(in_oklab,var(--accent)_10%,var(--card))]"
                   : "border-foreground/10 bg-card text-muted-foreground hover:border-foreground/25 hover:text-foreground"
@@ -121,7 +121,7 @@ export default function MenuPanel() {
         })}
       </div>
 
-      <div className="relative flex min-h-0 flex-col rounded-xl border border-foreground/10 bg-card">
+      <div className="relative flex min-h-0 flex-col rounded-xl border border-foreground/10 bg-card max-sm:max-h-[45svh]">
         <span
           aria-hidden="true"
           className="absolute -top-2 size-3 -translate-x-1/2 rotate-45 border-t border-l border-foreground/10 bg-card transition-[left] duration-200 motion-reduce:transition-none"
@@ -163,7 +163,7 @@ export default function MenuPanel() {
       {mode === "online" ? (
         <CreateRoomButton />
       ) : (
-        <div className="flex shrink-0 flex-col gap-2">
+        <div className="flex shrink-0 flex-col gap-2 max-sm:mt-auto">
           <Link
             href={`/play/${mode}`}
             onClick={(event) => {

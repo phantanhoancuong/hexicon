@@ -72,7 +72,7 @@ export default function Seats({ self, opponent, onChoose }: SeatsProps) {
                 aria-pressed={picked}
                 disabled={self.ready}
                 onClick={() => onChoose(picked ? null : side)}
-                className={`flex h-12 min-w-0 cursor-pointer items-center justify-center gap-1.5 rounded-md border-2 px-1.5 text-sm font-semibold whitespace-nowrap transition-colors disabled:cursor-not-allowed disabled:opacity-50 motion-reduce:transition-none ${
+                className={`flex h-12 touch-target min-w-0 cursor-pointer items-center justify-center gap-1.5 rounded-md border-2 px-1.5 text-sm font-semibold whitespace-nowrap transition-colors disabled:cursor-not-allowed disabled:opacity-50 motion-reduce:transition-none ${
                   picked
                     ? `${SIDE_PICKED_CLASS[side]} text-foreground`
                     : "border-border text-muted-foreground"

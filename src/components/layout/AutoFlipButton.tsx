@@ -17,7 +17,7 @@ export default function AutoFlipButton() {
 
   return (
     <button
-      className={`h-8 cursor-pointer rounded-md border-2 px-3 font-mono text-xs font-semibold tracking-wide transition-colors ${
+      className={`h-8 touch-target-sm cursor-pointer rounded-md border-2 px-3 font-mono text-xs font-semibold tracking-wide transition-colors ${
         isOn
           ? "border-accent bg-accent text-accent-foreground"
           : "border-muted-foreground text-muted-foreground hover:text-foreground"
