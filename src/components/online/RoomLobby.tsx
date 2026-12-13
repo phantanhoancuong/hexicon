@@ -204,7 +204,7 @@ export default function RoomLobby({
           <button
             type="button"
             onClick={onLeave}
-            className="cursor-pointer self-center text-sm text-muted-foreground underline underline-offset-4 hover:text-foreground"
+            className="flex touch-target cursor-pointer items-center self-center text-sm text-muted-foreground underline underline-offset-4 hover:text-foreground"
           >
             Leave room
           </button>

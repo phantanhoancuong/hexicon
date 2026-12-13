@@ -25,7 +25,7 @@ export default function CreateRoomButton() {
   };
 
   return (
-    <div className="flex flex-col gap-2">
+    <div className="flex shrink-0 flex-col gap-2 max-sm:mt-auto">
       <Button
         size="lg"
         className="w-full"

@@ -14,7 +14,7 @@ export default function BackLink() {
   return (
     <Link
       href="/"
-      className="-ml-1 inline-flex h-8 items-center gap-1 rounded-md pr-2 pl-1 text-sm text-muted-foreground hover:text-foreground"
+      className="-ml-1 inline-flex h-8 touch-target items-center gap-1 rounded-md pr-2 pl-1 text-sm text-muted-foreground hover:text-foreground"
     >
       <Icon src={chevronLeft} className="size-5" />
       Menu

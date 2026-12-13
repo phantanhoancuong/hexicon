@@ -33,7 +33,7 @@ export default function Toggle({
       aria-checked={checked}
       disabled={disabled}
       onClick={() => onChange(!checked)}
-      className={`flex w-full cursor-pointer items-center justify-between gap-3 text-left transition-colors disabled:cursor-not-allowed disabled:opacity-50 motion-reduce:transition-none ${
+      className={`flex touch-target w-full cursor-pointer items-center justify-between gap-3 text-left transition-colors disabled:cursor-not-allowed disabled:opacity-50 motion-reduce:transition-none ${
         plain
           ? "min-h-20 py-3"
           : "rounded-md bg-foreground/10 p-3 not-disabled:hover:bg-foreground/15"

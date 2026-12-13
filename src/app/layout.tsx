@@ -47,7 +47,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
             <header className="mx-auto flex h-16 w-full max-w-384 shrink-0 items-center px-5 sm:h-26 sm:px-8 lg:h-28 lg:px-16">
               <BackLink />
               <HomeTitle />
-              <div className="ml-auto flex items-center gap-2">
+              <div className="ml-auto flex items-center sm:gap-2">
                 <AutoFlipButton />
                 <HelpLink />
                 <SettingsButton />

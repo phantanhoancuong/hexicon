@@ -21,13 +21,13 @@ export default function HelpLink() {
     <Link
       href="/how-to-play"
       aria-label="How to play"
-      className="relative flex size-7 items-center justify-center rounded-md text-muted-foreground transition-colors hover:text-foreground sm:size-8 lg:size-9"
+      className="relative flex size-11 items-center justify-center rounded-md text-muted-foreground transition-colors hover:text-foreground sm:size-8 lg:size-9"
     >
       <Icon src={help} className="size-7 sm:size-8 lg:size-9" />
       {mounted && !helpSeen && (
         <span
           aria-hidden
-          className="absolute -top-0.5 -right-0.5 size-2.5 rounded-full bg-accent ring-2 ring-background"
+          className="absolute -top-0.5 -right-0.5 size-2.5 rounded-full bg-accent ring-2 ring-background max-sm:top-2 max-sm:right-2"
         />
       )}
     </Link>
