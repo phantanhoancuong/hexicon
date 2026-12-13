@@ -1,7 +1,12 @@
 import type { NextConfig } from "next";
 
+const devOrigins = (process.env.DEV_ORIGINS ?? "")
+  .split(",")
+  .map((origin) => origin.trim())
+  .filter(Boolean);
+
 const nextConfig: NextConfig = {
-  /* config options here */
+  allowedDevOrigins: devOrigins,
   turbopack: {
     rules: {
       "*.css": {
