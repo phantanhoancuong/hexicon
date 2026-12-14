@@ -4,6 +4,8 @@ import { useId } from "react";
 
 import Badge from "@/components/ui/Badge";
 
+import { useSounds } from "@/hooks/useSounds";
+
 type SegmentedControlProps<T extends string | number> = {
   label: string;
   badge?: string;
@@ -28,6 +30,7 @@ export default function SegmentedControl<T extends string | number>({
   onChange,
 }: SegmentedControlProps<T>) {
   const headingId = useId();
+  const play = useSounds();
 
   return (
     <div
@@ -69,7 +72,7 @@ export default function SegmentedControl<T extends string | number>({
           inline ? "" : "w-full"
         }`}
       >
-        {options.map((option) => {
+        {options.map((option, index) => {
           const isSelected = option.value === value;
           return (
             <button
@@ -77,7 +80,10 @@ export default function SegmentedControl<T extends string | number>({
               type="button"
               aria-pressed={isSelected}
               disabled={disabled}
-              onClick={() => onChange(option.value)}
+              onClick={() => {
+                if (!isSelected) play("select", index);
+                onChange(option.value);
+              }}
               className={`h-8 touch-target-sm ${inline ? "px-3" : "flex-1 px-2 whitespace-nowrap"} cursor-pointer rounded text-xs font-semibold tracking-wide uppercase transition-colors disabled:cursor-not-allowed disabled:opacity-50 motion-reduce:transition-none ${
                 isSelected
                   ? "bg-accent text-accent-foreground"

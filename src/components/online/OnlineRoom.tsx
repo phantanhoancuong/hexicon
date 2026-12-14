@@ -1,10 +1,12 @@
 "use client";
 
 import OnlineGame from "@/components/game/OnlineGame";
+import { useRegisterRoomExit } from "@/components/layout/RoomExitProvider";
 import RoomLobby from "@/components/online/RoomLobby";
 import { buttonClass } from "@/components/ui";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
+import { useCallback } from "react";
 
 import {
   DEFAULT_ALTERNATE,
@@ -101,15 +103,18 @@ export default function OnlineRoom({ code }: { code: string }) {
     select,
     leave,
   } = useOnlineRoom(normalized);
+
+  const handleLeave = useCallback((): void => {
+    leave();
+    router.push("/");
+  }, [leave, router]);
+  const inLobby = room !== null && !(room.inGame && game !== null);
+  useRegisterRoomExit(inLobby ? handleLeave : null);
+
   if (normalized === null)
     return <Problem message="You've entered an invalid room code." />;
   if (status === "closed" && error !== null)
     return <Problem message={ERROR_MESSAGE[error]} />;
-
-  const handleLeave = (): void => {
-    leave();
-    router.push("/");
-  };
 
   if (room?.inGame === true && game !== null)
     return (
@@ -166,7 +171,6 @@ export default function OnlineRoom({ code }: { code: string }) {
       onWildcardsChange={setWildcards}
       onWordPenaltyChange={setWordPenalty}
       onReadyChange={setReady}
-      onLeave={handleLeave}
     />
   );
 }

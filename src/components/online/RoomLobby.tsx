@@ -3,7 +3,12 @@
 import { useState } from "react";
 
 import Seats from "@/components/online/Seats";
-import { Button, SegmentedControl, Toggle } from "@/components/ui";
+import {
+  Button,
+  SegmentedControl,
+  SettingsTabs,
+  Toggle,
+} from "@/components/ui";
 
 import {
   BOMB_RADIUS,
@@ -14,6 +19,8 @@ import {
 import type { Player } from "@/types/HexTile";
 import type { PlayerInfo } from "@/types/Online";
 
+import { useSounds } from "@/hooks/useSounds";
+
 import { explosion, help } from "@/icons";
 
 const TURN_TIME_OPTIONS = TURN_SECONDS_OPTIONS.map((seconds) => ({
@@ -23,9 +30,6 @@ const TURN_TIME_OPTIONS = TURN_SECONDS_OPTIONS.map((seconds) => ({
 
 /** How long "COPIED" stays on the button, in milliseconds. */
 const COPIED_MESSAGE_MS = 2000;
-
-const HEADING_CLASS =
-  "pt-3.5 pb-2.5 text-xs font-semibold tracking-widest text-muted-foreground";
 
 const ROWS_CLASS =
   "grid divide-y divide-foreground/10 border-t border-foreground/10";
@@ -49,7 +53,6 @@ type RoomLobbyProps = {
   onWildcardsChange: (wildcards: boolean) => void;
   onWordPenaltyChange: (wordPenalty: boolean) => void;
   onReadyChange: (ready: boolean) => void;
-  onLeave: () => void;
 };
 
 /** Screen where the players pick sides and settings before an online game. */
@@ -71,11 +74,13 @@ export default function RoomLobby({
   onWildcardsChange,
   onWordPenaltyChange,
   onReadyChange,
-  onLeave,
 }: RoomLobbyProps) {
   const [copied, setCopied] = useState<boolean>(false);
+  const [tab, setTab] = useState("settings");
+  const play = useSounds();
 
   const handleCopy = async (): Promise<void> => {
+    play("select", 5);
     try {
       await navigator.clipboard.writeText(code);
       setCopied(true);
@@ -85,9 +90,13 @@ export default function RoomLobby({
 
   return (
     <div className="scrollbar-soft h-full w-full overflow-y-auto">
-      <div className="mx-auto flex min-h-full w-full max-w-sm flex-col items-center justify-center pb-12">
-        <div className="flex w-full flex-col gap-4">
-          <section className="flex shrink-0 flex-col rounded-xl border border-foreground/10 bg-card px-4">
+      <div
+        className={`mx-auto flex min-h-full w-full max-w-sm flex-col items-center justify-center pb-12 ${self !== null ? "md:max-w-3xl lg:max-w-4xl" : ""}`}
+      >
+        <div
+          className={`flex w-full flex-col gap-4 ${self !== null ? "md:grid md:grid-cols-[16rem_minmax(0,1fr)] md:items-start md:gap-x-6" : ""}`}
+        >
+          <section className="flex shrink-0 flex-col rounded-xl border border-foreground/10 bg-card px-4 md:col-start-1 md:row-start-1">
             <div className="flex items-center justify-between gap-3 py-2.5">
               <div className="flex flex-col">
                 <span className="text-xs text-muted-foreground">Room code</span>
@@ -119,74 +128,87 @@ export default function RoomLobby({
 
           {self !== null && (
             <>
-              <div className="flex shrink-0 flex-col rounded-xl border border-foreground/10 bg-card">
+              <div className="flex shrink-0 flex-col rounded-xl border border-foreground/10 bg-card md:col-start-2 md:row-start-1">
                 <div className="grid px-4">
-                  <section aria-label="Room settings" className="flex flex-col">
-                    <h2 className={HEADING_CLASS}>ROOM SETTINGS</h2>
-                    <div className={ROWS_CLASS}>
-                      <SegmentedControl
-                        plain
-                        label="Turn time"
-                        options={TURN_TIME_OPTIONS}
-                        value={turnSeconds}
-                        disabled={self.ready}
-                        onChange={onTurnSecondsChange}
-                      />
-                      <Toggle
-                        plain
-                        label="Alternate first turn"
-                        description="Players alternate going first."
-                        checked={alternate}
-                        disabled={self.ready}
-                        onChange={onAlternateChange}
-                      />
-                      <Toggle
-                        plain
-                        label="Word penalty"
-                        description={`Submitting an invalid word costs ${WORD_PENALTY_SECONDS} seconds.`}
-                        checked={wordPenalty}
-                        disabled={self.ready}
-                        onChange={onWordPenaltyChange}
-                      />
-                    </div>
-                  </section>
-
-                  <section
-                    aria-label="Special tiles"
-                    className="flex flex-col border-t border-foreground/10"
-                  >
-                    <h2 className={HEADING_CLASS}>SPECIAL TILES</h2>
-                    <div className={ROWS_CLASS}>
-                      <Toggle
-                        plain
-                        icon={explosion}
-                        label="Bomb tile"
-                        description={`Capturing the bomb blasts enemy tiles within ${BOMB_RADIUS}\u00A0tiles.`}
-                        checked={bombs}
-                        disabled={self.ready}
-                        onChange={onBombsChange}
-                      />
-                      <Toggle
-                        plain
-                        icon={help}
-                        label="Wildcard tile"
-                        description="Wildcard can substitute for a missing letter in a word."
-                        checked={wildcards}
-                        disabled={self.ready}
-                        onChange={onWildcardsChange}
-                      />
-                    </div>
-                  </section>
+                  <SettingsTabs
+                    active={tab}
+                    onChange={setTab}
+                    tabs={[
+                      {
+                        id: "settings",
+                        label: "ROOM SETTINGS",
+                        heading: "ROOM SETTINGS",
+                        children: (
+                          <>
+                            <SegmentedControl
+                              plain
+                              label="Turn time"
+                              options={TURN_TIME_OPTIONS}
+                              value={turnSeconds}
+                              disabled={self.ready}
+                              onChange={onTurnSecondsChange}
+                            />
+                            <Toggle
+                              plain
+                              label="Alternate first turn"
+                              description="Players alternate going first."
+                              checked={alternate}
+                              disabled={self.ready}
+                              onChange={onAlternateChange}
+                            />
+                            <Toggle
+                              plain
+                              label="Word penalty"
+                              description={`Submitting an invalid word costs ${WORD_PENALTY_SECONDS} seconds.`}
+                              checked={wordPenalty}
+                              disabled={self.ready}
+                              onChange={onWordPenaltyChange}
+                            />
+                          </>
+                        ),
+                      },
+                      {
+                        id: "special",
+                        label: "SPECIAL TILES",
+                        heading: "SPECIAL TILES",
+                        children: (
+                          <>
+                            <Toggle
+                              plain
+                              icon={explosion}
+                              label="Bomb tile"
+                              description={`Capturing the bomb blasts enemy tiles within ${BOMB_RADIUS}\u00A0tiles.`}
+                              checked={bombs}
+                              disabled={self.ready}
+                              onChange={onBombsChange}
+                            />
+                            <Toggle
+                              plain
+                              icon={help}
+                              label="Wildcard tile"
+                              description="Wildcard can substitute for a missing letter in a word."
+                              checked={wildcards}
+                              disabled={self.ready}
+                              onChange={onWildcardsChange}
+                            />
+                          </>
+                        ),
+                      },
+                    ]}
+                  />
                 </div>
               </div>
 
-              <div className="sticky bottom-0 z-10 -my-2 w-full bg-background py-2">
+              <div className="sticky bottom-0 z-10 -my-2 w-full bg-background py-2 md:col-start-2 md:row-start-2">
                 <Button
                   size="lg"
                   variant={self.ready ? "secondary" : "primary"}
                   className="w-full"
                   disabled={!self.ready && !canReady}
-                  onClick={() => onReadyChange(!self.ready)}
+                  onClick={() => {
+                    play(self.ready ? "switchOff" : "confirm");
+                    onReadyChange(!self.ready);
+                  }}
                 >
                   {self.ready ? "UNREADY" : "READY"}
                 </Button>
@@ -196,18 +218,10 @@ export default function RoomLobby({
 
           <p
             role="status"
-            className="min-h-10 text-center text-sm text-muted-foreground"
+            className="min-h-10 text-center text-sm text-muted-foreground md:col-start-2 md:row-start-3"
           >
             {message}
           </p>
-
-          <button
-            type="button"
-            onClick={onLeave}
-            className="flex touch-target cursor-pointer items-center self-center text-sm text-muted-foreground underline underline-offset-4 hover:text-foreground"
-          >
-            Leave room
-          </button>
         </div>
       </div>
     </div>

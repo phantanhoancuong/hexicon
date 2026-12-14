@@ -5,6 +5,8 @@ import { type StaticImageData } from "next/image";
 import Badge from "@/components/ui/Badge";
 import Icon from "@/components/ui/Icon";
 
+import { useSounds } from "@/hooks/useSounds";
+
 type ToggleProps = {
   label: string;
   icon?: StaticImageData;
@@ -26,13 +28,18 @@ export default function Toggle({
   onChange,
   disabled,
 }: ToggleProps) {
+  const play = useSounds();
+
   return (
     <button
       type="button"
       role="switch"
       aria-checked={checked}
       disabled={disabled}
-      onClick={() => onChange(!checked)}
+      onClick={() => {
+        play(checked ? "switchOff" : "switchOn");
+        onChange(!checked);
+      }}
       className={`flex touch-target w-full cursor-pointer items-center justify-between gap-3 text-left transition-colors disabled:cursor-not-allowed disabled:opacity-50 motion-reduce:transition-none ${
         plain
           ? "min-h-20 py-3"

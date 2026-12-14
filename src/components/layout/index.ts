@@ -4,4 +4,5 @@ export { default as ColorPalette } from "@/components/layout/ColorPalette";
 export { default as DictionaryPreload } from "@/components/layout/DictionaryPreload";
 export { default as HelpLink } from "@/components/layout/HelpLink";
 export { default as HomeTitle } from "@/components/layout/HomeTitle";
+export { RoomExitProvider } from "@/components/layout/RoomExitProvider";
 export { default as SettingsButton } from "@/components/layout/SettingsButton";
