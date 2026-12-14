@@ -36,7 +36,7 @@ export default function SettingsTabs({
   return (
     <div className="flex flex-col">
       {!single && (
-        <div role="tablist" className="flex gap-5 sm:hidden">
+        <div role="tablist" className="flex gap-5 lg:hidden">
           {tabs.map((tab, index) => {
             const selected = tab.id === current;
             return (
@@ -51,7 +51,7 @@ export default function SettingsTabs({
                   if (!selected) play("select", index);
                   onChange(tab.id);
                 }}
-                className={`flex touch-target cursor-pointer items-center border-b-2 text-xs font-semibold tracking-widest transition-colors motion-reduce:transition-none ${
+                className={`flex touch-target cursor-pointer items-center border-b-2 text-xs font-semibold tracking-widest transition-colors motion-reduce:transition-none sm:min-h-11 ${
                   selected
                     ? "border-accent text-foreground"
                     : "border-transparent text-muted-foreground"
@@ -64,19 +64,19 @@ export default function SettingsTabs({
         </div>
       )}
 
-      <div className="flex flex-col max-sm:grid">
-        {tabs.map((tab, index) => (
+      <div className={`grid ${single ? "" : "lg:grid-cols-2 lg:gap-x-8"}`}>
+        {tabs.map((tab) => (
           <section
             key={tab.id}
             id={`${baseId}-${tab.id}`}
             role={single ? undefined : "tabpanel"}
             aria-labelledby={single ? undefined : `${baseId}-${tab.id}-tab`}
             aria-label={single ? tab.heading : undefined}
-            className={`flex flex-col max-sm:col-start-1 max-sm:row-start-1 ${
-              index > 0 ? "sm:border-t sm:border-foreground/10" : ""
-            } ${tab.id === current ? "" : "max-sm:invisible"}`}
+            className={`flex flex-col max-lg:col-start-1 max-lg:row-start-1 ${
+              tab.id === current ? "" : "max-lg:invisible"
+            }`}
           >
-            <h2 className={`${HEADING_CLASS} ${single ? "" : "max-sm:hidden"}`}>
+            <h2 className={`${HEADING_CLASS} ${single ? "" : "max-lg:hidden"}`}>
               {tab.heading}
             </h2>
             <div className={ROWS_CLASS}>{tab.children}</div>

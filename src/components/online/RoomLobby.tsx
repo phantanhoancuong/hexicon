@@ -53,7 +53,6 @@ type RoomLobbyProps = {
   onWildcardsChange: (wildcards: boolean) => void;
   onWordPenaltyChange: (wordPenalty: boolean) => void;
   onReadyChange: (ready: boolean) => void;
-  onLeave: () => void;
 };
 
 /** Screen where the players pick sides and settings before an online game. */
@@ -75,7 +74,6 @@ export default function RoomLobby({
   onWildcardsChange,
   onWordPenaltyChange,
   onReadyChange,
-  onLeave,
 }: RoomLobbyProps) {
   const [copied, setCopied] = useState<boolean>(false);
   const [tab, setTab] = useState("settings");
@@ -92,9 +90,13 @@ export default function RoomLobby({
 
   return (
     <div className="scrollbar-soft h-full w-full overflow-y-auto">
-      <div className="mx-auto flex min-h-full w-full max-w-sm flex-col items-center justify-center pb-12">
-        <div className="flex w-full flex-col gap-4">
-          <section className="flex shrink-0 flex-col rounded-xl border border-foreground/10 bg-card px-4">
+      <div
+        className={`mx-auto flex min-h-full w-full max-w-sm flex-col items-center justify-center pb-12 ${self !== null ? "md:max-w-3xl lg:max-w-4xl" : ""}`}
+      >
+        <div
+          className={`flex w-full flex-col gap-4 ${self !== null ? "md:grid md:grid-cols-[16rem_minmax(0,1fr)] md:items-start md:gap-x-6" : ""}`}
+        >
+          <section className="flex shrink-0 flex-col rounded-xl border border-foreground/10 bg-card px-4 md:col-start-1 md:row-start-1">
             <div className="flex items-center justify-between gap-3 py-2.5">
               <div className="flex flex-col">
                 <span className="text-xs text-muted-foreground">Room code</span>
@@ -126,7 +128,7 @@ export default function RoomLobby({
 
           {self !== null && (
             <>
-              <div className="flex shrink-0 flex-col rounded-xl border border-foreground/10 bg-card">
+              <div className="flex shrink-0 flex-col rounded-xl border border-foreground/10 bg-card md:col-start-2 md:row-start-1">
                 <div className="grid px-4">
                   <SettingsTabs
                     active={tab}
@@ -197,7 +199,7 @@ export default function RoomLobby({
                 </div>
               </div>
 
-              <div className="sticky bottom-0 z-10 -my-2 w-full bg-background py-2">
+              <div className="sticky bottom-0 z-10 -my-2 w-full bg-background py-2 md:col-start-2 md:row-start-2">
                 <Button
                   size="lg"
                   variant={self.ready ? "secondary" : "primary"}
@@ -216,18 +218,10 @@ export default function RoomLobby({
 
           <p
             role="status"
-            className="min-h-10 text-center text-sm text-muted-foreground"
+            className="min-h-10 text-center text-sm text-muted-foreground md:col-start-2 md:row-start-3"
           >
             {message}
           </p>
-
-          <button
-            type="button"
-            onClick={onLeave}
-            className="flex touch-target cursor-pointer items-center self-center text-sm text-muted-foreground underline underline-offset-4 hover:text-foreground"
-          >
-            Leave room
-          </button>
         </div>
       </div>
     </div>
