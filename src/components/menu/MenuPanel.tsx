@@ -20,6 +20,7 @@ import { globe, group, robot } from "@/icons";
 import type { Mode } from "@/game/mode";
 
 import { useMounted } from "@/hooks/useMounted";
+import { useSounds } from "@/hooks/useSounds";
 
 import { useMode } from "@/lib/settings";
 import { useHelpSeen } from "@/lib/tutorialProgress";
@@ -86,6 +87,7 @@ export default function MenuPanel() {
   const [helpSeen] = useHelpSeen();
   const [prompting, setPrompting] = useState(false);
   const [tab, setTab] = useState("options");
+  const play = useSounds();
   const mounted = useMounted();
 
   const selectedIndex = MODE_BUTTONS.findIndex(
@@ -101,14 +103,17 @@ export default function MenuPanel() {
         aria-label="Game mode"
         className="grid shrink-0 grid-cols-3 gap-2 max-sm:mt-auto"
       >
-        {MODE_BUTTONS.map(({ mode: buttonMode, label, icon }) => {
+        {MODE_BUTTONS.map(({ mode: buttonMode, label, icon }, index) => {
           const selected = buttonMode === mode;
           return (
             <button
               key={buttonMode}
               type="button"
               aria-pressed={selected}
-              onClick={() => setMode(buttonMode)}
+              onClick={() => {
+                if (!selected) play("select", index);
+                setMode(buttonMode);
+              }}
               className={`flex cursor-pointer items-center justify-center gap-1.5 rounded-xl border-2 px-2 py-3 text-sm font-bold transition-colors motion-reduce:transition-none max-sm:min-h-[56px] sm:flex-col ${
                 selected
                   ? "border-accent bg-[color-mix(in_oklab,var(--accent)_10%,var(--card))]"
@@ -174,6 +179,7 @@ export default function MenuPanel() {
           <Link
             href={`/play/${mode}`}
             onClick={(event) => {
+              play("confirm");
               if (helpSeen) return;
               event.preventDefault();
               setPrompting(true);

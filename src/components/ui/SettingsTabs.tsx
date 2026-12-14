@@ -2,6 +2,8 @@
 
 import { useId, type ReactNode } from "react";
 
+import { useSounds } from "@/hooks/useSounds";
+
 const HEADING_CLASS =
   "pt-3.5 pb-2.5 text-xs font-semibold tracking-widest text-muted-foreground";
 
@@ -27,6 +29,7 @@ export default function SettingsTabs({
   onChange,
 }: SettingsTabsProps) {
   const baseId = useId();
+  const play = useSounds();
   const single = tabs.length === 1;
   const current = tabs.some((tab) => tab.id === active) ? active : tabs[0].id;
 
@@ -34,7 +37,7 @@ export default function SettingsTabs({
     <div className="flex flex-col">
       {!single && (
         <div role="tablist" className="flex gap-5 sm:hidden">
-          {tabs.map((tab) => {
+          {tabs.map((tab, index) => {
             const selected = tab.id === current;
             return (
               <button
@@ -44,7 +47,10 @@ export default function SettingsTabs({
                 id={`${baseId}-${tab.id}-tab`}
                 aria-selected={selected}
                 aria-controls={`${baseId}-${tab.id}`}
-                onClick={() => onChange(tab.id)}
+                onClick={() => {
+                  if (!selected) play("select", index);
+                  onChange(tab.id);
+                }}
                 className={`flex touch-target cursor-pointer items-center border-b-2 text-xs font-semibold tracking-widest transition-colors motion-reduce:transition-none ${
                   selected
                     ? "border-accent text-foreground"

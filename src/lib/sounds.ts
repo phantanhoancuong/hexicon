@@ -1,6 +1,9 @@
 /** The sounds the game can make. */
 export type SoundName =
   | "select"
+  | "switchOn"
+  | "switchOff"
+  | "confirm"
   | "play"
   | "wildcard"
   | "penalty"
@@ -39,6 +42,18 @@ const SOUNDS: Record<SoundName, (step: number) => Tone[]> = {
       start: 0,
       duration: 0.09,
     },
+  ],
+  switchOn: () => [
+    { frequency: note(7), start: 0, duration: 0.06 },
+    { frequency: note(14), start: 0.05, duration: 0.1 },
+  ],
+  switchOff: () => [
+    { frequency: note(14), start: 0, duration: 0.06 },
+    { frequency: note(7), start: 0.05, duration: 0.1 },
+  ],
+  confirm: () => [
+    { frequency: note(4), start: 0, duration: 0.09, type: "triangle" },
+    { frequency: note(11), start: 0.07, duration: 0.16, type: "triangle" },
   ],
   play: () => [
     { frequency: note(0), start: 0, duration: 0.12, type: "triangle" },

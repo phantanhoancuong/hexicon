@@ -3,6 +3,8 @@ import { HEX_CLIP } from "@/components/game/HexTile";
 import { PLAYERS } from "@/game/constants";
 import { playerName } from "@/game/names";
 
+import { useSounds } from "@/hooks/useSounds";
+
 import type { Player } from "@/types/HexTile";
 import type { PlayerInfo } from "@/types/Online";
 
@@ -49,6 +51,7 @@ function Status({ info }: { info: PlayerInfo }) {
 }
 
 export default function Seats({ self, opponent, onChoose }: SeatsProps) {
+  const play = useSounds();
   const seated = opponent !== null && opponent.connected ? opponent : null;
 
   return (
@@ -71,7 +74,10 @@ export default function Seats({ self, opponent, onChoose }: SeatsProps) {
                 type="button"
                 aria-pressed={picked}
                 disabled={self.ready}
-                onClick={() => onChoose(picked ? null : side)}
+                onClick={() => {
+                  play("select", picked ? 0 : side);
+                  onChoose(picked ? null : side);
+                }}
                 className={`flex h-12 touch-target min-w-0 cursor-pointer items-center justify-center gap-1.5 rounded-md border-2 px-1.5 text-sm font-semibold whitespace-nowrap transition-colors disabled:cursor-not-allowed disabled:opacity-50 motion-reduce:transition-none ${
                   picked
                     ? `${SIDE_PICKED_CLASS[side]} text-foreground`

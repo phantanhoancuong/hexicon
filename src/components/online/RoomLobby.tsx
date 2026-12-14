@@ -19,6 +19,8 @@ import {
 import type { Player } from "@/types/HexTile";
 import type { PlayerInfo } from "@/types/Online";
 
+import { useSounds } from "@/hooks/useSounds";
+
 import { explosion, help } from "@/icons";
 
 const TURN_TIME_OPTIONS = TURN_SECONDS_OPTIONS.map((seconds) => ({
@@ -77,8 +79,10 @@ export default function RoomLobby({
 }: RoomLobbyProps) {
   const [copied, setCopied] = useState<boolean>(false);
   const [tab, setTab] = useState("settings");
+  const play = useSounds();
 
   const handleCopy = async (): Promise<void> => {
+    play("select", 5);
     try {
       await navigator.clipboard.writeText(code);
       setCopied(true);
@@ -199,7 +203,10 @@ export default function RoomLobby({
                   variant={self.ready ? "secondary" : "primary"}
                   className="w-full"
                   disabled={!self.ready && !canReady}
-                  onClick={() => onReadyChange(!self.ready)}
+                  onClick={() => {
+                    play(self.ready ? "switchOff" : "confirm");
+                    onReadyChange(!self.ready);
+                  }}
                 >
                   {self.ready ? "UNREADY" : "READY"}
                 </Button>

@@ -3,6 +3,8 @@
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 
+import { useSounds } from "@/hooks/useSounds";
+
 import { createRoom } from "@/lib/online/server";
 
 import { Button } from "@/components/ui";
@@ -11,8 +13,10 @@ export default function CreateRoomButton() {
   const router = useRouter();
   const [creating, setCreating] = useState(false);
   const [message, setMessage] = useState<string | null>(null);
+  const play = useSounds();
 
   const handleCreate = async () => {
+    play("confirm");
     setCreating(true);
     setMessage(null);
     try {

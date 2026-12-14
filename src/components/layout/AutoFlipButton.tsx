@@ -2,6 +2,8 @@
 
 import { usePathname } from "next/navigation";
 
+import { useSounds } from "@/hooks/useSounds";
+
 import { useFlip } from "@/lib/settings";
 
 /**
@@ -12,6 +14,7 @@ import { useFlip } from "@/lib/settings";
 export default function AutoFlipButton() {
   const pathname = usePathname();
   const [isOn, setFlip] = useFlip();
+  const play = useSounds();
 
   if (pathname !== "/play/local") return null;
 
@@ -22,7 +25,10 @@ export default function AutoFlipButton() {
           ? "border-accent bg-accent text-accent-foreground"
           : "border-muted-foreground text-muted-foreground hover:text-foreground"
       }`}
-      onClick={() => setFlip(!isOn)}
+      onClick={() => {
+        play(isOn ? "switchOff" : "switchOn");
+        setFlip(!isOn);
+      }}
       aria-pressed={isOn}
       aria-label="Flip the screen toward the player whose turn it is"
     >
