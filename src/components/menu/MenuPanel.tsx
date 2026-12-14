@@ -14,7 +14,7 @@ import TurnTimeSelect from "@/components/menu/TurnTimeSelect";
 import WildcardOption from "@/components/menu/WildcardOption";
 import WordPenaltyOption from "@/components/menu/WordPenaltyOption";
 
-import { buttonClass, Icon } from "@/components/ui";
+import { buttonClass, Icon, SettingsTabs } from "@/components/ui";
 import { globe, group, robot } from "@/icons";
 
 import type { Mode } from "@/game/mode";
@@ -85,6 +85,7 @@ export default function MenuPanel() {
   const [mode, setMode] = useMode();
   const [helpSeen] = useHelpSeen();
   const [prompting, setPrompting] = useState(false);
+  const [tab, setTab] = useState("options");
   const mounted = useMounted();
 
   const selectedIndex = MODE_BUTTONS.findIndex(
@@ -108,7 +109,7 @@ export default function MenuPanel() {
               type="button"
               aria-pressed={selected}
               onClick={() => setMode(buttonMode)}
-              className={`flex cursor-pointer items-center justify-center gap-1.5 rounded-xl border-2 px-2 py-3 text-sm font-bold transition-colors motion-reduce:transition-none max-sm:min-h-14 sm:flex-col ${
+              className={`flex cursor-pointer items-center justify-center gap-1.5 rounded-xl border-2 px-2 py-3 text-sm font-bold transition-colors motion-reduce:transition-none max-sm:min-h-[56px] sm:flex-col ${
                 selected
                   ? "border-accent bg-[color-mix(in_oklab,var(--accent)_10%,var(--card))]"
                   : "border-foreground/10 bg-card text-muted-foreground hover:border-foreground/25 hover:text-foreground"
@@ -121,7 +122,7 @@ export default function MenuPanel() {
         })}
       </div>
 
-      <div className="relative flex min-h-0 flex-col rounded-xl border border-foreground/10 bg-card max-sm:max-h-[45svh]">
+      <div className="relative flex min-h-0 flex-col rounded-xl border border-foreground/10 bg-card max-sm:max-h-[60svh]">
         <span
           aria-hidden="true"
           className="absolute -top-2 size-3 -translate-x-1/2 rotate-45 border-t border-l border-foreground/10 bg-card transition-[left] duration-200 motion-reduce:transition-none"
@@ -138,22 +139,28 @@ export default function MenuPanel() {
                   buttonMode === mode ? "opacity-100" : "invisible opacity-0"
                 }`}
               >
-                <h2 className="pt-3.5 pb-2.5 text-xs font-semibold tracking-widest text-muted-foreground">
-                  {heading}
-                </h2>
-                <div className="grid divide-y divide-foreground/10 border-t border-foreground/10">
-                  {options}
-                </div>
-                {special && (
-                  <>
-                    <h2 className="border-t border-foreground/10 pt-3.5 pb-2.5 text-xs font-semibold tracking-widest text-muted-foreground">
-                      SPECIAL TILES
-                    </h2>
-                    <div className="grid divide-y divide-foreground/10 border-t border-foreground/10">
-                      {special}
-                    </div>
-                  </>
-                )}
+                <SettingsTabs
+                  active={tab}
+                  onChange={setTab}
+                  tabs={[
+                    {
+                      id: "options",
+                      label: "OPTIONS",
+                      heading,
+                      children: options,
+                    },
+                    ...(special
+                      ? [
+                          {
+                            id: "special",
+                            label: "SPECIAL TILES",
+                            heading: "SPECIAL TILES",
+                            children: special,
+                          },
+                        ]
+                      : []),
+                  ]}
+                />
               </section>
             ),
           )}
