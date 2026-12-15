@@ -1,5 +1,7 @@
 import { useSyncExternalStore } from "react";
 
+import { useReduceMotion } from "@/lib/settings";
+
 const QUERY = "(prefers-reduced-motion: reduce)";
 
 const subscribe = (onChange: () => void): (() => void) => {
@@ -8,9 +10,13 @@ const subscribe = (onChange: () => void): (() => void) => {
   return () => query.removeEventListener("change", onChange);
 };
 
-export const useReducedMotion = (): boolean =>
-  useSyncExternalStore(
+export const useReducedMotion = (): boolean => {
+  const system = useSyncExternalStore(
     subscribe,
     () => window.matchMedia(QUERY).matches,
     () => false,
   );
+  const [setting] = useReduceMotion();
+
+  return setting === "on" || (setting === "system" && system);
+};

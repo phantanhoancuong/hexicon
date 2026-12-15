@@ -234,7 +234,7 @@ export default function Tutorial({ onShowRules }: TutorialProps) {
     </Link>
   ) : (
     <Button
-      className={`flex-1 ${readyToSubmit ? "animate-pulse" : ""}`}
+      className={`flex-1 ${readyToSubmit ? "animate-pulse motion-reduce:animate-none" : ""}`}
       onClick={handleSubmit}
       disabled={!readyToSubmit}
     >

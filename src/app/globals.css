@@ -72,6 +72,18 @@
   --font-mono: var(--font-jetbrains-mono);
 }
 
+@custom-variant motion-reduce {
+  @media (prefers-reduced-motion: reduce) {
+    &:where(:root:not([data-reduce-motion="off"]) *) {
+      @slot;
+    }
+  }
+
+  &:where([data-reduce-motion="on"] *) {
+    @slot;
+  }
+}
+
 @media (max-width: 639px) {
   html {
     font-size: 87.5%;

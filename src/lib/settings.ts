@@ -62,6 +62,17 @@ export const useVolume = createSetting(
 
 export const useColorBlind = createSetting("colorBlind", false, isBoolean);
 
+/** If animations are reduced. */
+export const useReduceMotion = createSetting<ReduceMotionMode>(
+  "reduceMotion",
+  "system",
+  (value): value is ReduceMotionMode =>
+    typeof value === "string" &&
+    REDUCE_MOTION_MODES.some((mode) => mode === value),
+);
+export const REDUCE_MOTION_MODES = ["system", "on", "off"] as const;
+export type ReduceMotionMode = (typeof REDUCE_MOTION_MODES)[number];
+
 const alternateByMode = {
   local: createLocalSetting("alternate", DEFAULT_ALTERNATE, isBoolean),
   bot: createBotSetting("alternate", DEFAULT_ALTERNATE, isBoolean),

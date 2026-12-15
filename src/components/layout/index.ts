@@ -1,3 +1,4 @@
+export { default as AccessibilityPreferences } from "@/components/layout/AccessibilityPreferences";
 export { default as AutoFlipButton } from "@/components/layout/AutoFlipButton";
 export { default as BackLink } from "@/components/layout/BackLink";
 export { default as ColorPalette } from "@/components/layout/ColorPalette";
