@@ -62,6 +62,27 @@ export const useVolume = createSetting(
 
 export const useColorBlind = createSetting("colorBlind", false, isBoolean);
 
+/** How big text and buttons are. */
+export const useTextSize = createSetting<TextSize>(
+  "textSize",
+  "normal",
+  (value): value is TextSize =>
+    typeof value === "string" && TEXT_SIZES.some((size) => size === value),
+);
+export const TEXT_SIZES = ["normal", "large", "larger"] as const;
+export type TextSize = (typeof TEXT_SIZES)[number];
+
+/** If animations are reduced. */
+export const useReduceMotion = createSetting<ReduceMotionMode>(
+  "reduceMotion",
+  "system",
+  (value): value is ReduceMotionMode =>
+    typeof value === "string" &&
+    REDUCE_MOTION_MODES.some((mode) => mode === value),
+);
+export const REDUCE_MOTION_MODES = ["system", "on", "off"] as const;
+export type ReduceMotionMode = (typeof REDUCE_MOTION_MODES)[number];
+
 const alternateByMode = {
   local: createLocalSetting("alternate", DEFAULT_ALTERNATE, isBoolean),
   bot: createBotSetting("alternate", DEFAULT_ALTERNATE, isBoolean),

@@ -72,9 +72,37 @@
   --font-mono: var(--font-jetbrains-mono);
 }
 
+@custom-variant motion-reduce {
+  @media (prefers-reduced-motion: reduce) {
+    &:where(:root:not([data-reduce-motion="off"]) *) {
+      @slot;
+    }
+  }
+
+  &:where([data-reduce-motion="on"] *) {
+    @slot;
+  }
+}
+
+:root {
+  --text-scale: 1;
+}
+
+[data-text-size="large"] {
+  --text-scale: 1.125;
+}
+
+[data-text-size="larger"] {
+  --text-scale: 1.25;
+}
+
+html {
+  font-size: calc(100% * var(--text-scale));
+}
+
 @media (max-width: 639px) {
   html {
-    font-size: 87.5%;
+    font-size: calc(87.5% * var(--text-scale));
   }
 
   :root {

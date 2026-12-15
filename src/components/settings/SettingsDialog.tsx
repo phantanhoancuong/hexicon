@@ -12,13 +12,30 @@ import {
 } from "@/components/ui";
 import { useThemeTransition } from "@/hooks/useThemeTransition";
 import { close, volumeHigh, volumeLow, volumeMuted } from "@/icons";
-import { useColorBlind, useVolume } from "@/lib/settings";
+import {
+  useColorBlind,
+  useReduceMotion,
+  useTextSize,
+  useVolume,
+} from "@/lib/settings";
 import { playSound } from "@/lib/sounds";
 
 /** The volume levels the slider stops on. */
 const VOLUME_STEP = 25;
 
 const FALLBACK_VOLUME = 50;
+
+const TEXT_SIZE_OPTIONS = [
+  { value: "normal", label: "Normal" },
+  { value: "large", label: "Large" },
+  { value: "larger", label: "Larger" },
+] as const;
+
+const REDUCE_MOTION_OPTIONS = [
+  { value: "system", label: "System" },
+  { value: "on", label: "On" },
+  { value: "off", label: "Off" },
+] as const;
 
 const THEMES = [
   { value: "system", label: "System" },
@@ -48,6 +65,8 @@ export default function SettingsDialog({ onClose }: SettingsDialogProps) {
   const [volume, setVolume] = useVolume();
   const { theme, setTheme } = useThemeTransition();
   const [colorBlind, setColorBlind] = useColorBlind();
+  const [textSize, setTextSize] = useTextSize();
+  const [reduceMotion, setReduceMotion] = useReduceMotion();
   const lastVolume = useRef(volume > 0 ? volume : FALLBACK_VOLUME);
 
   const handleVolumeChange = (next: number): void => {
@@ -133,6 +152,13 @@ export default function SettingsDialog({ onClose }: SettingsDialogProps) {
                 value={currentTheme}
                 onChange={setTheme}
               />
+              <SegmentedControl
+                plain
+                label="Text size"
+                options={TEXT_SIZE_OPTIONS}
+                value={textSize}
+                onChange={setTextSize}
+              />
               <div>
                 <Toggle
                   plain
@@ -143,6 +169,14 @@ export default function SettingsDialog({ onClose }: SettingsDialogProps) {
                 />
                 <ColorPreview />
               </div>
+              <SegmentedControl
+                plain
+                label="Reduce motion"
+                description="Turns off animations such as shaking, flipping, and fading."
+                options={REDUCE_MOTION_OPTIONS}
+                value={reduceMotion}
+                onChange={setReduceMotion}
+              />
             </Section>
           </div>
         </>

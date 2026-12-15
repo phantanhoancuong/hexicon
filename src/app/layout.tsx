@@ -5,6 +5,7 @@ import type { Metadata } from "next";
 import { Inter, JetBrains_Mono } from "next/font/google";
 
 import {
+  AccessibilityPreferences,
   AutoFlipButton,
   BackLink,
   ColorPalette,
@@ -39,10 +40,11 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         <ThemeProvider storageKey="hexicon:theme">
           <script
             dangerouslySetInnerHTML={{
-              __html: `try{if(localStorage.getItem("hexicon:colorBlind")==="true")document.documentElement.dataset.palette="color-blind"}catch(e){}`,
+              __html: `try{var d=document.documentElement,s=localStorage;if(s.getItem("hexicon:colorBlind")==="true")d.dataset.palette="color-blind";if(m=JSON.parse(s.getItem("hexicon:reduceMotion"));if(m==="on"||m==="off")d.dataset.reduceMotion=m;var t=JSON.parse(s.getItem("hexicon:textSize"));if(t==="large"||t==="larger")d.dataset.textSize=t}catch(e){}`,
             }}
           />
           <ColorPalette />
+          <AccessibilityPreferences />
           <DictionaryPreload />
           <RoomExitProvider>
             <div className="flex h-dvh flex-col overflow-hidden bg-background font-mono text-foreground">

@@ -3,14 +3,13 @@
 import { useTheme } from "next-themes";
 import { flushSync } from "react-dom";
 
+import { useReducedMotion } from "@/hooks/useReducedMotion";
+
 export function useThemeTransition() {
   const { theme, setTheme } = useTheme();
+  const reducedMotion = useReducedMotion();
 
   const changeTheme = (next: string) => {
-    const reducedMotion = window.matchMedia(
-      "(prefers-reduced-motion: reduce)",
-    ).matches;
-
     if (reducedMotion || !document.startViewTransition) {
       setTheme(next);
       return;
