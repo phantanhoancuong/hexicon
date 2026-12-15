@@ -40,7 +40,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         <ThemeProvider storageKey="hexicon:theme">
           <script
             dangerouslySetInnerHTML={{
-              __html: `try{var d=document.documentElement,s=localStorage;if(s.getItem("hexicon:colorBlind")==="true")d.dataset.palette="color-blind";if(m=JSON.parse(s.getItem("hexicon:reduceMotion"));if(m==="on"||m==="off")d.dataset.reduceMotion=m}catch(e){}`,
+              __html: `try{var d=document.documentElement,s=localStorage;if(s.getItem("hexicon:colorBlind")==="true")d.dataset.palette="color-blind";if(m=JSON.parse(s.getItem("hexicon:reduceMotion"));if(m==="on"||m==="off")d.dataset.reduceMotion=m;var t=JSON.parse(s.getItem("hexicon:textSize"));if(t==="large"||t==="larger")d.dataset.textSize=t}catch(e){}`,
             }}
           />
           <ColorPalette />

@@ -62,6 +62,16 @@ export const useVolume = createSetting(
 
 export const useColorBlind = createSetting("colorBlind", false, isBoolean);
 
+/** How big text and buttons are. */
+export const useTextSize = createSetting<TextSize>(
+  "textSize",
+  "normal",
+  (value): value is TextSize =>
+    typeof value === "string" && TEXT_SIZES.some((size) => size === value),
+);
+export const TEXT_SIZES = ["normal", "large", "larger"] as const;
+export type TextSize = (typeof TEXT_SIZES)[number];
+
 /** If animations are reduced. */
 export const useReduceMotion = createSetting<ReduceMotionMode>(
   "reduceMotion",
