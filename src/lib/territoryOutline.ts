@@ -14,6 +14,11 @@ type Point = { x: number; y: number };
 
 type Segment = { from: Point; to: Point; used: boolean };
 
+export type TerritoryPath = {
+  player: Player;
+  d: string;
+};
+
 const EDGE_CORNERS = [
   [0, 1],
   [5, 0],
@@ -31,7 +36,7 @@ const formatPoint = ({ x, y }: Point): string =>
 export const getTerritoryPaths = (
   grid: HexTileData[][],
   lattice: Lattice,
-): string[] => {
+): TerritoryPath[] => {
   const halfWidth = lattice.stepX / 1.5;
   const halfHeight = lattice.stepY / 2;
 
@@ -68,7 +73,7 @@ export const getTerritoryPaths = (
     }
   }
 
-  const paths: string[] = [];
+  const paths: TerritoryPath[] = [];
 
   for (const player of [1, 2] as const) {
     const startingAt = new Map<string, Segment[]>();
@@ -87,7 +92,7 @@ export const getTerritoryPaths = (
         d += `L${formatPoint(current.to)}`;
         current = startingAt.get(keyOf(current.to))?.find(({ used }) => !used);
       }
-      paths.push(`${d}Z`);
+      paths.push({ player, d: `${d}Z` });
     }
   }
 

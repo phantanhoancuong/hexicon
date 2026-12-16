@@ -5,6 +5,7 @@ import { useLayoutEffect, useRef, useState } from "react";
 import { coordToKey } from "@/game/hex";
 
 import { getTerritoryPaths, type Lattice } from "@/lib/territoryOutline";
+import { TERRITORY_FILL_CLASS } from "@/lib/tileStyles";
 
 import type { HexTileData } from "@/types/HexTile";
 
@@ -62,22 +63,32 @@ export default function TerritoryOutline({ grid }: { grid: HexTileData[][] }) {
   const paths = lattice === null ? [] : getTerritoryPaths(grid, lattice);
 
   return (
-    <svg
-      ref={svgRef}
-      aria-hidden="true"
-      className="pointer-events-none absolute inset-0 size-full overflow-visible"
-    >
-      {paths.map((d, index) => (
-        <path
-          key={index}
-          d={d}
-          fill="none"
-          className="stroke-foreground"
-          strokeLinejoin="round"
-          strokeLinecap="round"
-          style={{ strokeWidth: STROKE_WIDTH }}
-        />
-      ))}
-    </svg>
+    <>
+      <svg
+        ref={svgRef}
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-0 -z-10 size-full overflow-visible"
+      >
+        {paths.map(({ player, d }, index) => (
+          <path key={index} d={d} className={TERRITORY_FILL_CLASS[player]} />
+        ))}
+      </svg>
+      <svg
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-0 size-full overflow-visible"
+      >
+        {paths.map(({ d }, index) => (
+          <path
+            key={index}
+            d={d}
+            fill="none"
+            className="stroke-foreground"
+            strokeLinejoin="round"
+            strokeLinecap="round"
+            style={{ strokeWidth: STROKE_WIDTH }}
+          />
+        ))}
+      </svg>
+    </>
   );
 }

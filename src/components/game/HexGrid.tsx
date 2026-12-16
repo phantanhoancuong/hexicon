@@ -76,7 +76,7 @@ export default function HexGrid({
 
   return (
     <div className="@container-size my-auto flex aspect-[5.5/6.06] min-h-0 w-full shrink items-center justify-center">
-      <div className="relative flex flex-row items-center justify-center gap-0.5 hex-vars">
+      <div className="relative isolate flex flex-row items-center justify-center gap-0.5 hex-vars">
         {grid.map((column, columnIndex) => (
           <div
             className="flex flex-col gap-0.5"

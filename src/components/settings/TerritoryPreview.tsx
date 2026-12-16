@@ -4,7 +4,7 @@ import { Icon } from "@/components/ui";
 import { crown } from "@/icons";
 
 import { getTerritoryPaths } from "@/lib/territoryOutline";
-import { STATUS_CLASS } from "@/lib/tileStyles";
+import { STATUS_CLASS, TERRITORY_FILL_CLASS } from "@/lib/tileStyles";
 
 import type { HexTileData, TileStatus } from "@/types/HexTile";
 
@@ -48,9 +48,19 @@ export default function TerritoryPreview({ outlined }: TerritoryPreviewProps) {
   return (
     <div
       aria-hidden="true"
-      className="relative mb-3"
+      className="relative isolate mb-3"
       style={{ width: `${WIDTH}rem`, height: `${HEIGHT}rem` }}
     >
+      {outlined && (
+        <svg
+          viewBox={`0 0 ${WIDTH} ${HEIGHT}`}
+          className="absolute inset-0 -z-10 size-full overflow-visible"
+        >
+          {PATHS.map(({ player, d }, index) => (
+            <path key={index} d={d} className={TERRITORY_FILL_CLASS[player]} />
+          ))}
+        </svg>
+      )}
       {GRID.flat().map((tile) => {
         const { q, r } = tile.coord;
         const centerX = HEX_WIDTH / 2 + q * COLUMN_STEP;
@@ -81,7 +91,7 @@ export default function TerritoryPreview({ outlined }: TerritoryPreviewProps) {
           viewBox={`0 0 ${WIDTH} ${HEIGHT}`}
           className="absolute inset-0 size-full overflow-visible"
         >
-          {PATHS.map((d, index) => (
+          {PATHS.map(({ d }, index) => (
             <path
               key={index}
               d={d}
