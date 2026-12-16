@@ -1,6 +1,8 @@
 import { GameEvent } from "@/types/GameEvent";
 import { HexTileData, Player } from "@/types/HexTile";
 
+export type PlayedWord = { player: Player; word: string };
+
 export type GameState = {
   grid: HexTileData[][];
   turn: number;
@@ -10,6 +12,7 @@ export type GameState = {
   pendingCapitals: Player[];
   firstPasser: Player | null;
   events: GameEvent[];
+  words: PlayedWord[];
   bombs: boolean;
   wildcards: boolean;
   wordPenalty: boolean;

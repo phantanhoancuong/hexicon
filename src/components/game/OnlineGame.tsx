@@ -147,6 +147,7 @@ export default function OnlineGame({
             winner={result.winner}
             perspective={perspective}
             note={describeRematch(room)}
+            words={state.words}
           >
             <Button variant="secondary" onClick={onLeave}>
               LEAVE ROOM

@@ -217,7 +217,11 @@ export default function LocalGame({ botPlayer }: LocalGameProps) {
       flipped={isFlipped}
       gameOver={
         result.over && (
-          <GameResult winner={result.winner} perspective={perspective}>
+          <GameResult
+            winner={result.winner}
+            perspective={perspective}
+            words={state.words}
+          >
             <Button
               autoFocus
               className="flex-1 sm:min-w-28 sm:flex-none"

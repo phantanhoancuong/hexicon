@@ -1,4 +1,4 @@
-import { PLAYERS, WILDCARD_INTERVAL } from "@/game/constants";
+import { PLAYERS, WILDCARD, WILDCARD_INTERVAL } from "@/game/constants";
 import { Dictionary } from "@/game/dictionary";
 import {
   dealNeutral,
@@ -50,6 +50,7 @@ export const createGameState = (
   pendingCapitals: [],
   firstPasser: null,
   events: [],
+  words: [],
   bombs,
   wildcards,
   wordPenalty,
@@ -231,6 +232,9 @@ const applySubmit = (
       pendingCapitals: next.pendingCapitals,
       firstPasser: null,
       events: result.over ? [] : events,
+      words: word.includes(WILDCARD)
+        ? state.words
+        : [...state.words, { player, word }],
     },
   };
 };
