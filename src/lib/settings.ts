@@ -65,7 +65,7 @@ export const useColorBlind = createSetting("colorBlind", false, isBoolean);
 /** If an outline is drawn around each player's territory. */
 export const useTerritoryOutline = createSetting(
   "territoryOutline",
-  false,
+  true,
   isBoolean,
 );
 
