@@ -13,6 +13,8 @@ type DialogProps = {
   onClose?: () => void;
   /** Wide variant of dialog. */
   wide?: boolean;
+  /** Wider variant of the wide dialog on large screens, for content in two columns. */
+  twoColumns?: boolean;
   /** Layout of dialog's content. */
   className?: string;
   /** Dialog's content. */
@@ -25,6 +27,7 @@ export default function Dialog({
   describedBy,
   onClose,
   wide = false,
+  twoColumns = false,
   className = "",
   children,
 }: DialogProps) {
@@ -50,7 +53,7 @@ export default function Dialog({
       onClick={(event) => {
         if (event.target === event.currentTarget) dismiss?.();
       }}
-      className={`m-auto ${wide ? "w-96" : "w-80"} max-w-[calc(100vw-2.5rem)] bg-transparent p-0 text-foreground transition-opacity duration-150 backdrop:bg-black/70 backdrop:backdrop-blur-sm backdrop:transition-opacity backdrop:duration-150 motion-reduce:transition-none motion-reduce:backdrop:transition-none ${
+      className={`m-auto ${twoColumns ? "w-96 lg:w-176" : wide ? "w-96" : "w-80"} max-w-[calc(100vw-2.5rem)] bg-transparent p-0 text-foreground transition-opacity duration-150 backdrop:bg-black/70 backdrop:backdrop-blur-sm backdrop:transition-opacity backdrop:duration-150 motion-reduce:transition-none motion-reduce:backdrop:transition-none ${
         visible ? "" : "pointer-events-none opacity-0 backdrop:opacity-0"
       }`}
     >
