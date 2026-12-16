@@ -44,7 +44,13 @@ const measureLattice = (
   };
 };
 
-export default function TerritoryOutline({ grid }: { grid: HexTileData[][] }) {
+export default function TerritoryOutline({
+  grid,
+  outlined,
+}: {
+  grid: HexTileData[][];
+  outlined: boolean;
+}) {
   const svgRef = useRef<SVGSVGElement>(null);
   const [lattice, setLattice] = useState<Lattice | null>(null);
 
@@ -73,22 +79,24 @@ export default function TerritoryOutline({ grid }: { grid: HexTileData[][] }) {
           <path key={index} d={d} className={TERRITORY_FILL_CLASS[player]} />
         ))}
       </svg>
-      <svg
-        aria-hidden="true"
-        className="pointer-events-none absolute inset-0 size-full overflow-visible"
-      >
-        {paths.map(({ d }, index) => (
-          <path
-            key={index}
-            d={d}
-            fill="none"
-            className="stroke-foreground"
-            strokeLinejoin="round"
-            strokeLinecap="round"
-            style={{ strokeWidth: STROKE_WIDTH }}
-          />
-        ))}
-      </svg>
+      {outlined && (
+        <svg
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-0 size-full overflow-visible"
+        >
+          {paths.map(({ d }, index) => (
+            <path
+              key={index}
+              d={d}
+              fill="none"
+              className="stroke-foreground"
+              strokeLinejoin="round"
+              strokeLinecap="round"
+              style={{ strokeWidth: STROKE_WIDTH }}
+            />
+          ))}
+        </svg>
+      )}
     </>
   );
 }

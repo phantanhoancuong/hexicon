@@ -104,7 +104,7 @@ export default function HexGrid({
             })}
           </div>
         ))}
-        {territoryOutline && <TerritoryOutline grid={grid} />}
+        <TerritoryOutline grid={grid} outlined={territoryOutline} />
       </div>
     </div>
   );
