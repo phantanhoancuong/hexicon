@@ -26,6 +26,12 @@ export const THREATENED_CLASS: Record<Player, string> = {
   2: "bg-player-2-soft text-slate-900",
 };
 
+/** The area inside a player's territory. */
+export const TERRITORY_FILL_CLASS: Record<Player, string> = {
+  1: "fill-player-1-soft",
+  2: "fill-player-2-soft",
+};
+
 /** A player's solid color, used for the marker in `PlayerTag` and the winner marker in `GameResult`. */
 export const PLAYER_TAG_CLASS: Record<Player, string> = {
   1: "bg-player-1 text-player-1-foreground",

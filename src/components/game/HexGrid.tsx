@@ -1,6 +1,9 @@
 import HexTile from "@/components/game/HexTile";
+import TerritoryOutline from "@/components/game/TerritoryOutline";
 
 import { coordToKey } from "@/game/hex";
+
+import { useTerritoryOutline } from "@/lib/settings";
 
 import {
   CAPTURABLE_CLASS,
@@ -69,9 +72,11 @@ export default function HexGrid({
   gameOver,
   onSelect,
 }: HexGridProps) {
+  const [territoryOutline] = useTerritoryOutline();
+
   return (
     <div className="@container-size my-auto flex aspect-[5.5/6.06] min-h-0 w-full shrink items-center justify-center">
-      <div className="flex flex-row items-center justify-center gap-0.5 hex-vars">
+      <div className="relative isolate flex flex-row items-center justify-center gap-0.5 hex-vars">
         {grid.map((column, columnIndex) => (
           <div
             className="flex flex-col gap-0.5"
@@ -99,6 +104,7 @@ export default function HexGrid({
             })}
           </div>
         ))}
+        {territoryOutline && <TerritoryOutline grid={grid} />}
       </div>
     </div>
   );
