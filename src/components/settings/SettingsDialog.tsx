@@ -3,6 +3,7 @@
 import { type ReactNode, useRef } from "react";
 
 import ColorPreview from "@/components/settings/ColorPreview";
+import TerritoryPreview from "@/components/settings/TerritoryPreview";
 import {
   Dialog,
   Icon,
@@ -15,6 +16,7 @@ import { close, volumeHigh, volumeLow, volumeMuted } from "@/icons";
 import {
   useColorBlind,
   useReduceMotion,
+  useTerritoryOutline,
   useTextSize,
   useVolume,
 } from "@/lib/settings";
@@ -65,6 +67,7 @@ export default function SettingsDialog({ onClose }: SettingsDialogProps) {
   const [volume, setVolume] = useVolume();
   const { theme, setTheme } = useThemeTransition();
   const [colorBlind, setColorBlind] = useColorBlind();
+  const [territoryOutline, setTerritoryOutline] = useTerritoryOutline();
   const [textSize, setTextSize] = useTextSize();
   const [reduceMotion, setReduceMotion] = useReduceMotion();
   const lastVolume = useRef(volume > 0 ? volume : FALLBACK_VOLUME);
@@ -168,6 +171,16 @@ export default function SettingsDialog({ onClose }: SettingsDialogProps) {
                   onChange={setColorBlind}
                 />
                 <ColorPreview />
+              </div>
+              <div>
+                <Toggle
+                  plain
+                  label="Territory outline"
+                  description="Draws an outline around each player's territory."
+                  checked={territoryOutline}
+                  onChange={setTerritoryOutline}
+                />
+                <TerritoryPreview outlined={territoryOutline} />
               </div>
               <SegmentedControl
                 plain

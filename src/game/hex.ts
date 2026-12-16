@@ -86,6 +86,28 @@ export const getNeighbors = (
   })).filter((c) => getTile(grid, c) !== undefined);
 
 /**
+ * Finds the sides of a tile that is the boundary of that player's territory.
+ *
+ * @param grid - The grid.
+ * @param tile - The tile to check.
+ * @returns For each neighbor in the order of `NEIGHBOR_OFFSETS`, `true` if that neighbor is off the grid or has a different status. `undefined` if unowned.
+ */
+export const getTerritoryEdges = (
+  grid: HexTileData[][],
+  tile: HexTileData,
+): boolean[] | undefined => {
+  if (typeof tile.status !== "number") return undefined;
+
+  return NEIGHBOR_OFFSETS.map(
+    (offset) =>
+      getTile(grid, {
+        q: tile.coord.q + offset.q,
+        r: tile.coord.r + offset.r,
+      })?.status !== tile.status,
+  );
+};
+
+/**
  * Number of steps between two tiles on the hex grid.
  *
  * @param a - First coordinate.
