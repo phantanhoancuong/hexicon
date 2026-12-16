@@ -1,17 +1,23 @@
-import type { ReactNode } from "react";
+"use client";
+
+import { type ReactNode, useState } from "react";
 
 import { HEX_CLIP } from "@/components/game/HexTile";
+import WordsDialog from "@/components/game/WordsDialog";
+import { Button } from "@/components/ui";
 
 import { isYou, Perspective, playerName } from "@/game/names";
 
 import { PLAYER_TAG_CLASS } from "@/lib/tileStyles";
 
+import type { PlayedWord } from "@/types/GameState";
 import { Player } from "@/types/HexTile";
 
 type GameResultProps = {
   winner: Player;
   perspective?: Perspective;
   note?: string;
+  words?: PlayedWord[];
   children: ReactNode;
 };
 
@@ -24,8 +30,11 @@ export default function GameResult({
   winner,
   perspective,
   note,
+  words,
   children,
 }: GameResultProps) {
+  const [wordsOpen, setWordsOpen] = useState(false);
+
   return (
     <div className="flex w-full flex-col gap-1.5 rounded-xl border border-foreground/10 bg-card p-1.5 sm:min-h-13.5 sm:flex-row sm:items-center sm:gap-3 sm:pl-4">
       <div className="flex min-h-9 flex-col items-center justify-center sm:flex-1 sm:items-start">
@@ -47,7 +56,25 @@ export default function GameResult({
           </p>
         )}
       </div>
-      <div className="flex gap-2">{children}</div>
+      <div className="flex gap-2 max-sm:flex-wrap">
+        {words !== undefined && words.length > 0 && (
+          <Button
+            variant="secondary"
+            className="max-sm:flex-1"
+            onClick={() => setWordsOpen(true)}
+          >
+            WORDS
+          </Button>
+        )}
+        {children}
+      </div>
+      {wordsOpen && words !== undefined && (
+        <WordsDialog
+          words={words}
+          perspective={perspective}
+          onClose={() => setWordsOpen(false)}
+        />
+      )}
     </div>
   );
 }
