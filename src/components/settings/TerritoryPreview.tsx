@@ -51,16 +51,14 @@ export default function TerritoryPreview({ outlined }: TerritoryPreviewProps) {
       className="relative isolate mb-3"
       style={{ width: `${WIDTH}rem`, height: `${HEIGHT}rem` }}
     >
-      {outlined && (
-        <svg
-          viewBox={`0 0 ${WIDTH} ${HEIGHT}`}
-          className="absolute inset-0 -z-10 size-full overflow-visible"
-        >
-          {PATHS.map(({ player, d }, index) => (
-            <path key={index} d={d} className={TERRITORY_FILL_CLASS[player]} />
-          ))}
-        </svg>
-      )}
+      <svg
+        viewBox={`0 0 ${WIDTH} ${HEIGHT}`}
+        className="absolute inset-0 -z-10 size-full overflow-visible"
+      >
+        {PATHS.map(({ player, d }, index) => (
+          <path key={index} d={d} className={TERRITORY_FILL_CLASS[player]} />
+        ))}
+      </svg>
       {GRID.flat().map((tile) => {
         const { q, r } = tile.coord;
         const centerX = HEX_WIDTH / 2 + q * COLUMN_STEP;
