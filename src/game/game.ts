@@ -47,6 +47,8 @@ export const createGameState = (
   currentPlayer: starter,
   starter,
   wins: { 1: 0, 2: 0 },
+  captured: { 1: 0, 2: 0 },
+  lost: { 1: 0, 2: 0 },
   pendingCapitals: [],
   firstPasser: null,
   events: [],
@@ -181,8 +183,14 @@ const applySubmit = (
 
   const player = state.currentPlayer;
   const capturableKeys = getCapturableKeys(state.grid, selectedKeys, player);
-  const { grid, extraTurn, lostCapitalPlayers, bombCleared, wildcardCaptured } =
-    resolveSubmit(state.grid, selectedKeys, capturableKeys, player);
+  const {
+    grid,
+    extraTurn,
+    lostCapitalPlayers,
+    bombCleared,
+    wildcardCaptured,
+    lostTiles,
+  } = resolveSubmit(state.grid, selectedKeys, capturableKeys, player);
 
   const result = getGameResult(grid);
   const wins = result.over
@@ -229,6 +237,14 @@ const applySubmit = (
       turn: state.turn + 1,
       currentPlayer: nextToMove,
       wins,
+      captured: {
+        ...state.captured,
+        [player]: state.captured[player] + capturableKeys.size,
+      },
+      lost: {
+        1: state.lost[1] + lostTiles[1],
+        2: state.lost[2] + lostTiles[2],
+      },
       pendingCapitals: next.pendingCapitals,
       firstPasser: null,
       events: result.over ? [] : events,

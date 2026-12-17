@@ -9,6 +9,8 @@ export type GameState = {
   currentPlayer: Player;
   starter: Player;
   wins: Record<Player, number>;
+  captured: Record<Player, number>;
+  lost: Record<Player, number>;
   pendingCapitals: Player[];
   firstPasser: Player | null;
   events: GameEvent[];
