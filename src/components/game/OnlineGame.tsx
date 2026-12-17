@@ -3,7 +3,6 @@
 import { useEffect, useRef, useState } from "react";
 
 import GameBoard from "@/components/game/GameBoard";
-import GameResult from "@/components/game/GameResult";
 import { Button } from "@/components/ui";
 
 import { getGameResult, isSelectable } from "@/game/grid";
@@ -142,26 +141,28 @@ export default function OnlineGame({
       canPlay={isMyTurn}
       flipped={false}
       gameOver={
-        result.over && (
-          <GameResult
-            winner={result.winner}
-            perspective={perspective}
-            note={describeRematch(room)}
-            state={state}
-          >
-            <Button variant="secondary" onClick={onLeave}>
-              LEAVE ROOM
-            </Button>
-            <Button
-              autoFocus
-              className="flex-1 sm:min-w-28 sm:flex-none"
-              disabled={room.self.ready}
-              onClick={onPlayAgain}
-            >
-              PLAY AGAIN
-            </Button>
-          </GameResult>
-        )
+        result.over
+          ? {
+              winner: result.winner,
+              state,
+              note: describeRematch(room),
+              actions: (
+                <>
+                  <Button variant="secondary" onClick={onLeave}>
+                    LEAVE ROOM
+                  </Button>
+                  <Button
+                    autoFocus
+                    className="flex-1 sm:min-w-28 sm:flex-none"
+                    disabled={room.self.ready}
+                    onClick={onPlayAgain}
+                  >
+                    PLAY AGAIN
+                  </Button>
+                </>
+              ),
+            }
+          : undefined
       }
       onSelect={handleSelect}
       onSubmit={handleSubmit}

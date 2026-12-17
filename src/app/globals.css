@@ -202,6 +202,32 @@ body {
   }
 }
 
+@property --details-col {
+  syntax: "<length>";
+  inherits: false;
+  initial-value: 0px;
+}
+
+@keyframes details-col {
+  from {
+    --details-col: 0px;
+  }
+}
+
+@keyframes details-in {
+  from {
+    opacity: 0;
+    transform: translateX(2rem);
+  }
+}
+
+@keyframes rise-in {
+  from {
+    opacity: 0;
+    transform: translateY(0.5rem);
+  }
+}
+
 @keyframes page-in {
   from {
     opacity: 0;

@@ -3,7 +3,6 @@
 import { useState } from "react";
 
 import GameBoard from "@/components/game/GameBoard";
-import GameResult from "@/components/game/GameResult";
 import { Button } from "@/components/ui";
 
 import { chooseMove } from "@/game/bot";
@@ -216,21 +215,21 @@ export default function LocalGame({ botPlayer }: LocalGameProps) {
       canPlay={!result.over && !isBotTurn}
       flipped={isFlipped}
       gameOver={
-        result.over && (
-          <GameResult
-            winner={result.winner}
-            perspective={perspective}
-            state={state}
-          >
-            <Button
-              autoFocus
-              className="flex-1 sm:min-w-28 sm:flex-none"
-              onClick={resetGame}
-            >
-              PLAY AGAIN
-            </Button>
-          </GameResult>
-        )
+        result.over
+          ? {
+              winner: result.winner,
+              state,
+              actions: (
+                <Button
+                  autoFocus
+                  className="flex-1 sm:min-w-28 sm:flex-none"
+                  onClick={resetGame}
+                >
+                  PLAY AGAIN
+                </Button>
+              ),
+            }
+          : undefined
       }
       onSelect={handleSelect}
       onSubmit={handleSubmit}
