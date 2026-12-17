@@ -54,7 +54,7 @@ export const isSelectable = (tile: HexTileData): boolean =>
   tile.status === "neutral";
 
 /** Whether a tile is suited to get a random letter when letters are dealt (`neutral` tile and not a wildcard). */
-export const isDealt = (tile: HexTileData): boolean =>
+const isDealt = (tile: HexTileData): boolean =>
   isSelectable(tile) && !tile.isWildcard;
 
 /**
@@ -229,7 +229,7 @@ export const getNeutralizedKeys = (
  * @param player - The player who captured the bomb (their own tiles are not affected).
  * @returns Keys of the tiles that would become `neutral`.
  */
-export const getBlastKeys = (
+const getBlastKeys = (
   grid: HexTileData[][],
   center: HexCoord,
   player: Player,

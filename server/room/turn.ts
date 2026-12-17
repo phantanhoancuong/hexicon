@@ -114,7 +114,7 @@ export const isTurnOf = (
  * @param now - The time now, in milliseconds.
  * @returns The game after the move, or `null` if the move was refused.
  */
-export const playMove = (
+const playMove = (
   game: StoredGame,
   move: Move,
   dictionary: Dictionary,
