@@ -41,6 +41,8 @@ export default function GamePager({
 }: GamePagerProps) {
   const listRef = useRef<HTMLDivElement>(null);
   const [page, setPage] = useState(0);
+  const [seenSummary, setSeenSummary] = useState(false);
+  if (page > 0 && !seenSummary) setSeenSummary(true);
   const reducedMotion = useReducedMotion();
 
   const handleScroll = (): void => {
@@ -91,7 +93,12 @@ export default function GamePager({
         <div className="w-full max-lg:sr-only">{status}</div>
       </div>
       <div className="flex h-8 shrink-0 animate-[rise-in_0.3s_ease-out] items-center justify-center motion-reduce:animate-none lg:hidden">
-        <PagerTabs labels={PAGES} page={page} onSelect={showPage} />
+        <PagerTabs
+          labels={PAGES}
+          page={page}
+          marked={seenSummary ? [] : [1]}
+          onSelect={showPage}
+        />
       </div>
       <div
         ref={listRef}

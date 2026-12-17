@@ -12,11 +12,6 @@ type GameResultProps = {
   children: ReactNode;
 };
 
-/**
- * Takes the place of the word bar when the game ends.
- *
- * Shows the winner and the buttons to continue.
- */
 export default function GameResult({
   winner,
   perspective,
@@ -24,8 +19,8 @@ export default function GameResult({
   children,
 }: GameResultProps) {
   return (
-    <div className="flex w-full flex-col gap-1.5 rounded-xl border border-foreground/10 bg-card p-1.5 sm:min-h-13.5 sm:flex-row sm:items-center sm:gap-3 sm:pl-4">
-      <div className="flex min-h-9 flex-col items-center justify-center sm:flex-1 sm:items-start">
+    <div className="flex w-full flex-col items-center gap-1.5 rounded-xl border border-foreground/10 bg-card p-1.5">
+      <div className="flex min-h-9 flex-col items-center justify-center">
         <p
           role="status"
           className="flex items-center gap-2.5 text-xl font-semibold"
@@ -38,7 +33,9 @@ export default function GameResult({
           </p>
         )}
       </div>
-      <div className="flex gap-2 max-sm:flex-wrap">{children}</div>
+      <div className="flex gap-2 max-sm:w-full max-sm:flex-wrap">
+        {children}
+      </div>
     </div>
   );
 }

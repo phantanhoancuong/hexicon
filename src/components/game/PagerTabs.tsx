@@ -3,10 +3,16 @@ import { useSounds } from "@/hooks/useSounds";
 type PagerTabsProps = {
   labels: readonly string[];
   page: number;
+  marked?: readonly number[];
   onSelect: (index: number) => void;
 };
 
-export default function PagerTabs({ labels, page, onSelect }: PagerTabsProps) {
+export default function PagerTabs({
+  labels,
+  page,
+  marked = [],
+  onSelect,
+}: PagerTabsProps) {
   const play = useSounds();
 
   return (
@@ -26,10 +32,16 @@ export default function PagerTabs({ labels, page, onSelect }: PagerTabsProps) {
             className={`hit-area flex h-8 cursor-pointer items-center border-b-2 text-xs font-semibold tracking-widest transition-colors motion-reduce:transition-none ${
               selected
                 ? "border-accent text-foreground"
-                : "border-transparent text-muted-foreground"
+                : "border-transparent text-foreground/80"
             }`}
           >
-            {label.toUpperCase()}
+            <span className="relative">
+              {label.toUpperCase()}
+              <span
+                aria-hidden
+                className={`absolute -top-1 -right-3 size-2 rounded-full bg-accent transition-opacity duration-200 motion-reduce:transition-none ${marked.includes(index) ? "opacity-100" : "opacity-0"}`}
+              />
+            </span>
           </button>
         );
       })}
