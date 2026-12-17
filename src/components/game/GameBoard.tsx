@@ -1,5 +1,7 @@
 import type { ComponentProps, ReactNode } from "react";
 
+import GamePager from "@/components/game/GamePager";
+import GameResult from "@/components/game/GameResult";
 import HexGrid from "@/components/game/HexGrid";
 import Scoreboard from "@/components/game/Scoreboard";
 import StatusMessage from "@/components/game/StatusMessage";
@@ -15,12 +17,20 @@ import { getTile, keyToCoord } from "@/game/hex";
 
 import { Perspective } from "@/game/names";
 import { GameEvent } from "@/types/GameEvent";
+import type { GameState } from "@/types/GameState";
 import { HexCoord, HexTileData, Player } from "@/types/HexTile";
 
 export type PlayedWord = {
   player: Player;
   word: string;
   keys: string[];
+};
+
+export type GameOverInfo = {
+  winner: Player;
+  state: GameState;
+  note?: string;
+  actions: ReactNode;
 };
 
 type GameBoardProps = {
@@ -48,7 +58,7 @@ type GameBoardProps = {
   notice?: string;
   tileClassName?: (key: string) => string;
   footer?: ReactNode;
-  gameOver?: ReactNode;
+  gameOver?: GameOverInfo;
   onSelect: (coord: HexCoord) => void;
   onSubmit: () => void;
 };
@@ -59,7 +69,9 @@ type GameBoardProps = {
  * 2. Notices
  * 3. Game grid
  * 4. Selected word
- * 5. Submit button, or the result once the game has ended
+ * 5. Submit button
+ *
+ * Once the game has ended, the selected word and the submit button give way to the result, and the details of the game come with it.
  */
 export default function GameBoard({
   grid,
@@ -109,65 +121,90 @@ export default function GameBoard({
   const selectedIsValid = isValidWord(selectedWord);
   const word = showPlayed ? played.word : selectedWord;
 
+  const columnClass = `flex h-full w-full flex-col items-center justify-start gap-(--gap) transition-transform duration-700 [--gap:clamp(0.5rem,1.5dvh,1rem)] motion-reduce:transition-none ${flipped ? "rotate-180" : ""}`;
+
+  const scoreboard = (
+    <Scoreboard
+      wins={wins}
+      currentPlayer={currentPlayer}
+      turn={turn}
+      secondsLeft={secondsLeft}
+      turnSeconds={turnSeconds}
+      perspective={perspective}
+    />
+  );
+
+  const statusMessage = (
+    <StatusMessage
+      status={status}
+      events={events}
+      notice={notice}
+      perspective={perspective}
+    />
+  );
+
+  const hexGrid = (
+    <HexGrid
+      grid={grid}
+      selectedKeys={shownKeys}
+      capturableKeys={capturableKeys}
+      currentPlayer={shownPlayer}
+      neutralizedKeys={neutralizedKeys}
+      tileClassName={tileClassName}
+      gameOver={gameOver !== undefined}
+      onSelect={onSelect}
+    />
+  );
+
+  if (gameOver) {
+    return (
+      <GamePager
+        scoreboard={scoreboard}
+        status={statusMessage}
+        grid={hexGrid}
+        flipped={flipped}
+        state={gameOver.state}
+        perspective={perspective}
+      >
+        <GameResult
+          winner={gameOver.winner}
+          perspective={perspective}
+          note={gameOver.note}
+        >
+          {gameOver.actions}
+        </GameResult>
+      </GamePager>
+    );
+  }
+
   return (
     <div className="flex h-full w-full max-w-xl justify-center">
-      <div
-        className={`flex h-full w-full flex-col items-center justify-start gap-(--gap) transition-transform duration-700 [--gap:clamp(0.5rem,1.5dvh,1rem)] motion-reduce:transition-none ${flipped ? "rotate-180" : ""}`}
-      >
-        <Scoreboard
-          wins={wins}
-          currentPlayer={currentPlayer}
-          turn={turn}
-          secondsLeft={secondsLeft}
-          turnSeconds={turnSeconds}
-          perspective={perspective}
-        />
+      <div className={columnClass}>
+        {scoreboard}
 
-        <StatusMessage
-          status={status}
-          events={events}
-          notice={notice}
-          perspective={perspective}
-        />
+        {statusMessage}
 
-        <HexGrid
-          grid={grid}
-          selectedKeys={shownKeys}
-          capturableKeys={capturableKeys}
-          currentPlayer={shownPlayer}
-          neutralizedKeys={neutralizedKeys}
-          tileClassName={tileClassName}
-          gameOver={Boolean(gameOver)}
-          onSelect={onSelect}
-        />
+        {hexGrid}
 
-        {gameOver ? (
-          <div className="w-full shrink-0">{gameOver}</div>
-        ) : (
-          <>
-            <div className="w-full shrink-0">
-              <WordDisplay
-                word={word}
-                isValid={showPlayed || selectedIsValid}
-                invalidWord={events.find(
-                  (event) => event.type === "invalid-word",
-                )}
+        <div className="w-full shrink-0">
+          <WordDisplay
+            word={word}
+            isValid={showPlayed || selectedIsValid}
+            invalidWord={events.find((event) => event.type === "invalid-word")}
+          >
+            {!footer && (
+              <Button
+                className="w-full shrink-0 sm:w-auto sm:min-w-28"
+                onClick={onSubmit}
+                disabled={!canPlay || !selectedIsValid}
               >
-                {!footer && (
-                  <Button
-                    className="w-full shrink-0 sm:w-auto sm:min-w-28"
-                    onClick={onSubmit}
-                    disabled={!canPlay || !selectedIsValid}
-                  >
-                    SUBMIT
-                  </Button>
-                )}
-              </WordDisplay>
-            </div>
+                SUBMIT
+              </Button>
+            )}
+          </WordDisplay>
+        </div>
 
-            {footer}
-          </>
-        )}
+        {footer}
       </div>
     </div>
   );

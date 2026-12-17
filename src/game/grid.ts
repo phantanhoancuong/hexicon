@@ -30,6 +30,7 @@ export type SubmitResult = {
   lostCapitalPlayers: Set<Player>;
   bombCleared: number | null;
   wildcardCaptured: boolean;
+  lostTiles: Record<Player, number>;
 };
 
 export type GameResult = { over: false } | { over: true; winner: Player };
@@ -303,7 +304,7 @@ const findCapturedWildcard = (
  * @param capturableKeys - Subset of `selectedKeys` connected to the `player`'s territory.
  * @param player - The player making the move.
  * @returns The new grid, if the move earns an extra turn (a capital was captured), which players lost a capital,
- * how many tiles the bomb cleared (`null` if no bomb exploded), and whether the wildcard was captured.
+ * how many tiles the bomb cleared (`null` if no bomb exploded), whether the wildcard was captured, and how many tiles each player lost.
  */
 export const resolveSubmit = (
   grid: HexTileData[][],
@@ -313,6 +314,7 @@ export const resolveSubmit = (
 ): SubmitResult => {
   const newGrid = grid.map((column) => [...column]);
   const lostCapitalPlayers = new Set<Player>();
+  const lostTiles: Record<Player, number> = { 1: 0, 2: 0 };
 
   const bombKey = findCapturedBomb(grid, capturableKeys);
   const blastKeys = getBombBlastKeys(grid, capturableKeys, player);
@@ -324,8 +326,9 @@ export const resolveSubmit = (
   for (const key of neutralizedKeys) {
     const coord = keyToCoord(key);
     const tile = getTile(grid, coord)!;
-    if (tile.isCapital && typeof tile.status === "number") {
-      lostCapitalPlayers.add(tile.status);
+    if (typeof tile.status === "number") {
+      lostTiles[tile.status] += 1;
+      if (tile.isCapital) lostCapitalPlayers.add(tile.status);
     }
     setTile(newGrid, coord, {
       status: "neutral",
@@ -357,6 +360,7 @@ export const resolveSubmit = (
     lostCapitalPlayers,
     bombCleared: bombKey === undefined ? null : blastKeys.size,
     wildcardCaptured: findCapturedWildcard(grid, capturableKeys) !== undefined,
+    lostTiles,
   };
 };
 
