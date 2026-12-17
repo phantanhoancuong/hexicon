@@ -220,7 +220,7 @@ export default function LocalGame({ botPlayer }: LocalGameProps) {
           <GameResult
             winner={result.winner}
             perspective={perspective}
-            words={state.words}
+            state={state}
           >
             <Button
               autoFocus
