@@ -2,8 +2,6 @@ import { useCallback, useEffect, useRef, useState } from "react";
 
 import PartySocket from "partysocket";
 
-import type { TurnSeconds } from "@/game/constants";
-
 import { getServerHost, isServerSecure } from "@/lib/online/server";
 import { clearSession, loadSession, saveSession } from "@/lib/online/session";
 import {
@@ -17,7 +15,12 @@ import { CLOSE_REPLACED } from "@/online/closeCodes";
 
 import type { GameState } from "@/types/GameState";
 import type { Player } from "@/types/HexTile";
-import type { ClientMessage, ServerError, ServerMessage } from "@/types/Online";
+import type {
+  ClientMessage,
+  RoomRules,
+  ServerError,
+  ServerMessage,
+} from "@/types/Online";
 
 /** Connection status to the game room. */
 export type ConnectionStatus =
@@ -69,24 +72,28 @@ export const useOnlineRoom = (code: string | null) => {
   const [opponentSelection, setOpponentSelection] = useState<string[]>([]);
   const [error, setError] = useState<OnlineError | null>(null);
   const [alternate, setOwnAlternate] = useAlternate("online");
-  const alternateRef = useRef(alternate);
   const [turnSeconds, setOwnTurnSeconds] = useTurnSeconds("online");
-  const turnSecondsRef = useRef(turnSeconds);
   const [bombs, setOwnBombs] = useBombs("online");
-  const bombsRef = useRef(bombs);
   const [wildcards, setOwnWildcards] = useWildcards("online");
-  const wildcardsRef = useRef(wildcards);
   const [wordPenalty, setOwnWordPenalty] = useWordPenalty("online");
-  const wordPenaltyRef = useRef(wordPenalty);
+  const rulesRef = useRef<RoomRules>({
+    alternate,
+    turnSeconds,
+    bombs,
+    wildcards,
+    wordPenalty,
+  });
   const controlsRef = useRef<Controls | null>(null);
 
   // Lets the socket read the latest rule when it reconnects, without restarting it.
   useEffect(() => {
-    alternateRef.current = alternate;
-    turnSecondsRef.current = turnSeconds;
-    bombsRef.current = bombs;
-    wildcardsRef.current = wildcards;
-    wordPenaltyRef.current = wordPenalty;
+    rulesRef.current = {
+      alternate,
+      turnSeconds,
+      bombs,
+      wildcards,
+      wordPenalty,
+    };
   }, [alternate, turnSeconds, bombs, wildcards, wordPenalty]);
 
   useEffect(() => {
@@ -128,11 +135,7 @@ export const useOnlineRoom = (code: string | null) => {
       sendMessage({
         type: "join",
         token,
-        alternate: alternateRef.current,
-        turnSeconds: turnSecondsRef.current,
-        bombs: bombsRef.current,
-        wildcards: wildcardsRef.current,
-        wordPenalty: wordPenaltyRef.current,
+        rules: rulesRef.current,
       });
     });
 
@@ -208,50 +211,24 @@ export const useOnlineRoom = (code: string | null) => {
     controlsRef.current?.send({ type: "set-ready", ready });
   }, []);
 
-  const setAlternate = useCallback(
-    (value: boolean) => {
-      setOwnAlternate(value);
-      controlsRef.current?.send({ type: "set-alternate", alternate: value });
+  const setRule = useCallback(
+    (changes: Partial<RoomRules>) => {
+      if (changes.alternate !== undefined) setOwnAlternate(changes.alternate);
+      if (changes.turnSeconds !== undefined)
+        setOwnTurnSeconds(changes.turnSeconds);
+      if (changes.bombs !== undefined) setOwnBombs(changes.bombs);
+      if (changes.wildcards !== undefined) setOwnWildcards(changes.wildcards);
+      if (changes.wordPenalty !== undefined)
+        setOwnWordPenalty(changes.wordPenalty);
+      controlsRef.current?.send({ type: "set-rule", rules: changes });
     },
-    [setOwnAlternate],
-  );
-
-  const setTurnSeconds = useCallback(
-    (value: TurnSeconds) => {
-      setOwnTurnSeconds(value);
-      controlsRef.current?.send({
-        type: "set-turn-seconds",
-        turnSeconds: value,
-      });
-    },
-    [setOwnTurnSeconds],
-  );
-
-  const setBombs = useCallback(
-    (value: boolean) => {
-      setOwnBombs(value);
-      controlsRef.current?.send({ type: "set-bombs", bombs: value });
-    },
-    [setOwnBombs],
-  );
-
-  const setWildcards = useCallback(
-    (value: boolean) => {
-      setOwnWildcards(value);
-      controlsRef.current?.send({ type: "set-wildcards", wildcards: value });
-    },
-    [setOwnWildcards],
-  );
-
-  const setWordPenalty = useCallback(
-    (value: boolean) => {
-      setOwnWordPenalty(value);
-      controlsRef.current?.send({
-        type: "set-word-penalty",
-        wordPenalty: value,
-      });
-    },
-    [setOwnWordPenalty],
+    [
+      setOwnAlternate,
+      setOwnTurnSeconds,
+      setOwnBombs,
+      setOwnWildcards,
+      setOwnWordPenalty,
+    ],
   );
 
   const submit = useCallback((keys: string[]) => {
@@ -274,11 +251,7 @@ export const useOnlineRoom = (code: string | null) => {
     error,
     chooseSide,
     setReady,
-    setAlternate,
-    setTurnSeconds,
-    setBombs,
-    setWildcards,
-    setWordPenalty,
+    setRule,
     submit,
     select,
     leave,

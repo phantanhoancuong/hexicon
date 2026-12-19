@@ -1,4 +1,3 @@
-import type { TurnSeconds } from "@/game/constants";
 import {
   DEFAULT_ALTERNATE,
   DEFAULT_BOMBS,
@@ -6,6 +5,8 @@ import {
   DEFAULT_WORD_PENALTY,
   TURN_SECONDS,
 } from "@/game/constants";
+
+import type { RoomRules } from "@/types/Online";
 
 import type { Sides } from "@server/room/lobby";
 import type { StoredGame } from "@server/room/turn";
@@ -52,21 +53,14 @@ export const createRoomStorage = (storage: DurableObjectStorage) => {
     sides: entry<Sides>("sides", () => ({})),
 
     /** If the player who goes first alternates between matches. */
-    alternate: entry<boolean>("alternate", () => DEFAULT_ALTERNATE),
+    rules: entry<RoomRules>("rules", () => ({
+      alternate: DEFAULT_ALTERNATE,
+      turnSeconds: TURN_SECONDS,
+      bombs: DEFAULT_BOMBS,
+      wildcards: DEFAULT_WILDCARDS,
+      wordPenalty: DEFAULT_WORD_PENALTY,
+    })),
 
-    /** If the game has a bomb tile. */
-    bombs: entry<boolean>("bombs", () => DEFAULT_BOMBS),
-
-    /** If the game has a wildcard tile. */
-    wildcards: entry<boolean>("wildcards", () => DEFAULT_WILDCARDS),
-
-    /** If submitting an invalid word is penalized. */
-    wordPenalty: entry<boolean>("wordPenalty", () => DEFAULT_WORD_PENALTY),
-
-    /** How long a turn lasts, in seconds. */
-    turnSeconds: entry<TurnSeconds>("turnSeconds", () => TURN_SECONDS),
-
-    /** The state of the game being played in the room, `null` if no game is being played. */
     game: entry<StoredGame | null>("game", () => null),
 
     /** Removes everything in the room's storage. */
