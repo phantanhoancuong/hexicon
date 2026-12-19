@@ -3,11 +3,11 @@ import { Server } from "partyserver";
 
 import { turnMsFor } from "@/game/constants";
 
-import { CLOSE_REPLACED } from "@/online/closeCodes";
 import { parseClientMessage } from "@/online/parseClientMessage";
 
 import type { Player } from "@/types/HexTile";
 import type { PlayerInfo, RoomRules } from "@/types/Online";
+import { CLOSE_REPLACED } from "@/types/Online";
 
 import { CLAIM_PATH, EMPTY_ROOM_SECONDS, MAX_PLAYERS } from "@server/constants";
 import type { ConnectionState } from "@server/room/connection";

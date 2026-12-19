@@ -19,7 +19,7 @@ import {
   SELECTED_CLASS,
   STATUS_CLASS,
   THREATENED_CLASS,
-} from "@/lib/tileStyles";
+} from "@/lib/styles";
 
 import { HexTileData } from "@/types/HexTile";
 

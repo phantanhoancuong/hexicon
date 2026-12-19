@@ -4,7 +4,7 @@ import { Icon } from "@/components/ui";
 import { Perspective, playerName } from "@/game/names";
 
 import { crown } from "@/icons";
-import { PLAYER_TAG_CLASS } from "@/lib/tileStyles";
+import { PLAYER_TAG_CLASS } from "@/lib/styles";
 
 import { Player } from "@/types/HexTile";
 

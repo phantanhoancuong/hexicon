@@ -11,16 +11,16 @@ import {
   useWildcards,
   useWordPenalty,
 } from "@/lib/settings";
-import { CLOSE_REPLACED } from "@/online/closeCodes";
+import {
+  CLOSE_REPLACED,
+  type ClientMessage,
+  type RoomRules,
+  type ServerError,
+  type ServerMessage,
+} from "@/types/Online";
 
 import type { GameState } from "@/types/GameState";
 import type { Player } from "@/types/HexTile";
-import type {
-  ClientMessage,
-  RoomRules,
-  ServerError,
-  ServerMessage,
-} from "@/types/Online";
 
 /** Connection status to the game room. */
 export type ConnectionStatus =

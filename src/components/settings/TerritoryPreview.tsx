@@ -3,8 +3,8 @@ import { Icon } from "@/components/ui";
 
 import { crown } from "@/icons";
 
+import { STATUS_CLASS, TERRITORY_FILL_CLASS } from "@/lib/styles";
 import { getTerritoryPaths } from "@/lib/territoryOutline";
-import { STATUS_CLASS, TERRITORY_FILL_CLASS } from "@/lib/tileStyles";
 
 import type { HexTileData, TileStatus } from "@/types/HexTile";
 

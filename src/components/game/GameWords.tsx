@@ -1,7 +1,7 @@
 import { PLAYERS } from "@/game/constants";
 import { Perspective, playerName } from "@/game/names";
 
-import { getDefinitionUrl } from "@/lib/dictionaryLink";
+import { getDefinitionUrl } from "@/lib/dictionaryLoader";
 
 import type { GameState } from "@/types/GameState";
 

@@ -57,3 +57,6 @@ export const loadDictionary = (): Promise<Dictionary> => {
  * Returns the dictionary if it has already loaded, or `null` if it's not loaded yet.
  */
 export const getDictionary = (): Dictionary | null => cachedDictionary;
+
+export const getDefinitionUrl = (word: string): string =>
+  `https://en.wiktionary.org/wiki/${encodeURIComponent(word.toLowerCase())}#English`;

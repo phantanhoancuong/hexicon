@@ -4,8 +4,8 @@ import { useLayoutEffect, useRef, useState } from "react";
 
 import { coordToKey } from "@/game/hex";
 
+import { TERRITORY_FILL_CLASS } from "@/lib/styles";
 import { getTerritoryPaths, type Lattice } from "@/lib/territoryOutline";
-import { TERRITORY_FILL_CLASS } from "@/lib/tileStyles";
 
 import type { HexTileData } from "@/types/HexTile";
 

@@ -10,8 +10,7 @@ import {
   TURN_SECONDS,
   type TurnSeconds,
 } from "@/game/constants";
-import { DIFFICULTIES, Difficulty } from "@/game/difficulty";
-import { Mode, MODES } from "@/game/mode";
+import { DIFFICULTIES, Difficulty, Mode, MODES } from "@/game/options";
 
 /**
  * Makes a version of `createSetting()` with scoped mode.

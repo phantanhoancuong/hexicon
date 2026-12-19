@@ -3,21 +3,23 @@
 import Link from "next/link";
 import { useState, type CSSProperties, type ReactNode } from "react";
 
-import AlternateOption from "@/components/menu/AlternateOption";
-import AutoFlipSwitch from "@/components/menu/AutoFlipSwitch";
-import BombOption from "@/components/menu/BombOption";
 import CreateRoomButton from "@/components/menu/CreateRoomButton";
-import DifficultySelect from "@/components/menu/DifficultySelect";
 import FirstTimePrompt from "@/components/menu/FirstTimePrompt";
 import JoinRoom from "@/components/menu/JoinRoom";
-import TurnTimeSelect from "@/components/menu/TurnTimeSelect";
-import WildcardOption from "@/components/menu/WildcardOption";
-import WordPenaltyOption from "@/components/menu/WordPenaltyOption";
+import {
+  AlternateOption,
+  AutoFlipOption,
+  BombOption,
+  DifficultySelect,
+  TurnTimeSelect,
+  WildcardOption,
+  WordPenaltyOption,
+} from "@/components/menu/Options";
 
 import { buttonClass, Icon, SettingsTabs } from "@/components/ui";
 import { globe, group, robot } from "@/icons";
 
-import type { Mode } from "@/game/mode";
+import type { Mode } from "@/game/options";
 
 import { useMounted } from "@/hooks/useMounted";
 import { useSounds } from "@/hooks/useSounds";
@@ -48,7 +50,7 @@ const MODE_BUTTONS: {
     options: (
       <>
         <TurnTimeSelect mode="local" />
-        <AutoFlipSwitch />
+        <AutoFlipOption />
         <AlternateOption mode="local" />
         <WordPenaltyOption mode="local" />
       </>

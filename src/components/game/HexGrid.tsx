@@ -11,7 +11,7 @@ import {
   STATUS_CLASS,
   THREATENED_CLASS,
   WILDCARD_CLASS,
-} from "@/lib/tileStyles";
+} from "@/lib/styles";
 
 import {
   HexCoord,

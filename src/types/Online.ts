@@ -3,6 +3,9 @@ import { TurnSeconds } from "@/game/constants";
 import { GameState } from "@/types/GameState";
 import { Player } from "@/types/HexTile";
 
+/** The close code the server sends when the same player joins on a newer connection to drop the old one. */
+export const CLOSE_REPLACED = 4000;
+
 export type PlayerInfo = {
   /** `false` while the player is disconnected from the game room. */
   connected: boolean;

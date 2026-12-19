@@ -19,9 +19,9 @@ import { hasLetters, toggleKey } from "@/game/selection";
 import { useBotTurn } from "@/hooks/useBotTurn";
 import { useCountdown } from "@/hooks/useCountdown";
 import { useDictionary } from "@/hooks/useDictionary";
-import { useMarkHelpSeen } from "@/hooks/useMarkHelpSeen";
 import { useNoticeEvents } from "@/hooks/useNoticeEvents";
 import { useSounds } from "@/hooks/useSounds";
+import { useMarkHelpSeen } from "@/lib/tutorialProgress";
 
 import {
   useAlternate,

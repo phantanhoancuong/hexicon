@@ -1,6 +1,6 @@
 import { HEX_CLIP } from "@/components/game/HexTile";
 
-import { PLAYER_TAG_CLASS } from "@/lib/tileStyles";
+import { PLAYER_TAG_CLASS } from "@/lib/styles";
 
 import { Player } from "@/types/HexTile";
 

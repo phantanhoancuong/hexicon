@@ -1,4 +1,4 @@
-import { Difficulty } from "@/game/difficulty";
+import { Difficulty } from "@/game/options";
 
 /** How a bot level plays. Score terms are weighted, then one move is picked by a softmax. */
 /**

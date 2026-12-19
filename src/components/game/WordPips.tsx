@@ -6,8 +6,8 @@ import { HEX_CLIP } from "@/components/game/HexTile";
 
 import { PLAYERS } from "@/game/constants";
 
-import { getDefinitionUrl } from "@/lib/dictionaryLink";
-import { PLAYER_TAG_CLASS } from "@/lib/tileStyles";
+import { getDefinitionUrl } from "@/lib/dictionaryLoader";
+import { PLAYER_TAG_CLASS } from "@/lib/styles";
 
 import type { Player } from "@/types/HexTile";
 

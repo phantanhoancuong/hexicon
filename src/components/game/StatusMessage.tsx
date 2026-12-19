@@ -1,7 +1,7 @@
 import { describeEvents } from "@/game/events";
 import { Perspective } from "@/game/names";
 
-import { COACH_CLASS, NOTICE_CLASS } from "@/lib/noticeStyles";
+import { COACH_CLASS, NOTICE_CLASS } from "@/lib/styles";
 
 import { GameEvent } from "@/types/GameEvent";
 

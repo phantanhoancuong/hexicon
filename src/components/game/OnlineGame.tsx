@@ -12,10 +12,10 @@ import { hasLetters, toggleKey } from "@/game/selection";
 
 import { useDeadlineCountdown } from "@/hooks/useCountdown";
 import { useDictionary } from "@/hooks/useDictionary";
-import { useMarkHelpSeen } from "@/hooks/useMarkHelpSeen";
 import { useNoticeEvents } from "@/hooks/useNoticeEvents";
 import type { GameView, RoomView } from "@/hooks/useOnlineRoom";
 import { useSounds } from "@/hooks/useSounds";
+import { useMarkHelpSeen } from "@/lib/tutorialProgress";
 
 import { HexCoord } from "@/types/HexTile";
 
