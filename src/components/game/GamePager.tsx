@@ -11,7 +11,7 @@ import { Perspective } from "@/game/names";
 
 import { useReducedMotion } from "@/hooks/useReducedMotion";
 
-import type { GameState } from "@/types/GameState";
+import type { GameState } from "@/game/types";
 
 const PAGES = ["Board", "Summary", "Words"] as const;
 

@@ -21,7 +21,7 @@ import {
   THREATENED_CLASS,
 } from "@/lib/styles";
 
-import { HexTileData } from "@/types/HexTile";
+import { HexTileData } from "@/game/types";
 
 const HEX_OVERLAP = "calc(var(--hex-w) / -4)";
 

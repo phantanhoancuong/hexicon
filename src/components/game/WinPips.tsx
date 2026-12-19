@@ -2,7 +2,7 @@ import { HEX_CLIP } from "@/components/game/HexTile";
 
 import { PLAYER_TAG_CLASS } from "@/lib/styles";
 
-import { Player } from "@/types/HexTile";
+import { Player } from "@/game/types";
 
 type WinPipsProps = {
   player: Player;

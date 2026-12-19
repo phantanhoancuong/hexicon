@@ -1,9 +1,7 @@
-import { PLAYERS } from "@/game/constants";
 import { Perspective, playerName } from "@/game/names";
+import { type GameState, PLAYERS } from "@/game/types";
 
 import { getDefinitionUrl } from "@/lib/dictionaryLoader";
-
-import type { GameState } from "@/types/GameState";
 
 type GameWordsProps = {
   state: GameState;

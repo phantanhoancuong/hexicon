@@ -1,10 +1,9 @@
-import { PLAYERS, WORD_PENALTY_SECONDS } from "@/game/constants";
 import type { Dictionary } from "@/game/dictionary";
 import { applyMove, createGameState, dealState, nextGame } from "@/game/game";
 import { getGameResult, isSelectable } from "@/game/grid";
 import { getTile, keyToCoord } from "@/game/hex";
-
-import type { GameState, Move } from "@/types/GameState";
+import { WORD_PENALTY_SECONDS } from "@/game/options";
+import { type GameState, type Move, PLAYERS } from "@/game/types";
 
 import type { Sides } from "@server/room/lobby";
 

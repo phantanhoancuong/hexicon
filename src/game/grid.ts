@@ -1,7 +1,6 @@
-import { HexCoord, HexTileData, Player } from "@/types/HexTile";
-
-import { Dictionary } from "@/game/dictionary";
 import {
+  CAPITAL_COORDS,
+  COLUMN_HEIGHTS,
   coordToKey,
   getNeighbors,
   getTile,
@@ -9,20 +8,18 @@ import {
   keyToCoord,
   setTile,
 } from "@/game/hex";
-import { pickRandomLetter } from "@/game/letters";
-
+import { LETTER_COUNTS, pickRandomLetter } from "@/game/letters";
 import {
   BOMB_BALANCE,
   BOMB_CAPITAL_BUFFER,
   BOMB_RADIUS,
   BOMB_REACH,
-  CAPITAL_COORDS,
-  COLUMN_HEIGHTS,
-  LETTER_COUNTS,
-  PLAYERS,
   WILDCARD,
   WILDCARD_BALANCE,
-} from "@/game/constants";
+} from "@/game/options";
+import { HexCoord, HexTileData, Player, PLAYERS } from "@/game/types";
+
+import { Dictionary } from "@/game/dictionary";
 
 export type SubmitResult = {
   grid: HexTileData[][];

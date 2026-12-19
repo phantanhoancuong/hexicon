@@ -4,7 +4,7 @@ import {
   DEFAULT_WILDCARDS,
   DEFAULT_WORD_PENALTY,
   TURN_SECONDS,
-} from "@/game/constants";
+} from "@/game/options";
 
 import type { RoomRules } from "@/types/Online";
 

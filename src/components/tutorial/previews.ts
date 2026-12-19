@@ -5,7 +5,7 @@ import {
 } from "@/game/grid";
 import { coordToKey } from "@/game/hex";
 
-import { HexTileData, Player } from "@/types/HexTile";
+import { HexTileData, Player } from "@/game/types";
 
 export const PREVIEW_PLAYER: Player = 1;
 

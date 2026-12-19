@@ -4,11 +4,9 @@ import SplitBar from "@/components/game/SplitBar";
 import WinPips from "@/components/game/WinPips";
 import WordPips from "@/components/game/WordPips";
 
-import { PLAYERS } from "@/game/constants";
 import { Perspective, playerName } from "@/game/names";
 import { getWordStats } from "@/game/stats";
-
-import type { GameState } from "@/types/GameState";
+import { type GameState, PLAYERS } from "@/game/types";
 
 type GameSummaryProps = {
   state: GameState;

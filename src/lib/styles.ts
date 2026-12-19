@@ -1,4 +1,4 @@
-import type { Player, TileStatus } from "@/types/HexTile";
+import type { Player, TileStatus } from "@/game/types";
 
 /** Tile colors by owner or state. */
 export const STATUS_CLASS: Record<TileStatus, string> = {

@@ -14,8 +14,8 @@ import {
   BOMB_RADIUS,
   TURN_SECONDS_OPTIONS,
   WORD_PENALTY_SECONDS,
-} from "@/game/constants";
-import type { Player } from "@/types/HexTile";
+} from "@/game/options";
+import type { Player } from "@/game/types";
 import type { PlayerInfo, RoomRules } from "@/types/Online";
 
 import { useSounds } from "@/hooks/useSounds";

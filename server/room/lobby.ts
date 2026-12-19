@@ -1,4 +1,4 @@
-import type { Player } from "@/types/HexTile";
+import type { Player } from "@/game/types";
 
 import { MAX_PLAYERS } from "@server/constants";
 

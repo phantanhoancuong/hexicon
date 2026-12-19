@@ -1,5 +1,5 @@
-import { WILDCARD } from "@/game/constants";
 import { pickRandomLetter, shuffle } from "@/game/letters";
+import { WILDCARD } from "@/game/options";
 
 const MIN_WORD_LENGTH = 2;
 

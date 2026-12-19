@@ -1,11 +1,11 @@
 import type { Connection, WSMessage } from "partyserver";
 import { Server } from "partyserver";
 
-import { turnMsFor } from "@/game/constants";
+import { turnMsFor } from "@/game/options";
+import type { Player } from "@/game/types";
 
 import { parseClientMessage } from "@/online/parseClientMessage";
 
-import type { Player } from "@/types/HexTile";
 import type { PlayerInfo, RoomRules } from "@/types/Online";
 import { CLOSE_REPLACED } from "@/types/Online";
 

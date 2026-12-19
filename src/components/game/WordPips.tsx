@@ -4,12 +4,10 @@ import { useLayoutEffect, useRef, useState } from "react";
 
 import { HEX_CLIP } from "@/components/game/HexTile";
 
-import { PLAYERS } from "@/game/constants";
+import { type Player, PLAYERS } from "@/game/types";
 
 import { getDefinitionUrl } from "@/lib/dictionaryLoader";
 import { PLAYER_TAG_CLASS } from "@/lib/styles";
-
-import type { Player } from "@/types/HexTile";
 
 type WordPipsProps = {
   words: Record<Player, string | null>;

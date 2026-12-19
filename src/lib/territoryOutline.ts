@@ -1,7 +1,5 @@
-import { NEIGHBOR_OFFSETS } from "@/game/constants";
-import { getTerritoryEdges } from "@/game/hex";
-
-import type { HexTileData, Player } from "@/types/HexTile";
+import { getTerritoryEdges, NEIGHBOR_OFFSETS } from "@/game/hex";
+import type { HexTileData, Player } from "@/game/types";
 
 export type Lattice = {
   x: number;

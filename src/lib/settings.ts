@@ -6,11 +6,14 @@ import {
   DEFAULT_BOMBS,
   DEFAULT_WILDCARDS,
   DEFAULT_WORD_PENALTY,
+  DIFFICULTIES,
+  Difficulty,
   isTurnSeconds,
+  Mode,
+  MODES,
   TURN_SECONDS,
   type TurnSeconds,
-} from "@/game/constants";
-import { DIFFICULTIES, Difficulty, Mode, MODES } from "@/game/options";
+} from "@/game/options";
 
 /**
  * Makes a version of `createSetting()` with scoped mode.

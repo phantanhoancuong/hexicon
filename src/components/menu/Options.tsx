@@ -4,10 +4,11 @@ import { SegmentedControl, Toggle } from "@/components/ui";
 
 import {
   BOMB_RADIUS,
+  DIFFICULTIES,
+  type Mode,
   TURN_SECONDS_OPTIONS,
   WORD_PENALTY_SECONDS,
-} from "@/game/constants";
-import { DIFFICULTIES, type Mode } from "@/game/options";
+} from "@/game/options";
 
 import { explosion, help } from "@/icons";
 

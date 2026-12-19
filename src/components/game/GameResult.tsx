@@ -3,7 +3,7 @@ import { type ReactNode } from "react";
 import WinnerLabel from "@/components/game/WinnerLabel";
 import { Perspective } from "@/game/names";
 
-import { Player } from "@/types/HexTile";
+import { Player } from "@/game/types";
 
 type GameResultProps = {
   winner: Player;

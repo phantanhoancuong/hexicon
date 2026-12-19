@@ -1,4 +1,3 @@
-import { PLAYERS, WILDCARD, WILDCARD_INTERVAL } from "@/game/constants";
 import { Dictionary } from "@/game/dictionary";
 import {
   dealNeutral,
@@ -14,16 +13,18 @@ import {
   resolveSubmit,
 } from "@/game/grid";
 import { getTile, keyToCoord } from "@/game/hex";
-
-import { GameEvent } from "@/types/GameEvent";
+import { WILDCARD, WILDCARD_INTERVAL } from "@/game/options";
 import {
+  GameEvent,
   GameState,
+  HexTileData,
   Move,
   MoveError,
   MoveResult,
   PassReason,
-} from "@/types/GameState";
-import { HexTileData, Player } from "@/types/HexTile";
+  Player,
+  PLAYERS,
+} from "@/game/types";
 
 type TurnStart = Pick<GameState, "grid" | "pendingCapitals" | "events">;
 

@@ -8,14 +8,14 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useCallback } from "react";
 
+import { playerName } from "@/game/names";
 import {
   DEFAULT_ALTERNATE,
   DEFAULT_BOMBS,
   DEFAULT_WILDCARDS,
   DEFAULT_WORD_PENALTY,
   TURN_SECONDS,
-} from "@/game/constants";
-import { playerName } from "@/game/names";
+} from "@/game/options";
 
 import {
   useOnlineRoom,

@@ -1,8 +1,8 @@
-import { isTurnSeconds } from "@/game/constants";
+import { isTurnSeconds } from "@/game/options";
+import { Player } from "@/game/types";
 
 import { isBoolean, isRecord } from "@/lib/guards";
 
-import { Player } from "@/types/HexTile";
 import { ClientMessage, RoomRules } from "@/types/Online";
 
 /** Longest token accepted. */
@@ -36,7 +36,7 @@ const RULE_VALIDATORS: {
   wordPenalty: isBoolean,
 };
 
-/** Reads the rules a client sent. */
+/** Reads the rules a client sent. Rules that are left out are skipped. */
 const readRules = (value: unknown): Partial<RoomRules> | null => {
   if (!isRecord(value)) return null;
 

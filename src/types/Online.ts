@@ -1,7 +1,5 @@
-import { TurnSeconds } from "@/game/constants";
-
-import { GameState } from "@/types/GameState";
-import { Player } from "@/types/HexTile";
+import { TurnSeconds } from "@/game/options";
+import { GameState, Player } from "@/game/types";
 
 /** The close code the server sends when the same player joins on a newer connection to drop the old one. */
 export const CLOSE_REPLACED = 4000;

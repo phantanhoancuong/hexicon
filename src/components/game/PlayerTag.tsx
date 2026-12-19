@@ -6,7 +6,7 @@ import { Perspective, playerName } from "@/game/names";
 import { crown } from "@/icons";
 import { PLAYER_TAG_CLASS } from "@/lib/styles";
 
-import { Player } from "@/types/HexTile";
+import { Player } from "@/game/types";
 
 type PlayerTagProps = {
   player: Player;

@@ -6,7 +6,7 @@ import { crown } from "@/icons";
 import { STATUS_CLASS, TERRITORY_FILL_CLASS } from "@/lib/styles";
 import { getTerritoryPaths } from "@/lib/territoryOutline";
 
-import type { HexTileData, TileStatus } from "@/types/HexTile";
+import type { HexTileData, TileStatus } from "@/game/types";
 
 const HEX_WIDTH = 2;
 const HEX_HEIGHT = HEX_WIDTH * (Math.sqrt(3) / 2);

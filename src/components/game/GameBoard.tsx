@@ -16,9 +16,13 @@ import {
 import { getTile, keyToCoord } from "@/game/hex";
 
 import { Perspective } from "@/game/names";
-import { GameEvent } from "@/types/GameEvent";
-import type { GameState } from "@/types/GameState";
-import { HexCoord, HexTileData, Player } from "@/types/HexTile";
+import {
+  GameEvent,
+  type GameState,
+  HexCoord,
+  HexTileData,
+  Player,
+} from "@/game/types";
 
 export type PlayedWord = {
   player: Player;

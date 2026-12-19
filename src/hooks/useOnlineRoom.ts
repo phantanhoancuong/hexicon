@@ -19,8 +19,7 @@ import {
   type ServerMessage,
 } from "@/types/Online";
 
-import type { GameState } from "@/types/GameState";
-import type { Player } from "@/types/HexTile";
+import type { GameState, Player } from "@/game/types";
 
 /** Connection status to the game room. */
 export type ConnectionStatus =

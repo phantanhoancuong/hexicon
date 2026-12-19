@@ -1,8 +1,12 @@
-import { CAPITAL_COORDS } from "@/game/constants";
 import { getCapturableKeys, initHexGrid, resolveSubmit } from "@/game/grid";
-import { coordToKey, getNeighbors, getTile, setTile } from "@/game/hex";
-
-import { HexCoord, HexTileData, Player } from "@/types/HexTile";
+import {
+  CAPITAL_COORDS,
+  coordToKey,
+  getNeighbors,
+  getTile,
+  setTile,
+} from "@/game/hex";
+import { HexCoord, HexTileData, Player } from "@/game/types";
 
 export const TUTORIAL_PLAYER: Player = 1;
 

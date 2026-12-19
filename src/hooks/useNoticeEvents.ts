@@ -1,8 +1,7 @@
 import { useEffect, useState } from "react";
 
-import { NOTICE_MS } from "@/game/constants";
-
-import { GameEvent } from "@/types/GameEvent";
+import { GameEvent } from "@/game/types";
+import { NOTICE_MS } from "@/lib/timing";
 
 /**
  * Holds the notices to show to players.

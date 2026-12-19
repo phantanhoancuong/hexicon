@@ -17,7 +17,7 @@ import type { GameView, RoomView } from "@/hooks/useOnlineRoom";
 import { useSounds } from "@/hooks/useSounds";
 import { useMarkHelpSeen } from "@/lib/tutorialProgress";
 
-import { HexCoord } from "@/types/HexTile";
+import { HexCoord } from "@/game/types";
 
 type OnlineGameProps = {
   game: GameView;
