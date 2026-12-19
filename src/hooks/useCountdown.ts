@@ -22,6 +22,17 @@ type Tick = {
   secondsLeft: number;
 };
 
+const secondsLeftUntil = (deadline: number, durationSeconds: number): number =>
+  Math.min(
+    durationSeconds,
+    Math.max(0, Math.ceil((deadline - Date.now()) / 1000)),
+  );
+
+const nextTick = (prev: Tick | null, key: number, secondsLeft: number): Tick =>
+  prev?.key === key && prev.secondsLeft === secondsLeft
+    ? prev
+    : { key, secondsLeft };
+
 /**
  * Counts down from a duration and calls `onExpire` at zero.
  *
@@ -57,16 +68,10 @@ export const useCountdown = ({
 
     const deadline = turnEndRef.current - penaltySeconds * 1000;
 
-    const update = () => {
-      const remaining = Math.ceil((deadline - Date.now()) / 1000);
-      const secondsLeft = Math.min(durationSeconds, Math.max(0, remaining));
-
+    const update = () =>
       setTick((prev) =>
-        prev?.key === resetKey && prev.secondsLeft === secondsLeft
-          ? prev
-          : { key: resetKey, secondsLeft },
+        nextTick(prev, resetKey, secondsLeftUntil(deadline, durationSeconds)),
       );
-    };
 
     const first = setTimeout(update, 0);
     const display = setInterval(update, DISPLAY_INTERVAL_MS);
@@ -83,5 +88,34 @@ export const useCountdown = ({
   }, [resetKey, running, durationSeconds, startDelayMs, penaltySeconds]);
 
   if (!running || tick === null || tick.key !== resetKey) return null;
+  return tick.secondsLeft;
+};
+
+export const useDeadlineCountdown = (
+  deadline: number | null,
+  durationSeconds: number,
+): number | null => {
+  const [tick, setTick] = useState<Tick | null>(null);
+
+  useEffect(() => {
+    if (deadline === null) return;
+
+    const update = () => {
+      const secondsLeft = secondsLeftUntil(deadline, durationSeconds);
+
+      setTick((prev) => nextTick(prev, deadline, secondsLeft));
+      if (secondsLeft === 0) clearInterval(display);
+    };
+
+    const first = setTimeout(update, 0);
+    const display = setInterval(update, DISPLAY_INTERVAL_MS);
+
+    return () => {
+      clearTimeout(first);
+      clearInterval(display);
+    };
+  }, [deadline, durationSeconds]);
+
+  if (deadline === null || tick === null || tick.key !== deadline) return null;
   return tick.secondsLeft;
 };

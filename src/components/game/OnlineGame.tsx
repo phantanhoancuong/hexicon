@@ -10,7 +10,7 @@ import { coordToKey, getTile } from "@/game/hex";
 import { Perspective } from "@/game/names";
 import { hasLetters, toggleKey } from "@/game/selection";
 
-import { useDeadlineCountdown } from "@/hooks/useDeadlineCountdown";
+import { useDeadlineCountdown } from "@/hooks/useCountdown";
 import { useDictionary } from "@/hooks/useDictionary";
 import { useMarkHelpSeen } from "@/hooks/useMarkHelpSeen";
 import { useNoticeEvents } from "@/hooks/useNoticeEvents";
