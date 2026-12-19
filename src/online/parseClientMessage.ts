@@ -1,9 +1,9 @@
-import { isTurnSeconds } from "@/game/constants";
+import { isTurnSeconds } from "@/game/options";
+import { Player } from "@/game/types";
 
 import { isBoolean, isRecord } from "@/lib/guards";
 
-import { Player } from "@/types/HexTile";
-import { ClientMessage } from "@/types/Online";
+import { ClientMessage, RoomRules } from "@/types/Online";
 
 /** Longest token accepted. */
 const MAX_TOKEN_LENGTH = 64;
@@ -26,6 +26,29 @@ const isKeyList = (value: unknown): value is string[] =>
       typeof key === "string" && key.length > 0 && key.length <= MAX_KEY_LENGTH,
   );
 
+const RULE_VALIDATORS: {
+  [K in keyof RoomRules]: (value: unknown) => value is RoomRules[K];
+} = {
+  alternate: isBoolean,
+  turnSeconds: isTurnSeconds,
+  bombs: isBoolean,
+  wildcards: isBoolean,
+  wordPenalty: isBoolean,
+};
+
+/** Reads the rules a client sent. Rules that are left out are skipped. */
+const readRules = (value: unknown): Partial<RoomRules> | null => {
+  if (!isRecord(value)) return null;
+
+  const rules: Record<string, unknown> = {};
+  for (const [rule, isValid] of Object.entries(RULE_VALIDATORS)) {
+    if (value[rule] === undefined) continue;
+    if (!isValid(value[rule])) return null;
+    rules[rule] = value[rule];
+  }
+  return rules as Partial<RoomRules>;
+};
+
 /**
  * Reads and validates a message from a client.
  *
@@ -44,39 +67,17 @@ export const parseClientMessage = (raw: string): ClientMessage | null => {
 
   switch (data.type) {
     case "join": {
-      const { token, alternate, turnSeconds, bombs, wildcards, wordPenalty } =
-        data;
-      if (alternate !== undefined && !isBoolean(alternate)) return null;
-      if (turnSeconds !== undefined && !isTurnSeconds(turnSeconds)) return null;
-      if (bombs !== undefined && !isBoolean(bombs)) return null;
-      if (wildcards !== undefined && !isBoolean(wildcards)) return null;
-      if (wordPenalty !== undefined && !isBoolean(wordPenalty)) return null;
+      const { token } = data;
+      const rules = readRules(data.rules);
+      if (rules === null) return null;
 
-      if (token === null) {
-        return {
-          type: "join",
-          token: null,
-          alternate,
-          turnSeconds,
-          bombs,
-          wildcards,
-          wordPenalty,
-        };
-      }
+      if (token === null) return { type: "join", token: null, rules };
       if (
         typeof token === "string" &&
         token.length > 0 &&
         token.length <= MAX_TOKEN_LENGTH
       ) {
-        return {
-          type: "join",
-          token,
-          alternate,
-          turnSeconds,
-          bombs,
-          wildcards,
-          wordPenalty,
-        };
+        return { type: "join", token, rules };
       }
       return null;
     }
@@ -85,32 +86,10 @@ export const parseClientMessage = (raw: string): ClientMessage | null => {
       if (side === null || isSide(side)) return { type: "choose-side", side };
       return null;
     }
-    case "set-alternate": {
-      const { alternate } = data;
-      if (isBoolean(alternate)) return { type: "set-alternate", alternate };
-      return null;
-    }
-    case "set-turn-seconds": {
-      const { turnSeconds } = data;
-      if (isTurnSeconds(turnSeconds))
-        return { type: "set-turn-seconds", turnSeconds };
-      return null;
-    }
-    case "set-bombs": {
-      const { bombs } = data;
-      if (isBoolean(bombs)) return { type: "set-bombs", bombs };
-      return null;
-    }
-    case "set-wildcards": {
-      const { wildcards } = data;
-      if (isBoolean(wildcards)) return { type: "set-wildcards", wildcards };
-      return null;
-    }
-    case "set-word-penalty": {
-      const { wordPenalty } = data;
-      if (isBoolean(wordPenalty))
-        return { type: "set-word-penalty", wordPenalty };
-      return null;
+    case "set-rule": {
+      const rules = readRules(data.rules);
+      if (rules === null) return null;
+      return { type: "set-rule", rules };
     }
     case "set-ready": {
       const { ready } = data;

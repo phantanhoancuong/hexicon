@@ -14,10 +14,9 @@ import {
   BOMB_RADIUS,
   TURN_SECONDS_OPTIONS,
   WORD_PENALTY_SECONDS,
-  type TurnSeconds,
-} from "@/game/constants";
-import type { Player } from "@/types/HexTile";
-import type { PlayerInfo } from "@/types/Online";
+} from "@/game/options";
+import type { Player } from "@/game/types";
+import type { PlayerInfo, RoomRules } from "@/types/Online";
 
 import { useSounds } from "@/hooks/useSounds";
 
@@ -39,19 +38,11 @@ type RoomLobbyProps = {
   /** `null` until the server has sent the state of the game room. */
   self: PlayerInfo | null;
   opponent: PlayerInfo | null;
-  alternate: boolean;
-  turnSeconds: TurnSeconds;
-  bombs: boolean;
-  wildcards: boolean;
-  wordPenalty: boolean;
+  rules: RoomRules;
   canReady: boolean;
   message: string | null;
   onChoose: (side: Player | null) => void;
-  onAlternateChange: (alternate: boolean) => void;
-  onTurnSecondsChange: (seconds: TurnSeconds) => void;
-  onBombsChange: (bombs: boolean) => void;
-  onWildcardsChange: (wildcards: boolean) => void;
-  onWordPenaltyChange: (wordPenalty: boolean) => void;
+  onRuleChange: (changes: Partial<RoomRules>) => void;
   onReadyChange: (ready: boolean) => void;
 };
 
@@ -60,21 +51,14 @@ export default function RoomLobby({
   code,
   self,
   opponent,
-  alternate,
-  turnSeconds,
-  bombs,
-  wildcards,
-  wordPenalty,
+  rules,
   canReady,
   message,
   onChoose,
-  onAlternateChange,
-  onTurnSecondsChange,
-  onBombsChange,
-  onWildcardsChange,
-  onWordPenaltyChange,
+  onRuleChange,
   onReadyChange,
 }: RoomLobbyProps) {
+  const { alternate, turnSeconds, bombs, wildcards, wordPenalty } = rules;
   const [copied, setCopied] = useState<boolean>(false);
   const [tab, setTab] = useState("settings");
   const play = useSounds();
@@ -146,7 +130,9 @@ export default function RoomLobby({
                               options={TURN_TIME_OPTIONS}
                               value={turnSeconds}
                               disabled={self.ready}
-                              onChange={onTurnSecondsChange}
+                              onChange={(value) =>
+                                onRuleChange({ turnSeconds: value })
+                              }
                             />
                             <Toggle
                               plain
@@ -154,7 +140,9 @@ export default function RoomLobby({
                               description="Players alternate going first."
                               checked={alternate}
                               disabled={self.ready}
-                              onChange={onAlternateChange}
+                              onChange={(value) =>
+                                onRuleChange({ alternate: value })
+                              }
                             />
                             <Toggle
                               plain
@@ -162,7 +150,9 @@ export default function RoomLobby({
                               description={`Submitting an invalid word costs ${WORD_PENALTY_SECONDS} seconds.`}
                               checked={wordPenalty}
                               disabled={self.ready}
-                              onChange={onWordPenaltyChange}
+                              onChange={(value) =>
+                                onRuleChange({ wordPenalty: value })
+                              }
                             />
                           </>
                         ),
@@ -180,7 +170,9 @@ export default function RoomLobby({
                               description={`Capturing the bomb blasts enemy tiles within ${BOMB_RADIUS}\u00A0tiles.`}
                               checked={bombs}
                               disabled={self.ready}
-                              onChange={onBombsChange}
+                              onChange={(value) =>
+                                onRuleChange({ bombs: value })
+                              }
                             />
                             <Toggle
                               plain
@@ -189,7 +181,9 @@ export default function RoomLobby({
                               description="Wildcard can substitute for a missing letter in a word."
                               checked={wildcards}
                               disabled={self.ready}
-                              onChange={onWildcardsChange}
+                              onChange={(value) =>
+                                onRuleChange({ wildcards: value })
+                              }
                             />
                           </>
                         ),

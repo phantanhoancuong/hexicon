@@ -35,7 +35,6 @@
  * The settings for each level are in `botProfiles.ts`
  */
 import { BotProfile, PROFILES } from "@/game/botProfiles";
-import { BOMB_RADIUS } from "@/game/constants";
 import { Dictionary } from "@/game/dictionary";
 import {
   getBombBlastKeys,
@@ -51,7 +50,8 @@ import {
   hexDistance,
   keyToCoord,
 } from "@/game/hex";
-import { HexCoord, HexTileData, Player } from "@/types/HexTile";
+import { BOMB_RADIUS } from "@/game/options";
+import { HexCoord, HexTileData, Player } from "@/game/types";
 
 /** NOTICE: How fast the chance of spotting a tile drops with its distance from the bot's territory. */
 const DISTANCE_TAU = 1.5;

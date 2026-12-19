@@ -1,12 +1,12 @@
 import { useEffect, useRef } from "react";
 
+import { TURN_PAUSE_MS } from "@/game/options";
 import {
   BOT_SUBMIT_MS,
   BOT_THINK_MAX_MS,
   BOT_THINK_MIN_MS,
   BOT_TILE_MS,
-  TURN_PAUSE_MS,
-} from "@/game/constants";
+} from "@/lib/timing";
 
 type UseBotTurnOptions = {
   /** If it's the bot's turn and the game is running. */

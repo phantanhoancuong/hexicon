@@ -7,7 +7,8 @@ import { Button } from "@/components/ui";
 
 import { chooseMove } from "@/game/bot";
 import { PROFILES } from "@/game/botProfiles";
-import { PLAYERS, TURN_PAUSE_MS, WORD_PENALTY_SECONDS } from "@/game/constants";
+import { TURN_PAUSE_MS, WORD_PENALTY_SECONDS } from "@/game/options";
+import { GameState, HexCoord, PassReason, Player, PLAYERS } from "@/game/types";
 
 import { Dictionary } from "@/game/dictionary";
 import { applyMove, createGameState, dealState, nextGame } from "@/game/game";
@@ -19,9 +20,9 @@ import { hasLetters, toggleKey } from "@/game/selection";
 import { useBotTurn } from "@/hooks/useBotTurn";
 import { useCountdown } from "@/hooks/useCountdown";
 import { useDictionary } from "@/hooks/useDictionary";
-import { useMarkHelpSeen } from "@/hooks/useMarkHelpSeen";
 import { useNoticeEvents } from "@/hooks/useNoticeEvents";
 import { useSounds } from "@/hooks/useSounds";
+import { useMarkHelpSeen } from "@/lib/tutorialProgress";
 
 import {
   useAlternate,
@@ -32,9 +33,6 @@ import {
   useWildcards,
   useWordPenalty,
 } from "@/lib/settings";
-
-import { GameState, PassReason } from "@/types/GameState";
-import { HexCoord, Player } from "@/types/HexTile";
 
 type LocalGameProps = {
   /** Optional bot player. */

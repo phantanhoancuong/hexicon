@@ -8,7 +8,7 @@ import PagerTabs from "@/components/game/PagerTabs";
 
 import { Perspective } from "@/game/names";
 
-import type { GameState } from "@/types/GameState";
+import type { GameState } from "@/game/types";
 
 const TABS = ["Summary", "Words"] as const;
 

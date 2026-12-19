@@ -1,11 +1,10 @@
 import { HEX_CLIP } from "@/components/game/HexTile";
 
-import { PLAYERS } from "@/game/constants";
 import { playerName } from "@/game/names";
+import { type Player, PLAYERS } from "@/game/types";
 
 import { useSounds } from "@/hooks/useSounds";
 
-import type { Player } from "@/types/HexTile";
 import type { PlayerInfo } from "@/types/Online";
 
 type SeatsProps = {

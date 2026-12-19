@@ -8,7 +8,7 @@ import { coordToKey } from "@/game/hex";
 
 import { crown, explosion } from "@/icons";
 
-import { HexCoord, HexTileData } from "@/types/HexTile";
+import { HexCoord, HexTileData } from "@/game/types";
 
 const HEX_WIDTH = "var(--hex-w)";
 

@@ -1,4 +1,4 @@
-import { Player } from "@/types/HexTile";
+import { Player } from "@/game/types";
 
 export type Perspective =
   | { kind: "local" }

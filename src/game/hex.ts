@@ -1,6 +1,23 @@
-import { NEIGHBOR_OFFSETS } from "@/game/constants";
+import { HexCoord, HexTileData, Player } from "@/game/types";
 
-import { HexCoord, HexTileData } from "@/types/HexTile";
+/** Number of tiles in each column, from left to right. */
+export const COLUMN_HEIGHTS = [6, 7, 6, 7, 6, 7, 6];
+
+/** Where each player's capital is when a game starts. */
+export const CAPITAL_COORDS: Record<Player, HexCoord> = {
+  1: { q: 1, r: 0 },
+  2: { q: 5, r: 2 },
+};
+
+/** The six direction offsets to a tile's neighbors. */
+export const NEIGHBOR_OFFSETS: readonly HexCoord[] = [
+  { q: 1, r: 0 },
+  { q: 1, r: -1 },
+  { q: 0, r: -1 },
+  { q: -1, r: 0 },
+  { q: -1, r: 1 },
+  { q: 0, r: 1 },
+];
 
 /**
  * Convertss a coordinate to a string key, to use in `Set` or `Map`.

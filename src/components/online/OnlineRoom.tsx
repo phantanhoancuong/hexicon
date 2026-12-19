@@ -8,14 +8,14 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useCallback } from "react";
 
+import { playerName } from "@/game/names";
 import {
   DEFAULT_ALTERNATE,
   DEFAULT_BOMBS,
   DEFAULT_WILDCARDS,
   DEFAULT_WORD_PENALTY,
   TURN_SECONDS,
-} from "@/game/constants";
-import { playerName } from "@/game/names";
+} from "@/game/options";
 
 import {
   useOnlineRoom,
@@ -94,11 +94,7 @@ export default function OnlineRoom({ code }: { code: string }) {
     error,
     chooseSide,
     setReady,
-    setAlternate,
-    setTurnSeconds,
-    setBombs,
-    setWildcards,
-    setWordPenalty,
+    setRule,
     submit,
     select,
     leave,
@@ -157,19 +153,11 @@ export default function OnlineRoom({ code }: { code: string }) {
       code={normalized}
       self={self}
       opponent={opponent}
-      alternate={alternate}
-      turnSeconds={turnSeconds}
-      bombs={bombs}
-      wildcards={wildcards}
-      wordPenalty={wordPenalty}
+      rules={{ alternate, turnSeconds, bombs, wildcards, wordPenalty }}
       canReady={canReady}
       message={describeRoom(status, room)}
       onChoose={chooseSide}
-      onAlternateChange={setAlternate}
-      onTurnSecondsChange={setTurnSeconds}
-      onBombsChange={setBombs}
-      onWildcardsChange={setWildcards}
-      onWordPenaltyChange={setWordPenalty}
+      onRuleChange={setRule}
       onReadyChange={setReady}
     />
   );

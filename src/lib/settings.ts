@@ -6,12 +6,14 @@ import {
   DEFAULT_BOMBS,
   DEFAULT_WILDCARDS,
   DEFAULT_WORD_PENALTY,
+  DIFFICULTIES,
+  Difficulty,
   isTurnSeconds,
+  Mode,
+  MODES,
   TURN_SECONDS,
   type TurnSeconds,
-} from "@/game/constants";
-import { DIFFICULTIES, Difficulty } from "@/game/difficulty";
-import { Mode, MODES } from "@/game/mode";
+} from "@/game/options";
 
 /**
  * Makes a version of `createSetting()` with scoped mode.
@@ -76,7 +78,7 @@ export const useTextSize = createSetting<TextSize>(
   (value): value is TextSize =>
     typeof value === "string" && TEXT_SIZES.some((size) => size === value),
 );
-export const TEXT_SIZES = ["normal", "large", "larger"] as const;
+const TEXT_SIZES = ["normal", "large", "larger"] as const;
 export type TextSize = (typeof TEXT_SIZES)[number];
 
 /** If animations are reduced. */
@@ -87,7 +89,7 @@ export const useReduceMotion = createSetting<ReduceMotionMode>(
     typeof value === "string" &&
     REDUCE_MOTION_MODES.some((mode) => mode === value),
 );
-export const REDUCE_MOTION_MODES = ["system", "on", "off"] as const;
+const REDUCE_MOTION_MODES = ["system", "on", "off"] as const;
 export type ReduceMotionMode = (typeof REDUCE_MOTION_MODES)[number];
 
 const alternateByMode = {

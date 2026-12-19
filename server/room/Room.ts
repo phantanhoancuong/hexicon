@@ -1,13 +1,13 @@
 import type { Connection, WSMessage } from "partyserver";
 import { Server } from "partyserver";
 
-import { turnMsFor, type TurnSeconds } from "@/game/constants";
+import { turnMsFor } from "@/game/options";
+import type { Player } from "@/game/types";
 
-import { CLOSE_REPLACED } from "@/online/closeCodes";
 import { parseClientMessage } from "@/online/parseClientMessage";
 
-import type { Player } from "@/types/HexTile";
-import type { PlayerInfo } from "@/types/Online";
+import type { PlayerInfo, RoomRules } from "@/types/Online";
+import { CLOSE_REPLACED } from "@/types/Online";
 
 import { CLAIM_PATH, EMPTY_ROOM_SECONDS, MAX_PLAYERS } from "@server/constants";
 import type { ConnectionState } from "@server/room/connection";
@@ -15,7 +15,6 @@ import { isReady, send, tokenOf, unready } from "@server/room/connection";
 import { getDictionary } from "@server/room/dictionary";
 import type { Sides } from "@server/room/lobby";
 import { canBeReady, everyoneReady } from "@server/room/lobby";
-import type { Entry } from "@server/room/storage";
 import { createRoomStorage } from "@server/room/storage";
 import type { StoredGame } from "@server/room/turn";
 import {
@@ -76,15 +75,7 @@ export class Room extends Server<Env> {
 
     switch (parsed.type) {
       case "join":
-        await this.join(
-          connection,
-          parsed.token,
-          parsed.alternate,
-          parsed.turnSeconds,
-          parsed.bombs,
-          parsed.wildcards,
-          parsed.wordPenalty,
-        );
+        await this.join(connection, parsed.token, parsed.rules);
         return;
       case "choose-side":
         await this.chooseSide(connection, parsed.side);
@@ -92,20 +83,8 @@ export class Room extends Server<Env> {
       case "set-ready":
         await this.setReady(connection, parsed.ready);
         return;
-      case "set-alternate":
-        await this.setAlternate(connection, parsed.alternate);
-        return;
-      case "set-turn-seconds":
-        await this.setTurnSeconds(connection, parsed.turnSeconds);
-        return;
-      case "set-bombs":
-        await this.setBombs(connection, parsed.bombs);
-        return;
-      case "set-wildcards":
-        await this.setWildcards(connection, parsed.wildcards);
-        return;
-      case "set-word-penalty":
-        await this.setWordPenalty(connection, parsed.wordPenalty);
+      case "set-rule":
+        await this.setRule(connection, parsed.rules);
         return;
       case "leave":
         await this.leave(connection);
@@ -165,20 +144,12 @@ export class Room extends Server<Env> {
    *
    * @param connection - The connection that sent `join`.
    * @param token - The token from an earlier `welcome`, or `null` for a new player.
-   * @param alternate - The player's ALTERNATE FIRST TURN setting if the client sent one. Used only for the first player in the room to set the room's setting.
-   * @param turnSeconds - The player's turn time if the client sent one. Used only for the first player in the room to set the room's setting.
-   * @param bombs - The player's bomb tile setting if the client sent one. Used only for the first player in the room to set the room's setting.
-   * @param wildcards - The player's wildcard tile setting if the client sent one. Used only for the first player in the room to set the room's setting.
-   * @param wordPenalty - The player's word penalty setting if the client sent one. Used only for the first player in the room to set the room's setting.
+   * @param rules - The rules the client sent. Used only for the first player in the room to set the room's rules.
    */
   private async join(
     connection: Connection,
     token: string | null,
-    alternate?: boolean,
-    turnSeconds?: TurnSeconds,
-    bombs?: boolean,
-    wildcards?: boolean,
-    wordPenalty?: boolean,
+    rules: Partial<RoomRules>,
   ) {
     if (tokenOf(connection) !== null) {
       send(connection, { type: "error", reason: "invalid-message" });
@@ -203,13 +174,10 @@ export class Room extends Server<Env> {
       tokens.push(own);
       await this.store.tokens.set(tokens);
       if (firstPlayer) {
-        if (alternate !== undefined) await this.store.alternate.set(alternate);
-        if (turnSeconds !== undefined)
-          await this.store.turnSeconds.set(turnSeconds);
-        if (bombs !== undefined) await this.store.bombs.set(bombs);
-        if (wildcards !== undefined) await this.store.wildcards.set(wildcards);
-        if (wordPenalty !== undefined)
-          await this.store.wordPenalty.set(wordPenalty);
+        await this.store.rules.set({
+          ...(await this.store.rules.get()),
+          ...rules,
+        });
       }
     }
 
@@ -309,15 +277,17 @@ export class Room extends Server<Env> {
 
     this.unreadyEveryone();
 
+    const { alternate, bombs, wildcards, wordPenalty, turnSeconds } =
+      await this.store.rules.get();
     await this.putGame(
       startGame(
         previous,
         getDictionary(),
-        await this.store.alternate.get(),
-        await this.store.bombs.get(),
-        await this.store.wildcards.get(),
-        await this.store.wordPenalty.get(),
-        turnMsFor(await this.store.turnSeconds.get()),
+        alternate,
+        bombs,
+        wildcards,
+        wordPenalty,
+        turnMsFor(turnSeconds),
         Date.now(),
       ),
     );
@@ -325,86 +295,30 @@ export class Room extends Server<Env> {
   }
 
   /**
-   * Sets whether the player who goes first alternates between matches.
+   * Changes rules of the room, then broadcasts back to the room.
    *
-   * Changing the value is refused during a game or while the player is ready.
+   * The change is not accepted during a game or while the player making the request is ready.
    *
-   * Changing the value successfully will unready every player in the room.
+   * A successful rule change makes every player not ready again.
    *
-   * @param connection - The connection that sent `set-alternate`.
-   * @param alternate - `true` if the player who goes first alternates between matches.
+   * @param connection - The connection that sent `set-rule`.
+   * @param changes - The rules to change, and their new values.
    */
-  private async setAlternate(connection: Connection, alternate: boolean) {
+  private async setRule(connection: Connection, changes: Partial<RoomRules>) {
     if (this.requireToken(connection) === null) return;
 
-    await this.changeRule(connection, alternate, this.store.alternate);
-  }
+    const current = await this.store.rules.get();
+    const next = { ...current, ...changes };
+    if (
+      JSON.stringify(next) !== JSON.stringify(current) &&
+      !isReady(connection) &&
+      !isRunning(await this.store.game.get())
+    ) {
+      await this.store.rules.set(next);
+      this.unreadyEveryone();
+    }
 
-  /**
-   * Sets how long a turn lasts.
-   *
-   * Changing the value is refused during a game or while the player is ready.
-   *
-   * Changing the value successfully will unready every player in the room.
-   *
-   * @param connection - The connection that sent `set-turn-seconds`.
-   * @param turnSeconds - The new turn time, in seconds.
-   */
-  private async setTurnSeconds(
-    connection: Connection,
-    turnSeconds: TurnSeconds,
-  ) {
-    if (this.requireToken(connection) === null) return;
-
-    await this.changeRule(connection, turnSeconds, this.store.turnSeconds);
-  }
-
-  /**
-   * Sets whether the game has a bomb tile.
-   *
-   * Changing the value is refused during a game or while the player is ready.
-   *
-   * Changing the value successfully will unready every player in the room.
-   *
-   * @param connection - The connection that sent `set-bombs`.
-   * @param bombs - `true` if the game has a bomb tile.
-   */
-  private async setBombs(connection: Connection, bombs: boolean) {
-    if (this.requireToken(connection) === null) return;
-
-    await this.changeRule(connection, bombs, this.store.bombs);
-  }
-
-  /**
-   * Sets whether the game has a wildcard tile.
-   *
-   * Changing the value is refused during a game or while the player is ready.
-   *
-   * Changing the value successfully will unready every player in the room.
-   *
-   * @param connection - The connection that sent `set-wildcards`.
-   * @param wildcards - `true` if the game has a wildcard tile.
-   */
-  private async setWildcards(connection: Connection, wildcards: boolean) {
-    if (this.requireToken(connection) === null) return;
-
-    await this.changeRule(connection, wildcards, this.store.wildcards);
-  }
-
-  /**
-   * Sets whether submitting an invalid word is penalized.
-   *
-   * Changing the value is refused during a game or while the player is ready.
-   *
-   * Changing the value successfully will unready every player in the room.
-   *
-   * @param connection - The connection that sent `set-word-penalty`.
-   * @param wordPenalty - `true` if submitting an invalid word is penalized.
-   */
-  private async setWordPenalty(connection: Connection, wordPenalty: boolean) {
-    if (this.requireToken(connection) === null) return;
-
-    await this.changeRule(connection, wordPenalty, this.store.wordPenalty);
+    await this.broadcastRoom();
   }
 
   /**
@@ -496,11 +410,7 @@ export class Room extends Server<Env> {
     const tokens = await this.store.tokens.get();
     const sides = await this.store.sides.get();
     const inGame = (await this.store.game.get()) !== null;
-    const alternate = await this.store.alternate.get();
-    const turnSeconds = await this.store.turnSeconds.get();
-    const bombs = await this.store.bombs.get();
-    const wildcards = await this.store.wildcards.get();
-    const wordPenalty = await this.store.wordPenalty.get();
+    const rules = await this.store.rules.get();
     const joined = this.joined(closing);
     const connected = new Set(joined.map(({ token }) => token));
     const ready = this.readyTokens(closing);
@@ -520,11 +430,7 @@ export class Room extends Server<Env> {
         self: infoOf(own),
         opponent,
         inGame,
-        alternate,
-        turnSeconds,
-        bombs,
-        wildcards,
-        wordPenalty,
+        ...rules,
       });
     }
   }
@@ -593,34 +499,6 @@ export class Room extends Server<Env> {
     if (own === null)
       send(connection, { type: "error", reason: "invalid-message" });
     return own;
-  }
-
-  /**
-   * Changes a room's rule, then broadcasts back to the room.
-   *
-   * The change is not accepted during a game or while the player making the request is ready.
-   *
-   * A successful rule change makes every player not ready again.
-   *
-   * @param connection - The connection that requested the change.
-   * @param next - The new value.
-   * @param rule - The stored rule, which holds the value the room has now.
-   */
-  private async changeRule<T extends boolean | number>(
-    connection: Connection,
-    next: T,
-    rule: Entry<T>,
-  ) {
-    if (
-      next !== (await rule.get()) &&
-      !isReady(connection) &&
-      !isRunning(await this.store.game.get())
-    ) {
-      await rule.set(next);
-      this.unreadyEveryone();
-    }
-
-    await this.broadcastRoom();
   }
 
   /** Makes every joined player not ready. */

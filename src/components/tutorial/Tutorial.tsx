@@ -16,16 +16,15 @@ import {
 } from "@/components/tutorial/steps";
 import { Button, buttonClass } from "@/components/ui";
 
-import { TURN_SECONDS } from "@/game/constants";
 import { getGameResult } from "@/game/grid";
 import { coordToKey, getTile } from "@/game/hex";
 import { Perspective } from "@/game/names";
+import { TURN_SECONDS } from "@/game/options";
+import { HexCoord, HexTileData } from "@/game/types";
 
 import { useSounds } from "@/hooks/useSounds";
 
 import { useTutorialDone } from "@/lib/tutorialProgress";
-
-import { HexCoord, HexTileData } from "@/types/HexTile";
 
 type TutorialProps = {
   onShowRules: () => void;

@@ -1,5 +1,4 @@
-import type { PlayedWord } from "@/types/GameState";
-import type { Player } from "@/types/HexTile";
+import type { PlayedWord, Player } from "@/game/types";
 
 export type WordStats = {
   longest: string | null;

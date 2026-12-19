@@ -6,10 +6,8 @@ import Rules from "@/components/tutorial/Rules";
 import Tutorial from "@/components/tutorial/Tutorial";
 import { SegmentedControl } from "@/components/ui";
 
-import { useMarkHelpSeen } from "@/hooks/useMarkHelpSeen";
 import { useMounted } from "@/hooks/useMounted";
-
-import { useTutorialDone } from "@/lib/tutorialProgress";
+import { useMarkHelpSeen, useTutorialDone } from "@/lib/tutorialProgress";
 
 type View = "tutorial" | "rules";
 

@@ -19,9 +19,9 @@ import {
   SELECTED_CLASS,
   STATUS_CLASS,
   THREATENED_CLASS,
-} from "@/lib/tileStyles";
+} from "@/lib/styles";
 
-import { HexTileData } from "@/types/HexTile";
+import { HexTileData } from "@/game/types";
 
 const HEX_OVERLAP = "calc(var(--hex-w) / -4)";
 

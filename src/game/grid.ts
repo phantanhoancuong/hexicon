@@ -1,7 +1,6 @@
-import { HexCoord, HexTileData, Player } from "@/types/HexTile";
-
-import { Dictionary } from "@/game/dictionary";
 import {
+  CAPITAL_COORDS,
+  COLUMN_HEIGHTS,
   coordToKey,
   getNeighbors,
   getTile,
@@ -9,20 +8,18 @@ import {
   keyToCoord,
   setTile,
 } from "@/game/hex";
-import { pickRandomLetter } from "@/game/letters";
-
+import { LETTER_COUNTS, pickRandomLetter } from "@/game/letters";
 import {
   BOMB_BALANCE,
   BOMB_CAPITAL_BUFFER,
   BOMB_RADIUS,
   BOMB_REACH,
-  CAPITAL_COORDS,
-  COLUMN_HEIGHTS,
-  LETTER_COUNTS,
-  PLAYERS,
   WILDCARD,
   WILDCARD_BALANCE,
-} from "@/game/constants";
+} from "@/game/options";
+import { HexCoord, HexTileData, Player, PLAYERS } from "@/game/types";
+
+import { Dictionary } from "@/game/dictionary";
 
 export type SubmitResult = {
   grid: HexTileData[][];
@@ -54,7 +51,7 @@ export const isSelectable = (tile: HexTileData): boolean =>
   tile.status === "neutral";
 
 /** Whether a tile is suited to get a random letter when letters are dealt (`neutral` tile and not a wildcard). */
-export const isDealt = (tile: HexTileData): boolean =>
+const isDealt = (tile: HexTileData): boolean =>
   isSelectable(tile) && !tile.isWildcard;
 
 /**
@@ -229,7 +226,7 @@ export const getNeutralizedKeys = (
  * @param player - The player who captured the bomb (their own tiles are not affected).
  * @returns Keys of the tiles that would become `neutral`.
  */
-export const getBlastKeys = (
+const getBlastKeys = (
   grid: HexTileData[][],
   center: HexCoord,
   player: Player,

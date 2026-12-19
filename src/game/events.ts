@@ -5,8 +5,7 @@ import {
   playerNameMidSentence,
 } from "@/game/names";
 
-import { GameEvent } from "@/types/GameEvent";
-import { Player } from "@/types/HexTile";
+import { GameEvent, Player } from "@/game/types";
 
 const describeEvent = (event: GameEvent, perspective?: Perspective): string => {
   const name = (player: Player): string => playerName(player, perspective);

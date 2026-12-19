@@ -1,7 +1,8 @@
-import { TurnSeconds } from "@/game/constants";
+import { TurnSeconds } from "@/game/options";
+import { GameState, Player } from "@/game/types";
 
-import { GameState } from "@/types/GameState";
-import { Player } from "@/types/HexTile";
+/** The close code the server sends when the same player joins on a newer connection to drop the old one. */
+export const CLOSE_REPLACED = 4000;
 
 export type PlayerInfo = {
   /** `false` while the player is disconnected from the game room. */
@@ -10,6 +11,14 @@ export type PlayerInfo = {
   side: Player | null;
   /** If the player is ready to start. */
   ready: boolean;
+};
+
+export type RoomRules = {
+  alternate: boolean;
+  turnSeconds: TurnSeconds;
+  bombs: boolean;
+  wildcards: boolean;
+  wordPenalty: boolean;
 };
 
 /** Player's requests to the server. */
@@ -23,46 +32,18 @@ export type ClientMessage =
   | {
       type: "join";
       token: string | null;
-      alternate?: boolean;
-      turnSeconds?: TurnSeconds;
-      bombs?: boolean;
-      wildcards?: boolean;
-      wordPenalty?: boolean;
+      rules: Partial<RoomRules>;
     }
   /** The player selects a side, or unselects a side (`null`). */
   | { type: "choose-side"; side: Player | null }
   /** The player is marked to be ready to play. */
   | { type: "set-ready"; ready: boolean }
   /**
-   * The player sets whether the player who goes first alternates between matches.
+   * The player changes rules of the room.
    *
-   * This setting is applied to the entire room.
+   * These rules are applied to the entire room.
    */
-  | { type: "set-alternate"; alternate: boolean }
-  /**
-   * The player sets the time a turn lasts.
-   *
-   * This setting is applied to the entire room.
-   */
-  | { type: "set-turn-seconds"; turnSeconds: TurnSeconds }
-  /**
-   * The player sets whether the game has a bomb tile.
-   *
-   * This setting is applied to the entire room.
-   */
-  | { type: "set-bombs"; bombs: boolean }
-  /**
-   * The player sets whether the game has a wildcard tile.
-   *
-   * This setting is applied to the entire room.
-   */
-  | { type: "set-wildcards"; wildcards: boolean }
-  /**
-   * The player sets whether submitting an invalid word is penalized.
-   *
-   * This setting is applied to the entire room.
-   */
-  | { type: "set-word-penalty"; wordPenalty: boolean }
+  | { type: "set-rule"; rules: Partial<RoomRules> }
   /** The player leaves the room for good. */
   | { type: "leave" }
   /**
@@ -106,17 +87,12 @@ export type ServerMessage =
    *
    * `wordPenalty` is `true` if submitting an invalid word is penalized. This setting is shared by both players.
    */
-  | {
+  | ({
       type: "room";
       self: PlayerInfo;
       opponent: PlayerInfo | null;
       inGame: boolean;
-      alternate: boolean;
-      turnSeconds: TurnSeconds;
-      bombs: boolean;
-      wildcards: boolean;
-      wordPenalty: boolean;
-    }
+    } & RoomRules)
   /**
    * Current state of the game, sent when the game starts, after a move, and when a player joins or reconnects during a game.
    *

@@ -11,7 +11,7 @@ import {
   STATUS_CLASS,
   THREATENED_CLASS,
   WILDCARD_CLASS,
-} from "@/lib/tileStyles";
+} from "@/lib/styles";
 
 import {
   HexCoord,
@@ -19,7 +19,7 @@ import {
   Highlight,
   Player,
   TileStatus,
-} from "@/types/HexTile";
+} from "@/game/types";
 
 /** Horizontal overlap between neighboring columns, so flat-top hexes interlock. */
 const HEX_OVERLAP = "calc(var(--hex-w) / -4)";

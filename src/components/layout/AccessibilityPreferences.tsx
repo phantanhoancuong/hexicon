@@ -2,11 +2,18 @@
 
 import { useEffect } from "react";
 
-import { useReduceMotion, useTextSize } from "@/lib/settings";
+import { useColorBlind, useReduceMotion, useTextSize } from "@/lib/settings";
 
 export default function AccessibilityPreferences() {
+  const [colorBlind] = useColorBlind();
   const [reduceMotion] = useReduceMotion();
   const [textSize] = useTextSize();
+
+  useEffect(() => {
+    document.documentElement.dataset.palette = colorBlind
+      ? "color-blind"
+      : "default";
+  }, [colorBlind]);
 
   useEffect(() => {
     document.documentElement.dataset.reduceMotion = reduceMotion;
