@@ -15,7 +15,7 @@ import {
 } from "@/shared/game/grid";
 import { getTile, keyToCoord } from "@/shared/game/hex";
 
-import { Perspective } from "@/client/game/names";
+import { Perspective } from "@/client/game/perspective";
 import {
   GameEvent,
   type GameState,

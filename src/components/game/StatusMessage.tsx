@@ -1,5 +1,5 @@
 import { describeEvents } from "@/client/game/events";
-import { Perspective } from "@/client/game/names";
+import { Perspective } from "@/client/game/perspective";
 
 import { COACH_CLASS, NOTICE_CLASS } from "@/client/game/styles";
 

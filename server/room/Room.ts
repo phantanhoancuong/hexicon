@@ -12,7 +12,7 @@ import { CLOSE_REPLACED } from "@/shared/online/protocol";
 import { CLAIM_PATH, EMPTY_ROOM_SECONDS, MAX_PLAYERS } from "@server/constants";
 import type { ConnectionState } from "@server/room/connection";
 import { isReady, send, tokenOf, unready } from "@server/room/connection";
-import { getDictionary } from "@server/room/dictionary";
+import { getDictionary } from "@server/room/getDictionary";
 import type { Sides } from "@server/room/lobby";
 import { canBeReady, everyoneReady } from "@server/room/lobby";
 import { createRoomStorage } from "@server/room/storage";

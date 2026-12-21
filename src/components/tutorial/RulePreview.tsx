@@ -8,7 +8,7 @@ import {
   previewFrames,
   type Preview,
   type PreviewFrame,
-} from "@/components/tutorial/previews";
+} from "@/components/tutorial/rulePreviews";
 
 import { coordToKey } from "@/shared/game/hex";
 

@@ -3,7 +3,7 @@ import TerritoryOutline from "@/components/game/TerritoryOutline";
 
 import { coordToKey } from "@/shared/game/hex";
 
-import { useTerritoryOutline } from "@/client/settings/settings";
+import { useTerritoryOutline } from "@/client/settings/preferences";
 
 import {
   CAPTURABLE_CLASS,

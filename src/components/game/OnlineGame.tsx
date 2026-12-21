@@ -5,9 +5,9 @@ import { useEffect, useRef, useState } from "react";
 import GameBoard from "@/components/game/GameBoard";
 import { Button } from "@/components/ui";
 
-import { getGameResult, isSelectable } from "@/shared/game/grid";
+import { getGameOutcome, isSelectable } from "@/shared/game/grid";
 import { coordToKey, getTile } from "@/shared/game/hex";
-import { Perspective } from "@/client/game/names";
+import { Perspective } from "@/client/game/perspective";
 import { hasLetters, toggleKey } from "@/client/game/selection";
 
 import { useDeadlineCountdown } from "@/client/game/useCountdown";
@@ -15,7 +15,7 @@ import { useDictionary } from "@/client/dictionary/useDictionary";
 import { useNoticeEvents } from "@/client/game/useNoticeEvents";
 import type { GameView, RoomView } from "@/client/online/useOnlineRoom";
 import { useSounds } from "@/client/sound/useSounds";
-import { useMarkHelpSeen } from "@/client/tutorial/tutorialProgress";
+import { useMarkHelpSeen } from "@/client/tutorial/progress";
 
 import { HexCoord } from "@/shared/game/types";
 
@@ -63,7 +63,7 @@ export default function OnlineGame({
   const soundedGame = useRef(game);
 
   const perspective: Perspective = { kind: "online", you };
-  const result = getGameResult(grid);
+  const result = getGameOutcome(grid);
   const isMyTurn = currentPlayer === you && !result.over && connected;
 
   const isTheirTurn = currentPlayer !== you && !result.over;

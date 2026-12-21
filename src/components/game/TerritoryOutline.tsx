@@ -8,7 +8,7 @@ import { TERRITORY_FILL_CLASS } from "@/client/game/styles";
 import {
   getTerritoryPaths,
   type Lattice,
-} from "@/client/game/territoryOutline";
+} from "@/client/game/territoryPaths";
 
 import type { HexTileData } from "@/shared/game/types";
 

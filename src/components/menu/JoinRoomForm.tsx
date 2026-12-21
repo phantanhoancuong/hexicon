@@ -21,7 +21,7 @@ const cleanTyped = (input: string): string =>
     .join("")
     .slice(0, ROOM_CODE_LENGTH);
 
-export default function JoinRoom() {
+export default function JoinRoomForm() {
   const router = useRouter();
   const [typed, setTyped] = useState("");
   const [focused, setFocused] = useState(false);

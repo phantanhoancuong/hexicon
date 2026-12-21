@@ -4,8 +4,8 @@ import {
   createGameState,
   dealState,
   nextGame,
-} from "@/shared/game/game";
-import { getGameResult, isSelectable } from "@/shared/game/grid";
+} from "@/shared/game/state";
+import { getGameOutcome, isSelectable } from "@/shared/game/grid";
 import { getTile, keyToCoord } from "@/shared/game/hex";
 import { WORD_PENALTY_SECONDS } from "@/shared/game/options";
 import { type GameState, type Move, PLAYERS } from "@/shared/game/types";
@@ -38,7 +38,7 @@ const withTurnClock = (
   turnMs: number,
 ): StoredGame => ({
   state,
-  turnEndsAt: getGameResult(state.grid).over ? null : now + turnMs,
+  turnEndsAt: getGameOutcome(state.grid).over ? null : now + turnMs,
   turnMs,
 });
 

@@ -20,8 +20,8 @@ import {
   useTerritoryOutline,
   useTextSize,
   useVolume,
-} from "@/client/settings/settings";
-import { playSound } from "@/client/sound/sounds";
+} from "@/client/settings/preferences";
+import { playSound } from "@/client/sound/playSound";
 
 /** The volume levels the slider stops on. */
 const VOLUME_STEP = 25;

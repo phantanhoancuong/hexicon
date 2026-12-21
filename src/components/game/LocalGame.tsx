@@ -22,10 +22,10 @@ import {
   createGameState,
   dealState,
   nextGame,
-} from "@/shared/game/game";
-import { getGameResult, isSelectable } from "@/shared/game/grid";
+} from "@/shared/game/state";
+import { getGameOutcome, isSelectable } from "@/shared/game/grid";
 import { coordToKey, getTile } from "@/shared/game/hex";
-import { LOCAL, Perspective } from "@/client/game/names";
+import { LOCAL, Perspective } from "@/client/game/perspective";
 import { hasLetters, toggleKey } from "@/client/game/selection";
 
 import { useBotTurn } from "@/client/game/useBotTurn";
@@ -33,7 +33,7 @@ import { useCountdown } from "@/client/game/useCountdown";
 import { useDictionary } from "@/client/dictionary/useDictionary";
 import { useNoticeEvents } from "@/client/game/useNoticeEvents";
 import { useSounds } from "@/client/sound/useSounds";
-import { useMarkHelpSeen } from "@/client/tutorial/tutorialProgress";
+import { useMarkHelpSeen } from "@/client/tutorial/progress";
 
 import {
   useAlternate,
@@ -43,7 +43,7 @@ import {
   useTurnSeconds,
   useWildcards,
   useWordPenalty,
-} from "@/client/settings/settings";
+} from "@/client/settings/preferences";
 
 type LocalGameProps = {
   /** Optional bot player. */
@@ -72,7 +72,7 @@ export default function LocalGame({ botPlayer }: LocalGameProps) {
 
   const { grid, turn, currentPlayer, wins } = state;
   const penaltySeconds = penalty.turn === turn ? penalty.seconds : 0;
-  const result = getGameResult(grid);
+  const result = getGameOutcome(grid);
   const perspective: Perspective =
     botPlayer === undefined ? LOCAL : { kind: "bot", bot: botPlayer };
   const isBotTurn =
@@ -100,7 +100,7 @@ export default function LocalGame({ botPlayer }: LocalGameProps) {
    */
   const commit = (next: GameState): void => {
     const bombed = next.events.some((event) => event.type === "bomb");
-    if (getGameResult(next.grid).over) play(bombed ? "bombOver" : "over");
+    if (getGameOutcome(next.grid).over) play(bombed ? "bombOver" : "over");
     else if (bombed) play("bomb");
     else if (next.events.some((event) => event.type === "wildcard")) {
       play("wildcard");

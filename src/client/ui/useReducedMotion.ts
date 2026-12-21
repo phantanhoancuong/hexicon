@@ -1,6 +1,6 @@
 import { useSyncExternalStore } from "react";
 
-import { useReduceMotion } from "@/client/settings/settings";
+import { useReduceMotion } from "@/client/settings/preferences";
 
 const QUERY = "(prefers-reduced-motion: reduce)";
 

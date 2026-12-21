@@ -6,7 +6,7 @@ import { HEX_CLIP } from "@/components/game/HexTile";
 
 import { type Player, PLAYERS } from "@/shared/game/types";
 
-import { getDefinitionUrl } from "@/client/dictionary/dictionaryLoader";
+import { getDefinitionUrl } from "@/client/dictionary/loadDictionary";
 import { PLAYER_TAG_CLASS } from "@/client/game/styles";
 
 type WordPipsProps = {

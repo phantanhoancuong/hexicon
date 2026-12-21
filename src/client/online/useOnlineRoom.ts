@@ -2,7 +2,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 
 import PartySocket from "partysocket";
 
-import { getServerHost, isServerSecure } from "@/client/online/server";
+import { getServerHost, isServerSecure } from "@/client/online/roomApi";
 import {
   clearSession,
   loadSession,
@@ -14,7 +14,7 @@ import {
   useTurnSeconds,
   useWildcards,
   useWordPenalty,
-} from "@/client/settings/settings";
+} from "@/client/settings/preferences";
 import {
   CLOSE_REPLACED,
   type ClientMessage,

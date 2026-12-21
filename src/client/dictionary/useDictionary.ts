@@ -4,7 +4,7 @@ import { Dictionary } from "@/shared/game/dictionary";
 import {
   getDictionary,
   loadDictionary,
-} from "@/client/dictionary/dictionaryLoader";
+} from "@/client/dictionary/loadDictionary";
 
 type DictionaryState =
   | { status: "loading" }

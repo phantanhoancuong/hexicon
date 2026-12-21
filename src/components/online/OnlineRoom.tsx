@@ -8,7 +8,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useCallback } from "react";
 
-import { playerName } from "@/client/game/names";
+import { playerName } from "@/client/game/perspective";
 import {
   DEFAULT_ALTERNATE,
   DEFAULT_BOMBS,

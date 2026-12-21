@@ -4,7 +4,7 @@ import Link from "next/link";
 
 import { Button, buttonClass, Dialog } from "@/components/ui";
 
-import { useMode } from "@/client/settings/settings";
+import { useMode } from "@/client/settings/preferences";
 
 type CompleteDialogProps = {
   onShowRules: () => void;

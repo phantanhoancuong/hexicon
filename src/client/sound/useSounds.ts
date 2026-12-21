@@ -1,8 +1,8 @@
 import { useCallback } from "react";
 
-import { useVolume } from "@/client/settings/settings";
-import type { SoundName } from "@/client/sound/sounds";
-import { playSound } from "@/client/sound/sounds";
+import { useVolume } from "@/client/settings/preferences";
+import type { SoundName } from "@/client/sound/playSound";
+import { playSound } from "@/client/sound/playSound";
 
 export const useSounds = () => {
   const [volume] = useVolume();

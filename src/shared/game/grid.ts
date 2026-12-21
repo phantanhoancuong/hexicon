@@ -30,7 +30,7 @@ export type SubmitResult = {
   lostTiles: Record<Player, number>;
 };
 
-export type GameResult = { over: false } | { over: true; winner: Player };
+export type GameOutcome = { over: false } | { over: true; winner: Player };
 
 /**
  * Finds whose turn follows a player's.
@@ -557,7 +557,7 @@ const ownsAnyTile = (grid: HexTileData[][], player: Player): boolean =>
  * @param grid - Current hex grid state.
  * @returns `{ over: false} `, or `{ over: true, winner} `.
  */
-export const getGameResult = (grid: HexTileData[][]): GameResult => {
+export const getGameOutcome = (grid: HexTileData[][]): GameOutcome => {
   const alive = PLAYERS.filter((player) => ownsAnyTile(grid, player));
   return alive.length > 1 ? { over: false } : { over: true, winner: alive[0] };
 };

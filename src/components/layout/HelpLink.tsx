@@ -8,7 +8,7 @@ import { help } from "@/icons";
 
 import { useMounted } from "@/client/ui/useMounted";
 
-import { useHelpSeen } from "@/client/tutorial/tutorialProgress";
+import { useHelpSeen } from "@/client/tutorial/progress";
 
 export default function HelpLink() {
   const pathname = usePathname();
