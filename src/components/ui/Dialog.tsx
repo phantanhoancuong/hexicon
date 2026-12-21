@@ -5,23 +5,17 @@ import { useEffect, useRef, type ReactNode } from "react";
 import { useDialogFade } from "@/client/ui/useDialogFade";
 
 type DialogProps = {
-  /** `id` of the dialog's title. */
   labelledBy: string;
-  /** `id` of the dialog's text. */
   describedBy?: string;
   /** Called after the dialog has faded out completely, when the player presses Escape or clicks outside the dialog to close. */
   onClose?: () => void;
-  /** Wide variant of dialog. */
   wide?: boolean;
   /** Wider variant of the wide dialog on large screens, for content in two columns. */
   twoColumns?: boolean;
-  /** Layout of dialog's content. */
   className?: string;
-  /** Dialog's content. */
   children: ReactNode | ((close: () => void) => ReactNode);
 };
 
-/** A modal dialog on top of the page. */
 export default function Dialog({
   labelledBy,
   describedBy,

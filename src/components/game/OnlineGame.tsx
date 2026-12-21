@@ -5,13 +5,13 @@ import { useEffect, useRef, useState } from "react";
 import GameBoard from "@/components/game/GameBoard";
 import { Button } from "@/components/ui";
 
-import { getGameOutcome, isSelectable } from "@/shared/game/grid";
-import { coordToKey, getTile } from "@/shared/game/hex";
 import { Perspective } from "@/client/game/perspective";
 import { hasLetters, toggleKey } from "@/client/game/selection";
+import { getGameOutcome, isSelectable } from "@/shared/game/grid";
+import { coordToKey, getTile } from "@/shared/game/hex";
 
-import { useDeadlineCountdown } from "@/client/game/useCountdown";
 import { useDictionary } from "@/client/dictionary/useDictionary";
+import { useDeadlineCountdown } from "@/client/game/useCountdown";
 import { useNoticeEvents } from "@/client/game/useNoticeEvents";
 import type { GameView, RoomView } from "@/client/online/useOnlineRoom";
 import { useSounds } from "@/client/sound/useSounds";
@@ -104,7 +104,6 @@ export default function OnlineGame({
     if (game.penalized) play("penalty");
   }, [game, play]);
 
-  /** Toggles a tile in the current word. */
   const handleSelect = (coord: HexCoord): void => {
     if (!isMyTurn) return;
 
@@ -119,7 +118,6 @@ export default function OnlineGame({
     onSelectionChange([...next]);
   };
 
-  /** Sends the selected word to the server to check and submit */
   const handleSubmit = (): void => {
     if (!isMyTurn) return;
     onSubmit([...selectedKeys]);

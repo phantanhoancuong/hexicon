@@ -82,7 +82,6 @@ function Problem({ message }: { message: string }) {
   );
 }
 
-/** Screen for a online game room. */
 export default function OnlineRoom({ code }: { code: string }) {
   const normalized = normalizeRoomCode(code);
   const router = useRouter();

@@ -14,7 +14,7 @@ export const LOCAL: Perspective = { kind: "local" };
  * In local play they are "Player 1" and "Player 2".
  *
  * @param player - The player to name.
- * @param botPlayer - Optional player the bot controls.
+ * @param perspective - Who is playing: local, against the bot, or online. Defaults to local play.
  * @returns The name to show.
  */
 export const playerName = (

@@ -103,7 +103,6 @@ type Situation = {
   capitalDistance: number;
 };
 
-/** Keeps a number between `min` and `max`. */
 const clamp = (value: number, min: number, max: number): number =>
   Math.min(max, Math.max(min, value));
 
@@ -138,7 +137,6 @@ const nearest = (from: HexCoord, targets: HexCoord[]): number =>
     Infinity,
   );
 
-/** The letters of some tiles joined into one string. */
 const lettersOf = (tiles: HexTileData[]): string =>
   tiles.map((tile) => tile.character).join("");
 

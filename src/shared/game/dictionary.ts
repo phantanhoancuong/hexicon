@@ -49,7 +49,6 @@ export type Dictionary = {
   isCommon: (word: string) => boolean;
 };
 
-/** Trims a word and uppercases it so it matches the dictionary's format. */
 const normalize = (word: string): string => word.trim().toUpperCase();
 
 /** Counts how many times each letter A-Z appears, indexed from A. */

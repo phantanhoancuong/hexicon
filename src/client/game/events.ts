@@ -56,15 +56,8 @@ const PRIORITY: GameEvent["type"][] = [
  * Picks the most important notice and words it.
  *
  * @param events - The notices for this turn.
- * @param botPlayer - The player the bot controls. Leave out for local play.
+ * @param perspective - Who is playing: local, against the bot, or online. Defaults to local play.
  * @returns The message to show, or an empty string if there is none.
- */
-/**
- * Picks out the most important notice and dresses it up.
- *
- * @param events - The notices for this turn.
- * @param botPlayer - Optional player the bot controls.
- * @returns The message to show, or `""` if there is none.
  */
 export const describeEvents = (
   events: GameEvent[],

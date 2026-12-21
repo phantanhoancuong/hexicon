@@ -21,9 +21,6 @@ type WordDisplayProps = {
   children?: ReactNode;
 };
 
-/**
- * Shows the word the player has spelt so far.
- */
 export default function WordDisplay({
   word,
   isValid,

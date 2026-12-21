@@ -1,6 +1,5 @@
 import { Difficulty } from "@/shared/game/options";
 
-/** How a bot level plays. Score terms are weighted, then one move is picked by a softmax. */
 /**
  * Settings of a bot level.
  *
@@ -15,7 +14,6 @@ export type BotProfile = {
   recallPower: number;
   /** RECALL: The longest uncommon word the bot will try to guess. Guesses start at 2 letters and it is increasingly rare for the bot to guess longer words. */
   maxGuessLength: number;
-  /** RECALL: the most recalled words the bot goes on to place. */
   /** RECALL: The most recalled words the bot goes on to place. */
   candidateWords: number;
   /** PLACE: How many placements the bot tries for each word. */

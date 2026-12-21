@@ -3,7 +3,6 @@ import uncommonText from "@public/dictionary/uncommon.txt";
 
 import { createDictionary, Dictionary } from "@/shared/game/dictionary";
 
-/** The built dictionary. */
 let cached: Dictionary | null = null;
 
 /**

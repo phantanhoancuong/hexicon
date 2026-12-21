@@ -11,10 +11,8 @@ import { Player } from "@/shared/game/types";
 const LOW_TIME_RATIO = 0.1;
 
 type TurnClockProps = {
-  /** The current player. */
   player: Player;
   durationSeconds: number;
-  /** Pause before the clock starts. */
   delayMs: number;
   /** Whole seconds left, or `null` when the clock is not running. */
   secondsLeft: number | null;

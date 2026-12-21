@@ -22,7 +22,6 @@ import {
   useWordPenalty,
 } from "@/client/settings/preferences";
 
-/** Menu toggle for option if the player to play the first turn alternates between games. */
 export function AlternateOption({ mode }: { mode: Mode }) {
   const [alternate, setAlternate] = useAlternate(mode);
 
@@ -56,7 +55,6 @@ export function AutoFlipOption() {
   );
 }
 
-/** Menu toggle for the option if the game has a bomb tile. */
 export function BombOption({ mode }: { mode: Mode }) {
   const [bombs, setBombs] = useBombs(mode);
 
@@ -72,13 +70,11 @@ export function BombOption({ mode }: { mode: Mode }) {
   );
 }
 
-/** Creates a choice for each difficulty level. */
 const DIFFICULTY_OPTIONS = DIFFICULTIES.map((level) => ({
   value: level,
   label: level,
 }));
 
-/** Menu control for picking the bot's difficulty. */
 export function DifficultySelect() {
   const [difficulty, setDifficulty] = useDifficulty();
 
@@ -112,7 +108,6 @@ export function TurnTimeSelect({ mode }: { mode: Mode }) {
   );
 }
 
-/** Menu toggle for the option if the game has a wildcard tile. */
 export function WildcardOption({ mode }: { mode: Mode }) {
   const [wildcards, setWildcards] = useWildcards(mode);
 
@@ -128,7 +123,6 @@ export function WildcardOption({ mode }: { mode: Mode }) {
   );
 }
 
-/** Menu toggle for the option if submitting an invalid word is penalized. */
 export function WordPenaltyOption({ mode }: { mode: Mode }) {
   const [wordPenalty, setWordPenalty] = useWordPenalty(mode);
 

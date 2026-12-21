@@ -52,7 +52,6 @@ export const createRoomStorage = (storage: DurableObjectStorage) => {
     /** The sides each player has taken, by token. */
     sides: entry<Sides>("sides", () => ({})),
 
-    /** If the player who goes first alternates between matches. */
     rules: entry<RoomRules>("rules", () => ({
       alternate: DEFAULT_ALTERNATE,
       turnSeconds: TURN_SECONDS,
@@ -63,7 +62,6 @@ export const createRoomStorage = (storage: DurableObjectStorage) => {
 
     game: entry<StoredGame | null>("game", () => null),
 
-    /** Removes everything in the room's storage. */
     clear: () => storage.deleteAll(),
   };
 };
