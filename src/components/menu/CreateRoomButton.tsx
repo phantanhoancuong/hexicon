@@ -5,7 +5,7 @@ import { useState } from "react";
 
 import { useSounds } from "@/client/sound/useSounds";
 
-import { createRoom } from "@/client/online/server";
+import { createRoom } from "@/client/online/roomApi";
 
 import { Button } from "@/components/ui";
 

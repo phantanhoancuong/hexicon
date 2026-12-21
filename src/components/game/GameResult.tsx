@@ -1,7 +1,7 @@
 import { type ReactNode } from "react";
 
 import WinnerLabel from "@/components/game/WinnerLabel";
-import { Perspective } from "@/client/game/names";
+import { Perspective } from "@/client/game/perspective";
 
 import { Player } from "@/shared/game/types";
 

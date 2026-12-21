@@ -10,7 +10,7 @@ import { useMounted } from "@/client/ui/useMounted";
 import {
   useMarkHelpSeen,
   useTutorialDone,
-} from "@/client/tutorial/tutorialProgress";
+} from "@/client/tutorial/progress";
 
 type View = "tutorial" | "rules";
 

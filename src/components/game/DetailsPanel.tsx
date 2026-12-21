@@ -6,7 +6,7 @@ import GameSummary from "@/components/game/GameSummary";
 import GameWords from "@/components/game/GameWords";
 import PagerTabs from "@/components/game/PagerTabs";
 
-import { Perspective } from "@/client/game/names";
+import { Perspective } from "@/client/game/perspective";
 
 import type { GameState } from "@/shared/game/types";
 

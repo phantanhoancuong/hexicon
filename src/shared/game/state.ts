@@ -3,7 +3,7 @@ import {
   dealNeutral,
   ensurePlayable,
   getCapturableKeys,
-  getGameResult,
+  getGameOutcome,
   initHexGrid,
   isSelectable,
   nextPlayer,
@@ -193,7 +193,7 @@ const applySubmit = (
     lostTiles,
   } = resolveSubmit(state.grid, selectedKeys, capturableKeys, player);
 
-  const result = getGameResult(grid);
+  const result = getGameOutcome(grid);
   const wins = result.over
     ? { ...state.wins, [result.winner]: state.wins[result.winner] + 1 }
     : state.wins;
@@ -314,7 +314,7 @@ export const applyMove = (
   move: Move,
   dictionary: Dictionary,
 ): MoveResult => {
-  if (getGameResult(state.grid).over) return refuse("game-over");
+  if (getGameOutcome(state.grid).over) return refuse("game-over");
 
   return move.type === "submit"
     ? applySubmit(state, move.keys, dictionary)

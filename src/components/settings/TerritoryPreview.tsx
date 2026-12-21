@@ -4,7 +4,7 @@ import { Icon } from "@/components/ui";
 import { crown } from "@/icons";
 
 import { STATUS_CLASS, TERRITORY_FILL_CLASS } from "@/client/game/styles";
-import { getTerritoryPaths } from "@/client/game/territoryOutline";
+import { getTerritoryPaths } from "@/client/game/territoryPaths";
 
 import type { HexTileData, TileStatus } from "@/shared/game/types";
 

@@ -1,6 +1,6 @@
 import { HEX_CLIP } from "@/components/game/HexTile";
 
-import { playerName } from "@/client/game/names";
+import { playerName } from "@/client/game/perspective";
 import { type Player, PLAYERS } from "@/shared/game/types";
 
 import { useSounds } from "@/client/sound/useSounds";

@@ -6,7 +6,7 @@ import {
   useColorBlind,
   useReduceMotion,
   useTextSize,
-} from "@/client/settings/settings";
+} from "@/client/settings/preferences";
 
 export default function AccessibilityPreferences() {
   const [colorBlind] = useColorBlind();

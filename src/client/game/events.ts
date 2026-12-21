@@ -3,7 +3,7 @@ import {
   Perspective,
   playerName,
   playerNameMidSentence,
-} from "@/client/game/names";
+} from "@/client/game/perspective";
 
 import { GameEvent, Player } from "@/shared/game/types";
 

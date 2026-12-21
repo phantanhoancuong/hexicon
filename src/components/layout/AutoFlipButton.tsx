@@ -4,7 +4,7 @@ import { usePathname } from "next/navigation";
 
 import { useSounds } from "@/client/sound/useSounds";
 
-import { useFlip } from "@/client/settings/settings";
+import { useFlip } from "@/client/settings/preferences";
 
 /**
  * Header button for AUTO FLIP in local play.

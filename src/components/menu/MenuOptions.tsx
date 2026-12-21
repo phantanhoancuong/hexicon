@@ -20,7 +20,7 @@ import {
   useTurnSeconds,
   useWildcards,
   useWordPenalty,
-} from "@/client/settings/settings";
+} from "@/client/settings/preferences";
 
 /** Menu toggle for option if the player to play the first turn alternates between games. */
 export function AlternateOption({ mode }: { mode: Mode }) {

@@ -2,7 +2,7 @@
 
 import { useEffect } from "react";
 
-import { loadDictionary } from "@/client/dictionary/dictionaryLoader";
+import { loadDictionary } from "@/client/dictionary/loadDictionary";
 
 /**
  * Starts loading the dictionary in the background.

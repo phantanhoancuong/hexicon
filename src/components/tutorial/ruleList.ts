@@ -1,4 +1,4 @@
-import type { Preview } from "@/components/tutorial/previews";
+import type { Preview } from "@/components/tutorial/rulePreviews";
 
 import { TURN_SECONDS } from "@/shared/game/options";
 

@@ -1,7 +1,7 @@
 import { HEX_CLIP } from "@/components/game/HexTile";
 import { Icon } from "@/components/ui";
 
-import { Perspective, playerName } from "@/client/game/names";
+import { Perspective, playerName } from "@/client/game/perspective";
 
 import { crown } from "@/icons";
 import { PLAYER_TAG_CLASS } from "@/client/game/styles";
