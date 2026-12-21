@@ -25,7 +25,6 @@ import {
 
 import type { GameState, Player } from "@/shared/game/types";
 
-/** Connection status to the game room. */
 export type ConnectionStatus =
   "connecting" | "joined" | "reconnecting" | "closed";
 
@@ -39,7 +38,6 @@ export type RoomView = Extract<ServerMessage, { type: "room" }>;
 /** The latest game states viewable to a player. */
 export type GameView = {
   state: GameState;
-  /** The side the player plays. */
   you: Player;
   /** When the current turn runs out, in milliseconds, or `null` once the game is over. */
   turnEndsAt: number | null;

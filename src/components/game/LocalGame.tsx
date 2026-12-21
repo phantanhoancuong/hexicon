@@ -16,21 +16,21 @@ import {
   PLAYERS,
 } from "@/shared/game/types";
 
+import { LOCAL, Perspective } from "@/client/game/perspective";
+import { hasLetters, toggleKey } from "@/client/game/selection";
 import { Dictionary } from "@/shared/game/dictionary";
+import { getGameOutcome, isSelectable } from "@/shared/game/grid";
+import { coordToKey, getTile } from "@/shared/game/hex";
 import {
   applyMove,
   createGameState,
   dealState,
   nextGame,
 } from "@/shared/game/state";
-import { getGameOutcome, isSelectable } from "@/shared/game/grid";
-import { coordToKey, getTile } from "@/shared/game/hex";
-import { LOCAL, Perspective } from "@/client/game/perspective";
-import { hasLetters, toggleKey } from "@/client/game/selection";
 
+import { useDictionary } from "@/client/dictionary/useDictionary";
 import { useBotTurn } from "@/client/game/useBotTurn";
 import { useCountdown } from "@/client/game/useCountdown";
-import { useDictionary } from "@/client/dictionary/useDictionary";
 import { useNoticeEvents } from "@/client/game/useNoticeEvents";
 import { useSounds } from "@/client/sound/useSounds";
 import { useMarkHelpSeen } from "@/client/tutorial/progress";
@@ -46,11 +46,9 @@ import {
 } from "@/client/settings/preferences";
 
 type LocalGameProps = {
-  /** Optional bot player. */
   botPlayer?: Player;
 };
 
-/** Game state handler. */
 export default function LocalGame({ botPlayer }: LocalGameProps) {
   const [state, setState] = useState<GameState>(() => createGameState());
   const [selectedKeys, setSelectedKeys] = useState<Set<string>>(
@@ -117,7 +115,6 @@ export default function LocalGame({ botPlayer }: LocalGameProps) {
     setSelectedKeys(new Set());
   };
 
-  /** Toggles a tile in the current word. */
   const handleSelect = (coord: HexCoord): void => {
     if (result.over || isBotTurn) return;
 
@@ -166,7 +163,6 @@ export default function LocalGame({ botPlayer }: LocalGameProps) {
     setEvents([{ type: "invalid-word", player: currentPlayer }]);
   };
 
-  /** Plays the selected word. */
   const handleSubmit = (): void => {
     if (result.over || !dictionary) return;
 
@@ -179,7 +175,6 @@ export default function LocalGame({ botPlayer }: LocalGameProps) {
     else if (outcome.reason === "invalid-word" && state.wordPenalty) penalize();
   };
 
-  /** Selects a tile for the bot. */
   const selectKey = (key: string): void =>
     setSelectedKeys((prev) => new Set(prev).add(key));
 

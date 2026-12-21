@@ -1,8 +1,6 @@
-/** The bot's difficulty levels. */
 export const DIFFICULTIES = ["easy", "medium", "hard"] as const;
 export type Difficulty = (typeof DIFFICULTIES)[number];
 
-/** The game modes to play. */
 export const MODES = ["online", "local", "bot"] as const;
 export type Mode = (typeof MODES)[number];
 
@@ -22,7 +20,6 @@ export const WILDCARD_INTERVAL = 5;
 /** How much more uneven than the most even tile a wildcard's tile may be, in tiles. */
 export const WILDCARD_BALANCE = 1;
 
-/** How long a player has for a turn. */
 export const TURN_SECONDS = 90;
 
 /** Pause at the start of a turn before the turn clock starts. */
@@ -53,17 +50,12 @@ export const isTurnSeconds = (value: unknown): value is TurnSeconds =>
   typeof value === "number" &&
   TURN_SECONDS_OPTIONS.some((seconds) => seconds === value);
 
-/** Default value for the setting whether the first player alternates between games. */
 export const DEFAULT_ALTERNATE = true;
 
-/** Default value for the setting whether the game has a bomb tile. */
 export const DEFAULT_BOMBS = false;
 
-/** Default value for the setting whether the game has a wildcard tile. */
 export const DEFAULT_WILDCARDS = false;
 
-/** Default value for the setting whether submitting an invalid word is penalized. */
 export const DEFAULT_WORD_PENALTY = false;
 
-/** How many seconds is penalized for submitting an invalid word. */
 export const WORD_PENALTY_SECONDS = 15;

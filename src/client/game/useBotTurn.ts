@@ -1,12 +1,12 @@
 import { useEffect, useRef } from "react";
 
-import { TURN_PAUSE_MS } from "@/shared/game/options";
 import {
   BOT_SUBMIT_MS,
   BOT_THINK_MAX_MS,
   BOT_THINK_MIN_MS,
   BOT_TILE_MS,
 } from "@/client/game/timing";
+import { TURN_PAUSE_MS } from "@/shared/game/options";
 
 type UseBotTurnOptions = {
   /** If it's the bot's turn and the game is running. */
@@ -15,9 +15,7 @@ type UseBotTurnOptions = {
   resetKey: number;
   /** Picks the tile keys to select, in word order, or `null` if the bot passes. */
   chooseMove: () => string[] | null;
-  /** Adds one tile to the selection. */
   onSelect: (key: string) => void;
-  /** Submits the current selection. */
   onSubmit: () => void;
   /** Passes the turn. Called when the bot has no move to play. */
   onPass: () => void;

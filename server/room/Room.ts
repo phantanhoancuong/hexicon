@@ -64,7 +64,6 @@ export class Room extends Server<Env> {
     return new Response("Created");
   }
 
-  /** Reads a message from a player and handles it. */
   async onMessage(connection: Connection, message: WSMessage) {
     const parsed =
       typeof message === "string" ? parseClientMessage(message) : null;
@@ -501,7 +500,6 @@ export class Room extends Server<Env> {
     return own;
   }
 
-  /** Makes every joined player not ready. */
   private unreadyEveryone() {
     for (const connection of this.getConnections()) unready(connection);
   }

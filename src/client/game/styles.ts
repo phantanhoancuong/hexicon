@@ -1,6 +1,5 @@
 import type { Player, TileStatus } from "@/shared/game/types";
 
-/** Tile colors by owner or state. */
 export const STATUS_CLASS: Record<TileStatus, string> = {
   uninitialized: "bg-tile-uninitialized text-transparent",
   neutral: "bg-tile-neutral text-tile-neutral-foreground",

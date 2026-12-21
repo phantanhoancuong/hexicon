@@ -144,7 +144,6 @@ const ensureWildcard = (
     ? placeWildcard(grid)
     : grid;
 
-/** A refused move. */
 const refuse = (reason: MoveError): MoveResult => ({ ok: false, reason });
 
 /**

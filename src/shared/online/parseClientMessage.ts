@@ -5,7 +5,6 @@ import { isBoolean, isRecord } from "@/shared/guards";
 
 import { ClientMessage, RoomRules } from "@/shared/online/protocol";
 
-/** Longest token accepted. */
 const MAX_TOKEN_LENGTH = 64;
 
 /** Most tiles a list of keys can have, which is every tile on the board. */
@@ -14,10 +13,8 @@ const MAX_WORD_TILES = 45;
 /** Longest tile key accepted, as `"q,r"`. */
 const MAX_KEY_LENGTH = 16;
 
-/** If a value is a valid side. */
 const isSide = (value: unknown): value is Player => value === 1 || value === 2;
 
-/** If a value is a list of tile keys. */
 const isKeyList = (value: unknown): value is string[] =>
   Array.isArray(value) &&
   value.length <= MAX_WORD_TILES &&

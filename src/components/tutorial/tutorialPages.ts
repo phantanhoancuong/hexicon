@@ -36,7 +36,6 @@ export type Step = {
   prepare: (grid: HexTileData[][]) => HexTileData[][];
 };
 
-/** A step in the tutorial. */
 export type Page = Info | Step;
 
 /** If a page is a move to play. */
@@ -89,13 +88,11 @@ const createScenario = (): HexTileData[][] => {
   return grid;
 };
 
-/** Spells the word that the tiles make, in order. */
 export const pathWord = (grid: HexTileData[][], path: HexCoord[]): string =>
   path.map((coord) => getTile(grid, coord)?.character ?? "").join("");
 
 type Patch = [q: number, r: number, patch: Partial<HexTileData>];
 
-/** Copies the grid with the given tiles changed. */
 const patched = (grid: HexTileData[][], patches: Patch[]): HexTileData[][] => {
   const next = copyGrid(grid);
   for (const [q, r, patch] of patches) setTile(next, { q, r }, patch);
@@ -112,7 +109,6 @@ const tilesWhere = (
     .filter(matches)
     .map((tile) => tile.coord);
 
-/** The pages in a tutorial, in order. */
 export const PAGES: Page[] = [
   {
     text: "Let's learn how to play hexicon!",
@@ -350,7 +346,6 @@ const replay = (count: number): HexTileData[][] => {
   return grid;
 };
 
-/** The board when a page is shown. */
 export const gridForPage = (index: number): HexTileData[][] => {
   const at = Math.max(index, 0);
   const grid = replay(Math.min(at, PAGES.length));

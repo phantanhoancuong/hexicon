@@ -1,4 +1,3 @@
-/** The sounds the game can make. */
 export type SoundName =
   | "select"
   | "switchOn"

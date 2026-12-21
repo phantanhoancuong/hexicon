@@ -1,7 +1,5 @@
-/** How many characters a room code has. */
 export const ROOM_CODE_LENGTH = 6;
 
-/** THe characters to generate room codes from. */
 export const ROOM_CODE_ALPHABET = "ABCDEFGHJKMNPQRSTUVWXYZ23456789";
 
 /**

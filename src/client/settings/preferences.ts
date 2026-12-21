@@ -39,7 +39,6 @@ const createOnlineSetting = createModeSetting("online");
 /** If the screen flips each turn in local play. */
 export const useFlip = createLocalSetting("flip", false, isBoolean);
 
-/** The bot's difficulty. */
 export const useDifficulty = createBotSetting<Difficulty>(
   "difficulty",
   "medium",
@@ -47,7 +46,6 @@ export const useDifficulty = createBotSetting<Difficulty>(
     typeof value === "string" && DIFFICULTIES.some((level) => level === value),
 );
 
-/** The selected game mode */
 export const useMode = createSetting<Mode>(
   "mode",
   "bot",
@@ -81,7 +79,6 @@ export const useTextSize = createSetting<TextSize>(
 const TEXT_SIZES = ["normal", "large", "larger"] as const;
 export type TextSize = (typeof TEXT_SIZES)[number];
 
-/** If animations are reduced. */
 export const useReduceMotion = createSetting<ReduceMotionMode>(
   "reduceMotion",
   "system",

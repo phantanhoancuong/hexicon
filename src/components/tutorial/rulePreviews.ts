@@ -24,7 +24,6 @@ export type Preview = {
   taps: string[];
 };
 
-/** One moment of a preview. */
 export type PreviewFrame = {
   grid: HexTileData[][];
   selectedKeys: Set<string>;
