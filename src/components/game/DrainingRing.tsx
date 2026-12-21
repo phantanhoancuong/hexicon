@@ -1,6 +1,6 @@
 import { useEffect, useRef } from "react";
 
-import { Player } from "@/game/types";
+import { Player } from "@/shared/game/types";
 
 /** The size of the clock's drawing area, in `viewBox` units. Used by `TurnClock`. */
 export const CLOCK_SIZE = 48;

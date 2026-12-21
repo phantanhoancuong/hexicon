@@ -4,11 +4,11 @@ import type { ReactNode } from "react";
 
 import { Icon } from "@/components/ui";
 
-import { coordToKey } from "@/game/hex";
+import { coordToKey } from "@/shared/game/hex";
 
 import { crown, explosion } from "@/icons";
 
-import { HexCoord, HexTileData } from "@/game/types";
+import { HexCoord, HexTileData } from "@/shared/game/types";
 
 const HEX_WIDTH = "var(--hex-w)";
 

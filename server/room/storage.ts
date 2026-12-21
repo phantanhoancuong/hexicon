@@ -4,9 +4,9 @@ import {
   DEFAULT_WILDCARDS,
   DEFAULT_WORD_PENALTY,
   TURN_SECONDS,
-} from "@/game/options";
+} from "@/shared/game/options";
 
-import type { RoomRules } from "@/types/Online";
+import type { RoomRules } from "@/shared/online/protocol";
 
 import type { Sides } from "@server/room/lobby";
 import type { StoredGame } from "@server/room/turn";

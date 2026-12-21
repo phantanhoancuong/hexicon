@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, type ReactNode } from "react";
 
-import { useDialogFade } from "@/hooks/useDialogFade";
+import { useDialogFade } from "@/client/ui/useDialogFade";
 
 type DialogProps = {
   /** `id` of the dialog's title. */

@@ -6,9 +6,9 @@ import { usePathname } from "next/navigation";
 import { Icon } from "@/components/ui";
 import { help } from "@/icons";
 
-import { useMounted } from "@/hooks/useMounted";
+import { useMounted } from "@/client/ui/useMounted";
 
-import { useHelpSeen } from "@/lib/tutorialProgress";
+import { useHelpSeen } from "@/client/tutorial/tutorialProgress";
 
 export default function HelpLink() {
   const pathname = usePathname();

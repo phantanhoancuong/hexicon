@@ -1,9 +1,9 @@
 import HexTile from "@/components/game/HexTile";
 import TerritoryOutline from "@/components/game/TerritoryOutline";
 
-import { coordToKey } from "@/game/hex";
+import { coordToKey } from "@/shared/game/hex";
 
-import { useTerritoryOutline } from "@/lib/settings";
+import { useTerritoryOutline } from "@/client/settings/settings";
 
 import {
   CAPTURABLE_CLASS,
@@ -11,7 +11,7 @@ import {
   STATUS_CLASS,
   THREATENED_CLASS,
   WILDCARD_CLASS,
-} from "@/lib/styles";
+} from "@/client/game/styles";
 
 import {
   HexCoord,
@@ -19,7 +19,7 @@ import {
   Highlight,
   Player,
   TileStatus,
-} from "@/game/types";
+} from "@/shared/game/types";
 
 /** Horizontal overlap between neighboring columns, so flat-top hexes interlock. */
 const HEX_OVERLAP = "calc(var(--hex-w) / -4)";

@@ -14,11 +14,11 @@ import {
   BOMB_RADIUS,
   TURN_SECONDS_OPTIONS,
   WORD_PENALTY_SECONDS,
-} from "@/game/options";
-import type { Player } from "@/game/types";
-import type { PlayerInfo, RoomRules } from "@/types/Online";
+} from "@/shared/game/options";
+import type { Player } from "@/shared/game/types";
+import type { PlayerInfo, RoomRules } from "@/shared/online/protocol";
 
-import { useSounds } from "@/hooks/useSounds";
+import { useSounds } from "@/client/sound/useSounds";
 
 import { explosion, help } from "@/icons";
 

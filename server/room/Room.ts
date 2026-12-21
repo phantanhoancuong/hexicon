@@ -1,13 +1,13 @@
 import type { Connection, WSMessage } from "partyserver";
 import { Server } from "partyserver";
 
-import { turnMsFor } from "@/game/options";
-import type { Player } from "@/game/types";
+import { turnMsFor } from "@/shared/game/options";
+import type { Player } from "@/shared/game/types";
 
-import { parseClientMessage } from "@/online/parseClientMessage";
+import { parseClientMessage } from "@/shared/online/parseClientMessage";
 
-import type { PlayerInfo, RoomRules } from "@/types/Online";
-import { CLOSE_REPLACED } from "@/types/Online";
+import type { PlayerInfo, RoomRules } from "@/shared/online/protocol";
+import { CLOSE_REPLACED } from "@/shared/online/protocol";
 
 import { CLAIM_PATH, EMPTY_ROOM_SECONDS, MAX_PLAYERS } from "@server/constants";
 import type { ConnectionState } from "@server/room/connection";

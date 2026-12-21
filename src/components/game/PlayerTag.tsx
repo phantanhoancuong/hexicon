@@ -1,12 +1,12 @@
 import { HEX_CLIP } from "@/components/game/HexTile";
 import { Icon } from "@/components/ui";
 
-import { Perspective, playerName } from "@/game/names";
+import { Perspective, playerName } from "@/client/game/names";
 
 import { crown } from "@/icons";
-import { PLAYER_TAG_CLASS } from "@/lib/styles";
+import { PLAYER_TAG_CLASS } from "@/client/game/styles";
 
-import { Player } from "@/game/types";
+import { Player } from "@/shared/game/types";
 
 type PlayerTagProps = {
   player: Player;

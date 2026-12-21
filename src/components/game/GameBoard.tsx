@@ -12,17 +12,17 @@ import {
   getBombBlastKeys,
   getCapturableKeys,
   getNeutralizedKeys,
-} from "@/game/grid";
-import { getTile, keyToCoord } from "@/game/hex";
+} from "@/shared/game/grid";
+import { getTile, keyToCoord } from "@/shared/game/hex";
 
-import { Perspective } from "@/game/names";
+import { Perspective } from "@/client/game/names";
 import {
   GameEvent,
   type GameState,
   HexCoord,
   HexTileData,
   Player,
-} from "@/game/types";
+} from "@/shared/game/types";
 
 export type PlayedWord = {
   player: Player;

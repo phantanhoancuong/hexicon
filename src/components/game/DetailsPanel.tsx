@@ -6,9 +6,9 @@ import GameSummary from "@/components/game/GameSummary";
 import GameWords from "@/components/game/GameWords";
 import PagerTabs from "@/components/game/PagerTabs";
 
-import { Perspective } from "@/game/names";
+import { Perspective } from "@/client/game/names";
 
-import type { GameState } from "@/game/types";
+import type { GameState } from "@/shared/game/types";
 
 const TABS = ["Summary", "Words"] as const;
 

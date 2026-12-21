@@ -1,7 +1,7 @@
-import { Perspective, playerName } from "@/game/names";
-import { type GameState, PLAYERS } from "@/game/types";
+import { Perspective, playerName } from "@/client/game/names";
+import { type GameState, PLAYERS } from "@/shared/game/types";
 
-import { getDefinitionUrl } from "@/lib/dictionaryLoader";
+import { getDefinitionUrl } from "@/client/dictionary/dictionaryLoader";
 
 type GameWordsProps = {
   state: GameState;

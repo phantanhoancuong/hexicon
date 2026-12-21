@@ -4,7 +4,7 @@ import Link from "next/link";
 
 import { buttonClass, Dialog } from "@/components/ui";
 
-import { useHelpSeen } from "@/lib/tutorialProgress";
+import { useHelpSeen } from "@/client/tutorial/tutorialProgress";
 
 type FirstTimePromptProps = {
   startHref: string;

@@ -1,6 +1,6 @@
 import { getServerByName, routePartykitRequest } from "partyserver";
 
-import { generateRoomCode } from "@/online/roomCode";
+import { generateRoomCode } from "@/shared/online/roomCode";
 
 import { CLAIM_PATH } from "@server/constants";
 import type { Env } from "@server/room/Room";

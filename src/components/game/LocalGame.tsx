@@ -5,24 +5,35 @@ import { useState } from "react";
 import GameBoard from "@/components/game/GameBoard";
 import { Button } from "@/components/ui";
 
-import { chooseMove } from "@/game/bot";
-import { PROFILES } from "@/game/botProfiles";
-import { TURN_PAUSE_MS, WORD_PENALTY_SECONDS } from "@/game/options";
-import { GameState, HexCoord, PassReason, Player, PLAYERS } from "@/game/types";
+import { chooseMove } from "@/client/game/bot";
+import { PROFILES } from "@/client/game/botProfiles";
+import { TURN_PAUSE_MS, WORD_PENALTY_SECONDS } from "@/shared/game/options";
+import {
+  GameState,
+  HexCoord,
+  PassReason,
+  Player,
+  PLAYERS,
+} from "@/shared/game/types";
 
-import { Dictionary } from "@/game/dictionary";
-import { applyMove, createGameState, dealState, nextGame } from "@/game/game";
-import { getGameResult, isSelectable } from "@/game/grid";
-import { coordToKey, getTile } from "@/game/hex";
-import { LOCAL, Perspective } from "@/game/names";
-import { hasLetters, toggleKey } from "@/game/selection";
+import { Dictionary } from "@/shared/game/dictionary";
+import {
+  applyMove,
+  createGameState,
+  dealState,
+  nextGame,
+} from "@/shared/game/game";
+import { getGameResult, isSelectable } from "@/shared/game/grid";
+import { coordToKey, getTile } from "@/shared/game/hex";
+import { LOCAL, Perspective } from "@/client/game/names";
+import { hasLetters, toggleKey } from "@/client/game/selection";
 
-import { useBotTurn } from "@/hooks/useBotTurn";
-import { useCountdown } from "@/hooks/useCountdown";
-import { useDictionary } from "@/hooks/useDictionary";
-import { useNoticeEvents } from "@/hooks/useNoticeEvents";
-import { useSounds } from "@/hooks/useSounds";
-import { useMarkHelpSeen } from "@/lib/tutorialProgress";
+import { useBotTurn } from "@/client/game/useBotTurn";
+import { useCountdown } from "@/client/game/useCountdown";
+import { useDictionary } from "@/client/dictionary/useDictionary";
+import { useNoticeEvents } from "@/client/game/useNoticeEvents";
+import { useSounds } from "@/client/sound/useSounds";
+import { useMarkHelpSeen } from "@/client/tutorial/tutorialProgress";
 
 import {
   useAlternate,
@@ -32,7 +43,7 @@ import {
   useTurnSeconds,
   useWildcards,
   useWordPenalty,
-} from "@/lib/settings";
+} from "@/client/settings/settings";
 
 type LocalGameProps = {
   /** Optional bot player. */

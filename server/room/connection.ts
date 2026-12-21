@@ -1,6 +1,6 @@
 import type { Connection } from "partyserver";
 
-import type { ServerMessage } from "@/types/Online";
+import type { ServerMessage } from "@/shared/online/protocol";
 
 /** What is kept on each connection to survive the room going to sleep. */
 export type ConnectionState = { token: string; ready: boolean };

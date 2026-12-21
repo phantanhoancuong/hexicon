@@ -1,4 +1,4 @@
-import { PLAYERS } from "@/game/types";
+import { PLAYERS } from "@/shared/game/types";
 
 /** How many players can be in a room. There is one player for each side. */
 export const MAX_PLAYERS = PLAYERS.length;

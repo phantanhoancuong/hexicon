@@ -1,9 +1,9 @@
-import { describeEvents } from "@/game/events";
-import { Perspective } from "@/game/names";
+import { describeEvents } from "@/client/game/events";
+import { Perspective } from "@/client/game/names";
 
-import { COACH_CLASS, NOTICE_CLASS } from "@/lib/styles";
+import { COACH_CLASS, NOTICE_CLASS } from "@/client/game/styles";
 
-import { GameEvent } from "@/game/types";
+import { GameEvent } from "@/shared/game/types";
 
 const STATUS_MESSAGE = {
   loading: "Loading word list...",

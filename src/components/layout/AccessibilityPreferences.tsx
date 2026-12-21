@@ -2,7 +2,11 @@
 
 import { useEffect } from "react";
 
-import { useColorBlind, useReduceMotion, useTextSize } from "@/lib/settings";
+import {
+  useColorBlind,
+  useReduceMotion,
+  useTextSize,
+} from "@/client/settings/settings";
 
 export default function AccessibilityPreferences() {
   const [colorBlind] = useColorBlind();

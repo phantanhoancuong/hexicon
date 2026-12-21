@@ -1,4 +1,4 @@
-import { useSounds } from "@/hooks/useSounds";
+import { useSounds } from "@/client/sound/useSounds";
 
 type PagerTabsProps = {
   labels: readonly string[];

@@ -2,10 +2,10 @@ import {
   getCapturableKeys,
   getNeutralizedKeys,
   resolveSubmit,
-} from "@/game/grid";
-import { coordToKey } from "@/game/hex";
+} from "@/shared/game/grid";
+import { coordToKey } from "@/shared/game/hex";
 
-import { HexTileData, Player } from "@/game/types";
+import { HexTileData, Player } from "@/shared/game/types";
 
 export const PREVIEW_PLAYER: Player = 1;
 

@@ -1,4 +1,4 @@
-import type { Player } from "@/game/types";
+import type { Player } from "@/shared/game/types";
 
 import { MAX_PLAYERS } from "@server/constants";
 

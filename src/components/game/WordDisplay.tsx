@@ -1,8 +1,8 @@
 import { useEffect, useRef, type ReactNode } from "react";
 
-import { useReducedMotion } from "@/hooks/useReducedMotion";
+import { useReducedMotion } from "@/client/ui/useReducedMotion";
 
-import type { GameEvent } from "@/game/types";
+import type { GameEvent } from "@/shared/game/types";
 
 /** How far the word moves when it shakes, in pixels. */
 const SHAKE_DISTANCE = 6;

@@ -1,7 +1,7 @@
 import { HEX_CLIP } from "@/components/game/HexTile";
 import { Icon } from "@/components/ui";
 import { crown } from "@/icons";
-import { CAPTURABLE_CLASS, STATUS_CLASS } from "@/lib/styles";
+import { CAPTURABLE_CLASS, STATUS_CLASS } from "@/client/game/styles";
 
 const HEX_WIDTH = 3;
 const HEX_HEIGHT = HEX_WIDTH * (Math.sqrt(3) / 2);

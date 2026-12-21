@@ -2,7 +2,7 @@
 
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 
-import { COACH_CLASS } from "@/lib/styles";
+import { COACH_CLASS } from "@/client/game/styles";
 
 type CalloutProps = {
   text: string;

@@ -8,23 +8,23 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useCallback } from "react";
 
-import { playerName } from "@/game/names";
+import { playerName } from "@/client/game/names";
 import {
   DEFAULT_ALTERNATE,
   DEFAULT_BOMBS,
   DEFAULT_WILDCARDS,
   DEFAULT_WORD_PENALTY,
   TURN_SECONDS,
-} from "@/game/options";
+} from "@/shared/game/options";
 
 import {
   useOnlineRoom,
   type ConnectionStatus,
   type OnlineError,
   type RoomView,
-} from "@/hooks/useOnlineRoom";
+} from "@/client/online/useOnlineRoom";
 
-import { normalizeRoomCode } from "@/online/roomCode";
+import { normalizeRoomCode } from "@/shared/online/roomCode";
 
 /** Maps internal server error messages to readable messages for the players. */
 const ERROR_MESSAGE: Record<OnlineError, string> = {

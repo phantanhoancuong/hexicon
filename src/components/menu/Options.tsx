@@ -8,7 +8,7 @@ import {
   type Mode,
   TURN_SECONDS_OPTIONS,
   WORD_PENALTY_SECONDS,
-} from "@/game/options";
+} from "@/shared/game/options";
 
 import { explosion, help } from "@/icons";
 
@@ -20,7 +20,7 @@ import {
   useTurnSeconds,
   useWildcards,
   useWordPenalty,
-} from "@/lib/settings";
+} from "@/client/settings/settings";
 
 /** Menu toggle for option if the player to play the first turn alternates between games. */
 export function AlternateOption({ mode }: { mode: Mode }) {

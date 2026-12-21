@@ -5,19 +5,19 @@ import { useEffect, useRef, useState } from "react";
 import GameBoard from "@/components/game/GameBoard";
 import { Button } from "@/components/ui";
 
-import { getGameResult, isSelectable } from "@/game/grid";
-import { coordToKey, getTile } from "@/game/hex";
-import { Perspective } from "@/game/names";
-import { hasLetters, toggleKey } from "@/game/selection";
+import { getGameResult, isSelectable } from "@/shared/game/grid";
+import { coordToKey, getTile } from "@/shared/game/hex";
+import { Perspective } from "@/client/game/names";
+import { hasLetters, toggleKey } from "@/client/game/selection";
 
-import { useDeadlineCountdown } from "@/hooks/useCountdown";
-import { useDictionary } from "@/hooks/useDictionary";
-import { useNoticeEvents } from "@/hooks/useNoticeEvents";
-import type { GameView, RoomView } from "@/hooks/useOnlineRoom";
-import { useSounds } from "@/hooks/useSounds";
-import { useMarkHelpSeen } from "@/lib/tutorialProgress";
+import { useDeadlineCountdown } from "@/client/game/useCountdown";
+import { useDictionary } from "@/client/dictionary/useDictionary";
+import { useNoticeEvents } from "@/client/game/useNoticeEvents";
+import type { GameView, RoomView } from "@/client/online/useOnlineRoom";
+import { useSounds } from "@/client/sound/useSounds";
+import { useMarkHelpSeen } from "@/client/tutorial/tutorialProgress";
 
-import { HexCoord } from "@/game/types";
+import { HexCoord } from "@/shared/game/types";
 
 type OnlineGameProps = {
   game: GameView;

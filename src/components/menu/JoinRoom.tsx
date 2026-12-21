@@ -4,12 +4,12 @@ import { useRouter } from "next/navigation";
 import type { SubmitEvent } from "react";
 import { useState } from "react";
 
-import { loadSession, saveSession } from "@/lib/online/session";
+import { loadSession, saveSession } from "@/client/online/session";
 import {
   normalizeRoomCode,
   ROOM_CODE_ALPHABET,
   ROOM_CODE_LENGTH,
-} from "@/online/roomCode";
+} from "@/shared/online/roomCode";
 
 import { Button } from "@/components/ui";
 

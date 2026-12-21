@@ -3,9 +3,9 @@
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 
-import { useSounds } from "@/hooks/useSounds";
+import { useSounds } from "@/client/sound/useSounds";
 
-import { createRoom } from "@/lib/online/server";
+import { createRoom } from "@/client/online/server";
 
 import { Button } from "@/components/ui";
 

@@ -19,13 +19,13 @@ import {
 import { buttonClass, Icon, SettingsTabs } from "@/components/ui";
 import { globe, group, robot } from "@/icons";
 
-import type { Mode } from "@/game/options";
+import type { Mode } from "@/shared/game/options";
 
-import { useMounted } from "@/hooks/useMounted";
-import { useSounds } from "@/hooks/useSounds";
+import { useMounted } from "@/client/ui/useMounted";
+import { useSounds } from "@/client/sound/useSounds";
 
-import { useMode } from "@/lib/settings";
-import { useHelpSeen } from "@/lib/tutorialProgress";
+import { useMode } from "@/client/settings/settings";
+import { useHelpSeen } from "@/client/tutorial/tutorialProgress";
 
 const MODE_BUTTONS: {
   mode: Mode;

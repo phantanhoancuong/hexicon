@@ -1,9 +1,14 @@
-import type { Dictionary } from "@/game/dictionary";
-import { applyMove, createGameState, dealState, nextGame } from "@/game/game";
-import { getGameResult, isSelectable } from "@/game/grid";
-import { getTile, keyToCoord } from "@/game/hex";
-import { WORD_PENALTY_SECONDS } from "@/game/options";
-import { type GameState, type Move, PLAYERS } from "@/game/types";
+import type { Dictionary } from "@/shared/game/dictionary";
+import {
+  applyMove,
+  createGameState,
+  dealState,
+  nextGame,
+} from "@/shared/game/game";
+import { getGameResult, isSelectable } from "@/shared/game/grid";
+import { getTile, keyToCoord } from "@/shared/game/hex";
+import { WORD_PENALTY_SECONDS } from "@/shared/game/options";
+import { type GameState, type Move, PLAYERS } from "@/shared/game/types";
 
 import type { Sides } from "@server/room/lobby";
 
