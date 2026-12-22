@@ -1,18 +1,18 @@
 import type { Connection, WSMessage } from "partyserver";
 import { Server } from "partyserver";
 
-import { turnMsFor } from "@/game/options";
-import type { Player } from "@/game/types";
+import { turnMsFor } from "@/shared/game/options";
+import type { Player } from "@/shared/game/types";
 
-import { parseClientMessage } from "@/online/parseClientMessage";
+import { parseClientMessage } from "@/shared/online/parseClientMessage";
 
-import type { PlayerInfo, RoomRules } from "@/types/Online";
-import { CLOSE_REPLACED } from "@/types/Online";
+import type { PlayerInfo, RoomRules } from "@/shared/online/protocol";
+import { CLOSE_REPLACED } from "@/shared/online/protocol";
 
 import { CLAIM_PATH, EMPTY_ROOM_SECONDS, MAX_PLAYERS } from "@server/constants";
 import type { ConnectionState } from "@server/room/connection";
 import { isReady, send, tokenOf, unready } from "@server/room/connection";
-import { getDictionary } from "@server/room/dictionary";
+import { getDictionary } from "@server/room/getDictionary";
 import type { Sides } from "@server/room/lobby";
 import { canBeReady, everyoneReady } from "@server/room/lobby";
 import { createRoomStorage } from "@server/room/storage";
@@ -64,7 +64,6 @@ export class Room extends Server<Env> {
     return new Response("Created");
   }
 
-  /** Reads a message from a player and handles it. */
   async onMessage(connection: Connection, message: WSMessage) {
     const parsed =
       typeof message === "string" ? parseClientMessage(message) : null;
@@ -501,7 +500,6 @@ export class Room extends Server<Env> {
     return own;
   }
 
-  /** Makes every joined player not ready. */
   private unreadyEveryone() {
     for (const connection of this.getConnections()) unready(connection);
   }

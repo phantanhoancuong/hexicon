@@ -4,11 +4,11 @@ import type { ReactNode } from "react";
 
 import { Icon } from "@/components/ui";
 
-import { coordToKey } from "@/game/hex";
+import { coordToKey } from "@/shared/game/hex";
 
 import { crown, explosion } from "@/icons";
 
-import { HexCoord, HexTileData } from "@/game/types";
+import { HexCoord, HexTileData } from "@/shared/game/types";
 
 const HEX_WIDTH = "var(--hex-w)";
 
@@ -19,7 +19,6 @@ const HEX_HEIGHT = `calc(var(--hex-w) * ${HEX_HEIGHT_RATIO})`;
 /** How round the corners of a hexagon are, as a percentage of its width. */
 const CORNER_RADIUS = 0.05;
 
-/** Points on each rounded corner. */
 const CORNER_STEPS = 5;
 
 /**
@@ -120,7 +119,6 @@ type HexTileProps = {
   onSelect: (coord: HexCoord) => void;
 };
 
-/** One clickable hexagon tile on the grid. */
 export default function HexTile({
   tile,
   colorClass,

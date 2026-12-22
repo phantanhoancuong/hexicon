@@ -8,20 +8,20 @@ import {
   previewFrames,
   type Preview,
   type PreviewFrame,
-} from "@/components/tutorial/previews";
+} from "@/components/tutorial/rulePreviews";
 
-import { coordToKey } from "@/game/hex";
+import { coordToKey } from "@/shared/game/hex";
 
-import { useReducedMotion } from "@/hooks/useReducedMotion";
+import { useReducedMotion } from "@/client/ui/useReducedMotion";
 
 import {
   CAPTURABLE_CLASS,
   SELECTED_CLASS,
   STATUS_CLASS,
   THREATENED_CLASS,
-} from "@/lib/styles";
+} from "@/client/game/styles";
 
-import { HexTileData } from "@/game/types";
+import { HexTileData } from "@/shared/game/types";
 
 const HEX_OVERLAP = "calc(var(--hex-w) / -4)";
 

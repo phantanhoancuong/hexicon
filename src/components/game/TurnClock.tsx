@@ -5,16 +5,14 @@ import DrainingRing, {
   RING_STROKE_WIDTH,
 } from "@/components/game/DrainingRing";
 
-import { Player } from "@/game/types";
+import { Player } from "@/shared/game/types";
 
 /** The clock is drawn in a more noticeable way when less than this share of the full time is left. */
 const LOW_TIME_RATIO = 0.1;
 
 type TurnClockProps = {
-  /** The current player. */
   player: Player;
   durationSeconds: number;
-  /** Pause before the clock starts. */
   delayMs: number;
   /** Whole seconds left, or `null` when the clock is not running. */
   secondsLeft: number | null;

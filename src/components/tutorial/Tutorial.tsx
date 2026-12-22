@@ -13,18 +13,18 @@ import {
   PAGES,
   pathWord,
   TUTORIAL_PLAYER,
-} from "@/components/tutorial/steps";
+} from "@/components/tutorial/tutorialPages";
 import { Button, buttonClass } from "@/components/ui";
 
-import { getGameResult } from "@/game/grid";
-import { coordToKey, getTile } from "@/game/hex";
-import { Perspective } from "@/game/names";
-import { TURN_SECONDS } from "@/game/options";
-import { HexCoord, HexTileData } from "@/game/types";
+import { getGameOutcome } from "@/shared/game/grid";
+import { coordToKey, getTile } from "@/shared/game/hex";
+import { Perspective } from "@/client/game/perspective";
+import { TURN_SECONDS } from "@/shared/game/options";
+import { HexCoord, HexTileData } from "@/shared/game/types";
 
-import { useSounds } from "@/hooks/useSounds";
+import { useSounds } from "@/client/sound/useSounds";
 
-import { useTutorialDone } from "@/lib/tutorialProgress";
+import { useTutorialDone } from "@/client/tutorial/progress";
 
 type TutorialProps = {
   onShowRules: () => void;
@@ -58,7 +58,7 @@ export default function Tutorial({ onShowRules }: TutorialProps) {
   const info = current && !isStep(current) ? current : undefined;
   const step = current && isStep(current) ? current : undefined;
   const atEnd = page >= PAGES.length - 1 && !step;
-  const result = getGameResult(grid);
+  const result = getGameOutcome(grid);
   const gameOver = atEnd && result.over;
 
   const stepsBefore = PAGES.slice(0, page).filter(isStep).length;

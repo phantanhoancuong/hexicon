@@ -1,6 +1,6 @@
-import type { Preview } from "@/components/tutorial/previews";
+import type { Preview } from "@/components/tutorial/rulePreviews";
 
-import { TURN_SECONDS } from "@/game/options";
+import { TURN_SECONDS } from "@/shared/game/options";
 
 export type Rule = {
   title: string;

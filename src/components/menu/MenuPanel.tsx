@@ -5,7 +5,7 @@ import { useState, type CSSProperties, type ReactNode } from "react";
 
 import CreateRoomButton from "@/components/menu/CreateRoomButton";
 import FirstTimePrompt from "@/components/menu/FirstTimePrompt";
-import JoinRoom from "@/components/menu/JoinRoom";
+import JoinRoomForm from "@/components/menu/JoinRoomForm";
 import {
   AlternateOption,
   AutoFlipOption,
@@ -14,18 +14,18 @@ import {
   TurnTimeSelect,
   WildcardOption,
   WordPenaltyOption,
-} from "@/components/menu/Options";
+} from "@/components/menu/MenuOptions";
 
 import { buttonClass, Icon, SettingsTabs } from "@/components/ui";
 import { globe, group, robot } from "@/icons";
 
-import type { Mode } from "@/game/options";
+import type { Mode } from "@/shared/game/options";
 
-import { useMounted } from "@/hooks/useMounted";
-import { useSounds } from "@/hooks/useSounds";
+import { useMounted } from "@/client/ui/useMounted";
+import { useSounds } from "@/client/sound/useSounds";
 
-import { useMode } from "@/lib/settings";
-import { useHelpSeen } from "@/lib/tutorialProgress";
+import { useMode } from "@/client/settings/preferences";
+import { useHelpSeen } from "@/client/tutorial/progress";
 
 const MODE_BUTTONS: {
   mode: Mode;
@@ -40,7 +40,7 @@ const MODE_BUTTONS: {
     label: "online",
     icon: globe,
     heading: "JOIN A FRIEND",
-    options: <JoinRoom />,
+    options: <JoinRoomForm />,
   },
   {
     mode: "local",

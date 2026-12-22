@@ -2,7 +2,7 @@
 
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 
-import { COACH_CLASS } from "@/lib/styles";
+import { COACH_CLASS } from "@/client/game/styles";
 
 type CalloutProps = {
   text: string;
@@ -31,7 +31,6 @@ const FOCUS_CLASH = 1_000_000;
 
 const TARGET_WEIGHT = 50;
 
-/** Center point of a box. */
 const centerOf = (box: Box) => ({
   x: (box.left + box.right) / 2,
   y: (box.top + box.bottom) / 2,
@@ -42,7 +41,6 @@ const overlapArea = (a: Box, b: Box): number =>
   Math.max(0, Math.min(a.right, b.right) - Math.max(a.left, b.left)) *
   Math.max(0, Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top));
 
-/** Small arrow pointing left or right. */
 function Chevron({ direction }: { direction: "left" | "right" }) {
   return (
     <svg

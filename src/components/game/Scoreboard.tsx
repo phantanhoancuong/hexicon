@@ -1,9 +1,9 @@
 import PlayerTag from "@/components/game/PlayerTag";
 import TurnClock from "@/components/game/TurnClock";
 
-import { Perspective } from "@/game/names";
-import { TURN_PAUSE_MS } from "@/game/options";
-import { Player } from "@/game/types";
+import { Perspective } from "@/client/game/perspective";
+import { TURN_PAUSE_MS } from "@/shared/game/options";
+import { Player } from "@/shared/game/types";
 
 type ScoreboardProps = {
   wins: Record<Player, number>;

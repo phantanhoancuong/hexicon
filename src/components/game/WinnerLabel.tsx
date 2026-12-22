@@ -1,10 +1,10 @@
 import { HEX_CLIP } from "@/components/game/HexTile";
 
-import { isYou, Perspective, playerName } from "@/game/names";
+import { isYou, Perspective, playerName } from "@/client/game/perspective";
 
-import { PLAYER_TAG_CLASS } from "@/lib/styles";
+import { PLAYER_TAG_CLASS } from "@/client/game/styles";
 
-import { Player } from "@/game/types";
+import { Player } from "@/shared/game/types";
 
 type WinnerLabelProps = {
   winner: Player;

@@ -2,7 +2,7 @@
 
 import { useId, type ReactNode } from "react";
 
-import { useSounds } from "@/hooks/useSounds";
+import { useSounds } from "@/client/sound/useSounds";
 
 const HEADING_CLASS =
   "pt-3.5 pb-2.5 text-xs font-semibold tracking-widest text-muted-foreground";

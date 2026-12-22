@@ -5,7 +5,7 @@ import { type StaticImageData } from "next/image";
 import Badge from "@/components/ui/Badge";
 import Icon from "@/components/ui/Icon";
 
-import { useSounds } from "@/hooks/useSounds";
+import { useSounds } from "@/client/sound/useSounds";
 
 type ToggleProps = {
   label: string;

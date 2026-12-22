@@ -1,6 +1,6 @@
 import { useEffect, useRef } from "react";
 
-import { Player } from "@/game/types";
+import { Player } from "@/shared/game/types";
 
 /** The size of the clock's drawing area, in `viewBox` units. Used by `TurnClock`. */
 export const CLOCK_SIZE = 48;
@@ -20,19 +20,16 @@ const STROKE_CLASS: Record<Player, string> = {
 };
 
 type DrainingRingProps = {
-  /** The current player. */
   player: Player;
   durationSeconds: number;
   /** How long the ring stays full before it starts to drain. */
   delayMs: number;
-  /** If the ring should be draining. */
   running: boolean;
   secondsLeft: number | null;
   /** If little time is left, the ring is drawn more stronger. */
   isLow: boolean;
 };
 
-/** The ring of the turn clock draining over the turn. */
 export default function DrainingRing({
   player,
   durationSeconds,

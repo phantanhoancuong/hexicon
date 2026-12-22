@@ -4,7 +4,7 @@ import { useId } from "react";
 
 import Badge from "@/components/ui/Badge";
 
-import { useSounds } from "@/hooks/useSounds";
+import { useSounds } from "@/client/sound/useSounds";
 
 type SegmentedControlProps<T extends string | number> = {
   label: string;

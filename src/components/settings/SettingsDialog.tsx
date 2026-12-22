@@ -12,7 +12,7 @@ import {
   Slider,
   Toggle,
 } from "@/components/ui";
-import { useThemeTransition } from "@/hooks/useThemeTransition";
+import { useThemeTransition } from "@/client/ui/useThemeTransition";
 import { close, volumeHigh, volumeLow, volumeMuted } from "@/icons";
 import {
   useColorBlind,
@@ -20,8 +20,8 @@ import {
   useTerritoryOutline,
   useTextSize,
   useVolume,
-} from "@/lib/settings";
-import { playSound } from "@/lib/sounds";
+} from "@/client/settings/preferences";
+import { playSound } from "@/client/sound/playSound";
 
 /** The volume levels the slider stops on. */
 const VOLUME_STEP = 25;

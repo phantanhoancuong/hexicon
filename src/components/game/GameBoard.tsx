@@ -12,17 +12,17 @@ import {
   getBombBlastKeys,
   getCapturableKeys,
   getNeutralizedKeys,
-} from "@/game/grid";
-import { getTile, keyToCoord } from "@/game/hex";
+} from "@/shared/game/grid";
+import { getTile, keyToCoord } from "@/shared/game/hex";
 
-import { Perspective } from "@/game/names";
+import { Perspective } from "@/client/game/perspective";
 import {
   GameEvent,
   type GameState,
   HexCoord,
   HexTileData,
   Player,
-} from "@/game/types";
+} from "@/shared/game/types";
 
 export type PlayedWord = {
   player: Player;
@@ -45,14 +45,12 @@ type GameBoardProps = {
   turn: number;
   /** Whole seconds left in the turn, or `null` when the clock is not running. */
   secondsLeft: number | null;
-  /** How long a turn lasts, in seconds. */
   turnSeconds: number;
   /** Whether the word list is ready. */
   status: ComponentProps<typeof StatusMessage>["status"];
   /** Notices to show in the status line. */
   events: GameEvent[];
   perspective?: Perspective;
-  /** If a word is in the dictionary. */
   isValidWord: (word: string) => boolean;
   played?: PlayedWord;
   /** If the viewer can play now. */

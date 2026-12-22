@@ -1,8 +1,8 @@
 import { useEffect, useRef, type ReactNode } from "react";
 
-import { useReducedMotion } from "@/hooks/useReducedMotion";
+import { useReducedMotion } from "@/client/ui/useReducedMotion";
 
-import type { GameEvent } from "@/game/types";
+import type { GameEvent } from "@/shared/game/types";
 
 /** How far the word moves when it shakes, in pixels. */
 const SHAKE_DISTANCE = 6;
@@ -21,9 +21,6 @@ type WordDisplayProps = {
   children?: ReactNode;
 };
 
-/**
- * Shows the word the player has spelt so far.
- */
 export default function WordDisplay({
   word,
   isValid,

@@ -2,12 +2,15 @@
 
 import { useLayoutEffect, useRef, useState } from "react";
 
-import { coordToKey } from "@/game/hex";
+import { coordToKey } from "@/shared/game/hex";
 
-import { TERRITORY_FILL_CLASS } from "@/lib/styles";
-import { getTerritoryPaths, type Lattice } from "@/lib/territoryOutline";
+import { TERRITORY_FILL_CLASS } from "@/client/game/styles";
+import {
+  getTerritoryPaths,
+  type Lattice,
+} from "@/client/game/territoryPaths";
 
-import type { HexTileData } from "@/game/types";
+import type { HexTileData } from "@/shared/game/types";
 
 const STROKE_WIDTH = "clamp(1.5px, calc(var(--hex-w) * 0.045), 3px)";
 

@@ -7,7 +7,7 @@ import RulePreview from "@/components/tutorial/RulePreview";
 import { RULES } from "@/components/tutorial/ruleList";
 import { Button, buttonClass } from "@/components/ui";
 
-import { useReducedMotion } from "@/hooks/useReducedMotion";
+import { useReducedMotion } from "@/client/ui/useReducedMotion";
 
 type RulesProps = {
   onShowTutorial: () => void;

@@ -5,19 +5,19 @@ import { useEffect, useRef, useState } from "react";
 import GameBoard from "@/components/game/GameBoard";
 import { Button } from "@/components/ui";
 
-import { getGameResult, isSelectable } from "@/game/grid";
-import { coordToKey, getTile } from "@/game/hex";
-import { Perspective } from "@/game/names";
-import { hasLetters, toggleKey } from "@/game/selection";
+import { Perspective } from "@/client/game/perspective";
+import { hasLetters, toggleKey } from "@/client/game/selection";
+import { getGameOutcome, isSelectable } from "@/shared/game/grid";
+import { coordToKey, getTile } from "@/shared/game/hex";
 
-import { useDeadlineCountdown } from "@/hooks/useCountdown";
-import { useDictionary } from "@/hooks/useDictionary";
-import { useNoticeEvents } from "@/hooks/useNoticeEvents";
-import type { GameView, RoomView } from "@/hooks/useOnlineRoom";
-import { useSounds } from "@/hooks/useSounds";
-import { useMarkHelpSeen } from "@/lib/tutorialProgress";
+import { useDictionary } from "@/client/dictionary/useDictionary";
+import { useDeadlineCountdown } from "@/client/game/useCountdown";
+import { useNoticeEvents } from "@/client/game/useNoticeEvents";
+import type { GameView, RoomView } from "@/client/online/useOnlineRoom";
+import { useSounds } from "@/client/sound/useSounds";
+import { useMarkHelpSeen } from "@/client/tutorial/progress";
 
-import { HexCoord } from "@/game/types";
+import { HexCoord } from "@/shared/game/types";
 
 type OnlineGameProps = {
   game: GameView;
@@ -63,7 +63,7 @@ export default function OnlineGame({
   const soundedGame = useRef(game);
 
   const perspective: Perspective = { kind: "online", you };
-  const result = getGameResult(grid);
+  const result = getGameOutcome(grid);
   const isMyTurn = currentPlayer === you && !result.over && connected;
 
   const isTheirTurn = currentPlayer !== you && !result.over;
@@ -104,7 +104,6 @@ export default function OnlineGame({
     if (game.penalized) play("penalty");
   }, [game, play]);
 
-  /** Toggles a tile in the current word. */
   const handleSelect = (coord: HexCoord): void => {
     if (!isMyTurn) return;
 
@@ -119,7 +118,6 @@ export default function OnlineGame({
     onSelectionChange([...next]);
   };
 
-  /** Sends the selected word to the server to check and submit */
   const handleSubmit = (): void => {
     if (!isMyTurn) return;
     onSubmit([...selectedKeys]);
