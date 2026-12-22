@@ -2,7 +2,10 @@
 
 import { useId, type ReactNode } from "react";
 
+import TabIndicator from "@/components/ui/TabIndicator";
+
 import { useSounds } from "@/client/sound/useSounds";
+import { useTabIndicator } from "@/client/ui/useTabIndicator";
 
 const HEADING_CLASS =
   "pt-3.5 pb-2.5 text-xs font-semibold tracking-widest text-muted-foreground";
@@ -32,11 +35,18 @@ export default function SettingsTabs({
   const play = useSounds();
   const single = tabs.length === 1;
   const current = tabs.some((tab) => tab.id === active) ? active : tabs[0].id;
+  const { listRef, position } = useTabIndicator(
+    tabs.findIndex((tab) => tab.id === current),
+  );
 
   return (
     <div className="flex flex-col">
       {!single && (
-        <div role="tablist" className="flex gap-5 lg:hidden">
+        <div
+          ref={listRef}
+          role="tablist"
+          className="relative grid w-fit auto-cols-fr grid-flow-col gap-5 lg:hidden"
+        >
           {tabs.map((tab, index) => {
             const selected = tab.id === current;
             return (
@@ -51,9 +61,9 @@ export default function SettingsTabs({
                   if (!selected) play("select", index);
                   onChange(tab.id);
                 }}
-                className={`flex touch-target cursor-pointer items-center border-b-2 text-xs font-semibold tracking-widest transition-colors motion-reduce:transition-none sm:min-h-11 ${
+                className={`flex touch-target cursor-pointer items-center justify-center border-b-2 text-xs font-semibold tracking-widest transition-colors motion-reduce:transition-none sm:min-h-11 ${
                   selected
-                    ? "border-accent text-foreground"
+                    ? `${position ? "border-transparent" : "border-accent"} text-foreground`
                     : "border-transparent text-muted-foreground"
                 }`}
               >
@@ -61,6 +71,7 @@ export default function SettingsTabs({
               </button>
             );
           })}
+          <TabIndicator position={position} />
         </div>
       )}
 

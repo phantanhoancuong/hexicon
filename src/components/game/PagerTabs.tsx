@@ -1,4 +1,7 @@
+import { TabIndicator } from "@/components/ui";
+
 import { useSounds } from "@/client/sound/useSounds";
+import { useTabIndicator } from "@/client/ui/useTabIndicator";
 
 type PagerTabsProps = {
   labels: readonly string[];
@@ -14,9 +17,14 @@ export default function PagerTabs({
   onSelect,
 }: PagerTabsProps) {
   const play = useSounds();
+  const { listRef, position } = useTabIndicator(page);
 
   return (
-    <div role="tablist" className="flex shrink-0 justify-center gap-5">
+    <div
+      ref={listRef}
+      role="tablist"
+      className="relative mx-auto grid w-fit shrink-0 auto-cols-fr grid-flow-col gap-5"
+    >
       {labels.map((label, index) => {
         const selected = index === page;
         return (
@@ -29,9 +37,9 @@ export default function PagerTabs({
               if (!selected) play("select", index);
               onSelect(index);
             }}
-            className={`hit-area flex h-8 cursor-pointer items-center border-b-2 text-xs font-semibold tracking-widest transition-colors motion-reduce:transition-none ${
+            className={`hit-area flex h-8 cursor-pointer items-center justify-center border-b-2 text-xs font-semibold tracking-widest transition-colors motion-reduce:transition-none ${
               selected
-                ? "border-accent text-foreground"
+                ? `${position ? "border-transparent" : "border-accent"} text-foreground`
                 : "border-transparent text-foreground/80"
             }`}
           >
@@ -45,6 +53,7 @@ export default function PagerTabs({
           </button>
         );
       })}
+      <TabIndicator position={position} />
     </div>
   );
 }
