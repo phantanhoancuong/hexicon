@@ -13,6 +13,7 @@ import {
   DEFAULT_ALTERNATE,
   DEFAULT_BOMBS,
   DEFAULT_WILDCARDS,
+  DEFAULT_WORD_HINT,
   DEFAULT_WORD_PENALTY,
   TURN_SECONDS,
 } from "@/shared/game/options";
@@ -133,6 +134,7 @@ export default function OnlineRoom({ code }: { code: string }) {
     bombs,
     wildcards,
     wordPenalty,
+    wordHint,
   } = room ?? {
     self: null,
     opponent: null,
@@ -141,6 +143,7 @@ export default function OnlineRoom({ code }: { code: string }) {
     bombs: DEFAULT_BOMBS,
     wildcards: DEFAULT_WILDCARDS,
     wordPenalty: DEFAULT_WORD_PENALTY,
+    wordHint: DEFAULT_WORD_HINT,
   };
   const canReady =
     self !== null &&
@@ -152,7 +155,14 @@ export default function OnlineRoom({ code }: { code: string }) {
       code={normalized}
       self={self}
       opponent={opponent}
-      rules={{ alternate, turnSeconds, bombs, wildcards, wordPenalty }}
+      rules={{
+        alternate,
+        turnSeconds,
+        bombs,
+        wildcards,
+        wordPenalty,
+        wordHint,
+      }}
       canReady={canReady}
       message={describeRoom(status, room)}
       onChoose={chooseSide}

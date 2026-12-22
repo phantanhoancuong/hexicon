@@ -13,7 +13,7 @@ import {
   DifficultySelect,
   TurnTimeSelect,
   WildcardOption,
-  WordPenaltyOption,
+  WordRulesOption,
 } from "@/components/menu/MenuOptions";
 
 import { buttonClass, Icon, SettingsTabs } from "@/components/ui";
@@ -21,8 +21,8 @@ import { globe, group, robot } from "@/icons";
 
 import type { Mode } from "@/shared/game/options";
 
-import { useMounted } from "@/client/ui/useMounted";
 import { useSounds } from "@/client/sound/useSounds";
+import { useMounted } from "@/client/ui/useMounted";
 
 import { useMode } from "@/client/settings/preferences";
 import { useHelpSeen } from "@/client/tutorial/progress";
@@ -52,7 +52,7 @@ const MODE_BUTTONS: {
         <TurnTimeSelect mode="local" />
         <AutoFlipOption />
         <AlternateOption mode="local" />
-        <WordPenaltyOption mode="local" />
+        <WordRulesOption mode="local" />
       </>
     ),
     special: (
@@ -72,7 +72,7 @@ const MODE_BUTTONS: {
         <DifficultySelect />
         <TurnTimeSelect mode="bot" />
         <AlternateOption mode="bot" />
-        <WordPenaltyOption mode="bot" />
+        <WordRulesOption mode="bot" />
       </>
     ),
     special: (

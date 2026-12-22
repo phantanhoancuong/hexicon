@@ -1,13 +1,13 @@
 import type { Dictionary } from "@/shared/game/dictionary";
+import { getGameOutcome, isSelectable } from "@/shared/game/grid";
+import { getTile, keyToCoord } from "@/shared/game/hex";
+import { WORD_PENALTY_SECONDS } from "@/shared/game/options";
 import {
   applyMove,
   createGameState,
   dealState,
   nextGame,
 } from "@/shared/game/state";
-import { getGameOutcome, isSelectable } from "@/shared/game/grid";
-import { getTile, keyToCoord } from "@/shared/game/hex";
-import { WORD_PENALTY_SECONDS } from "@/shared/game/options";
 import { type GameState, type Move, PLAYERS } from "@/shared/game/types";
 
 import type { Sides } from "@server/room/lobby";
@@ -63,6 +63,7 @@ export const isRunning = (game: StoredGame | null): boolean =>
  * @param bombs - Whether the game has a bomb tile.
  * @param wildcards - Whether the game has a wildcard tile.
  * @param wordPenalty - Whether submitting an invalid word is penalized.
+ * @param wordHint - Whether the game shows if the selected word is in the dictionary.
  * @param turnMs - How long each turn lasts, in milliseconds.
  * @param now - The time now, in milliseconds.
  * @returns The new game.
@@ -74,13 +75,14 @@ export const startGame = (
   bombs: boolean,
   wildcards: boolean,
   wordPenalty: boolean,
+  wordHint: boolean,
   turnMs: number,
   now: number,
 ): StoredGame =>
   withTurnClock(
     previous === null
       ? dealState(
-          createGameState(PLAYERS[0], bombs, wildcards, wordPenalty),
+          createGameState(PLAYERS[0], bombs, wildcards, wordPenalty, wordHint),
           dictionary,
         )
       : nextGame(
@@ -90,6 +92,7 @@ export const startGame = (
           bombs,
           wildcards,
           wordPenalty,
+          wordHint,
         ),
     now,
     turnMs,

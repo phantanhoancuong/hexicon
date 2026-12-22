@@ -2,6 +2,7 @@ import {
   DEFAULT_ALTERNATE,
   DEFAULT_BOMBS,
   DEFAULT_WILDCARDS,
+  DEFAULT_WORD_HINT,
   DEFAULT_WORD_PENALTY,
   TURN_SECONDS,
 } from "@/shared/game/options";
@@ -58,6 +59,7 @@ export const createRoomStorage = (storage: DurableObjectStorage) => {
       bombs: DEFAULT_BOMBS,
       wildcards: DEFAULT_WILDCARDS,
       wordPenalty: DEFAULT_WORD_PENALTY,
+      wordHint: DEFAULT_WORD_HINT,
     })),
 
     game: entry<StoredGame | null>("game", () => null),

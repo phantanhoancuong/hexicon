@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 
+import WordRules from "@/components/menu/WordRules";
 import Seats from "@/components/online/Seats";
 import {
   Button,
@@ -10,11 +11,7 @@ import {
   Toggle,
 } from "@/components/ui";
 
-import {
-  BOMB_RADIUS,
-  TURN_SECONDS_OPTIONS,
-  WORD_PENALTY_SECONDS,
-} from "@/shared/game/options";
+import { BOMB_RADIUS, TURN_SECONDS_OPTIONS } from "@/shared/game/options";
 import type { Player } from "@/shared/game/types";
 import type { PlayerInfo, RoomRules } from "@/shared/online/protocol";
 
@@ -58,7 +55,8 @@ export default function RoomLobby({
   onRuleChange,
   onReadyChange,
 }: RoomLobbyProps) {
-  const { alternate, turnSeconds, bombs, wildcards, wordPenalty } = rules;
+  const { alternate, turnSeconds, bombs, wildcards, wordPenalty, wordHint } =
+    rules;
   const [copied, setCopied] = useState<boolean>(false);
   const [tab, setTab] = useState("settings");
   const play = useSounds();
@@ -144,13 +142,14 @@ export default function RoomLobby({
                                 onRuleChange({ alternate: value })
                               }
                             />
-                            <Toggle
-                              plain
-                              label="Word penalty"
-                              description={`Submitting an invalid word costs ${WORD_PENALTY_SECONDS} seconds.`}
-                              checked={wordPenalty}
+                            <WordRules
+                              hint={wordHint}
+                              penalty={wordPenalty}
                               disabled={self.ready}
-                              onChange={(value) =>
+                              onHintChange={(value) =>
+                                onRuleChange({ wordHint: value })
+                              }
+                              onPenaltyChange={(value) =>
                                 onRuleChange({ wordPenalty: value })
                               }
                             />

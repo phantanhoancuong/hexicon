@@ -13,6 +13,7 @@ import {
   useBombs,
   useTurnSeconds,
   useWildcards,
+  useWordHint,
   useWordPenalty,
 } from "@/client/settings/preferences";
 import {
@@ -77,12 +78,14 @@ export const useOnlineRoom = (code: string | null) => {
   const [bombs, setOwnBombs] = useBombs("online");
   const [wildcards, setOwnWildcards] = useWildcards("online");
   const [wordPenalty, setOwnWordPenalty] = useWordPenalty("online");
+  const [wordHint, setOwnWordHint] = useWordHint("online");
   const rulesRef = useRef<RoomRules>({
     alternate,
     turnSeconds,
     bombs,
     wildcards,
     wordPenalty,
+    wordHint,
   });
   const controlsRef = useRef<Controls | null>(null);
 
@@ -94,8 +97,9 @@ export const useOnlineRoom = (code: string | null) => {
       bombs,
       wildcards,
       wordPenalty,
+      wordHint,
     };
-  }, [alternate, turnSeconds, bombs, wildcards, wordPenalty]);
+  }, [alternate, turnSeconds, bombs, wildcards, wordPenalty, wordHint]);
 
   useEffect(() => {
     if (code === null) return;
@@ -221,6 +225,7 @@ export const useOnlineRoom = (code: string | null) => {
       if (changes.wildcards !== undefined) setOwnWildcards(changes.wildcards);
       if (changes.wordPenalty !== undefined)
         setOwnWordPenalty(changes.wordPenalty);
+      if (changes.wordHint !== undefined) setOwnWordHint(changes.wordHint);
       controlsRef.current?.send({ type: "set-rule", rules: changes });
     },
     [
@@ -229,6 +234,7 @@ export const useOnlineRoom = (code: string | null) => {
       setOwnBombs,
       setOwnWildcards,
       setOwnWordPenalty,
+      setOwnWordHint,
     ],
   );
 

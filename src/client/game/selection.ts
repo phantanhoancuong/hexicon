@@ -1,5 +1,8 @@
+import { getTile, keyToCoord } from "@/shared/game/hex";
+import type { HexTileData } from "@/shared/game/types";
+
 /**
- * The word check used when the game has a word penalty (any non-empty string is accepted).
+ * The word check used when the game does not tell whether a word is valid (any non-empty string is accepted).
  *
  * @param word - The word spelt by the selected tiles.
  * @returns `true` if the word has any letters.
@@ -22,3 +25,11 @@ export const toggleKey = (
   else next.add(key);
   return next;
 };
+
+export const spellKeys = (
+  grid: HexTileData[][],
+  keys: Iterable<string>,
+): string =>
+  [...keys]
+    .map((key) => getTile(grid, keyToCoord(key))?.character ?? "")
+    .join("");

@@ -31,6 +31,7 @@ const RULE_VALIDATORS: {
   bombs: isBoolean,
   wildcards: isBoolean,
   wordPenalty: isBoolean,
+  wordHint: isBoolean,
 };
 
 /** Reads the rules a client sent. Rules that are left out are skipped. */

@@ -19,6 +19,7 @@ export type RoomRules = {
   bombs: boolean;
   wildcards: boolean;
   wordPenalty: boolean;
+  wordHint: boolean;
 };
 
 /** Player's requests to the server. */
@@ -86,6 +87,8 @@ export type ServerMessage =
    * `wildcards` is `true` if the game has a wildcard tile. This setting is shared by both players.
    *
    * `wordPenalty` is `true` if submitting an invalid word is penalized. This setting is shared by both players.
+   *
+   * `wordHint` is `true` if the game shows whether the selected word is in the dictionary. This setting is shared by both players.
    */
   | ({
       type: "room";
