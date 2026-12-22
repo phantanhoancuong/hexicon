@@ -1,5 +1,6 @@
 "use client";
 
+import WordRules from "@/components/menu/WordRules";
 import { SegmentedControl, Toggle } from "@/components/ui";
 
 import {
@@ -7,7 +8,6 @@ import {
   DIFFICULTIES,
   type Mode,
   TURN_SECONDS_OPTIONS,
-  WORD_PENALTY_SECONDS,
 } from "@/shared/game/options";
 
 import { explosion, help } from "@/icons";
@@ -19,6 +19,7 @@ import {
   useFlip,
   useTurnSeconds,
   useWildcards,
+  useWordHint,
   useWordPenalty,
 } from "@/client/settings/preferences";
 
@@ -123,16 +124,16 @@ export function WildcardOption({ mode }: { mode: Mode }) {
   );
 }
 
-export function WordPenaltyOption({ mode }: { mode: Mode }) {
+export function WordRulesOption({ mode }: { mode: Mode }) {
+  const [wordHint, setWordHint] = useWordHint(mode);
   const [wordPenalty, setWordPenalty] = useWordPenalty(mode);
 
   return (
-    <Toggle
-      plain
-      label="Word penalty"
-      description={`Submitting an invalid word costs ${WORD_PENALTY_SECONDS} seconds.`}
-      checked={wordPenalty}
-      onChange={setWordPenalty}
+    <WordRules
+      hint={wordHint}
+      penalty={wordPenalty}
+      onHintChange={setWordHint}
+      onPenaltyChange={setWordPenalty}
     />
   );
 }

@@ -6,7 +6,7 @@ import GameBoard from "@/components/game/GameBoard";
 import { Button } from "@/components/ui";
 
 import { Perspective } from "@/client/game/perspective";
-import { hasLetters, toggleKey } from "@/client/game/selection";
+import { hasLetters, spellKeys, toggleKey } from "@/client/game/selection";
 import { getGameOutcome, isSelectable } from "@/shared/game/grid";
 import { coordToKey, getTile } from "@/shared/game/hex";
 
@@ -120,6 +120,10 @@ export default function OnlineGame({
 
   const handleSubmit = (): void => {
     if (!isMyTurn) return;
+    if (!state.wordPenalty && !isValidWord(spellKeys(grid, selectedKeys))) {
+      setEvents([{ type: "invalid-word", player: currentPlayer }]);
+      return;
+    }
     onSubmit([...selectedKeys]);
   };
 
@@ -135,7 +139,10 @@ export default function OnlineGame({
       status={status}
       events={events}
       perspective={perspective}
-      isValidWord={state.wordPenalty ? hasLetters : isValidWord}
+      isValidWord={
+        state.wordHint && !state.wordPenalty ? isValidWord : hasLetters
+      }
+      submitAnyWord={state.wordPenalty || !state.wordHint}
       canPlay={isMyTurn}
       flipped={false}
       gameOver={

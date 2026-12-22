@@ -5,6 +5,7 @@ import {
   DEFAULT_ALTERNATE,
   DEFAULT_BOMBS,
   DEFAULT_WILDCARDS,
+  DEFAULT_WORD_HINT,
   DEFAULT_WORD_PENALTY,
   DIFFICULTIES,
   Difficulty,
@@ -124,6 +125,14 @@ const wordPenaltyByMode = {
 
 /** If submitting an invalid word is penalized. */
 export const useWordPenalty = (mode: Mode) => wordPenaltyByMode[mode]();
+
+const wordHintByMode = {
+  local: createLocalSetting("wordHint", DEFAULT_WORD_HINT, isBoolean),
+  bot: createBotSetting("wordHint", DEFAULT_WORD_HINT, isBoolean),
+  online: createOnlineSetting("wordHint", DEFAULT_WORD_HINT, isBoolean),
+} satisfies Record<Mode, unknown>;
+
+export const useWordHint = (mode: Mode) => wordHintByMode[mode]();
 
 const turnSecondsByMode = {
   local: createLocalSetting<TurnSeconds>(

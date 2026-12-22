@@ -16,6 +16,7 @@ import {
 import { getTile, keyToCoord } from "@/shared/game/hex";
 
 import { Perspective } from "@/client/game/perspective";
+import { hasLetters, spellKeys } from "@/client/game/selection";
 import {
   GameEvent,
   type GameState,
@@ -52,6 +53,7 @@ type GameBoardProps = {
   events: GameEvent[];
   perspective?: Perspective;
   isValidWord: (word: string) => boolean;
+  submitAnyWord?: boolean;
   played?: PlayedWord;
   /** If the viewer can play now. */
   canPlay: boolean;
@@ -87,6 +89,7 @@ export default function GameBoard({
   events,
   perspective,
   isValidWord,
+  submitAnyWord = false,
   played,
   canPlay,
   flipped,
@@ -116,9 +119,7 @@ export default function GameBoard({
         ...getBombBlastKeys(grid, capturableKeys, currentPlayer),
       ]);
 
-  const selectedWord = [...selectedKeys]
-    .map((key) => getTile(grid, keyToCoord(key))?.character ?? "")
-    .join("");
+  const selectedWord = spellKeys(grid, selectedKeys);
 
   const selectedIsValid = isValidWord(selectedWord);
   const word = showPlayed ? played.word : selectedWord;
@@ -198,7 +199,10 @@ export default function GameBoard({
               <Button
                 className="w-full shrink-0 sm:w-auto sm:min-w-28"
                 onClick={onSubmit}
-                disabled={!canPlay || !selectedIsValid}
+                disabled={
+                  !canPlay ||
+                  !(submitAnyWord ? hasLetters(selectedWord) : selectedIsValid)
+                }
               >
                 SUBMIT
               </Button>

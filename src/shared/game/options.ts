@@ -58,4 +58,6 @@ export const DEFAULT_WILDCARDS = false;
 
 export const DEFAULT_WORD_PENALTY = false;
 
+export const DEFAULT_WORD_HINT = false;
+
 export const WORD_PENALTY_SECONDS = 15;

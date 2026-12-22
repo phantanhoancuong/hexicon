@@ -276,7 +276,7 @@ export class Room extends Server<Env> {
 
     this.unreadyEveryone();
 
-    const { alternate, bombs, wildcards, wordPenalty, turnSeconds } =
+    const { alternate, bombs, wildcards, wordPenalty, wordHint, turnSeconds } =
       await this.store.rules.get();
     await this.putGame(
       startGame(
@@ -286,6 +286,7 @@ export class Room extends Server<Env> {
         bombs,
         wildcards,
         wordPenalty,
+        wordHint,
         turnMsFor(turnSeconds),
         Date.now(),
       ),

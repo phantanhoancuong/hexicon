@@ -48,6 +48,7 @@ export type GameState = {
   bombs: boolean;
   wildcards: boolean;
   wordPenalty: boolean;
+  wordHint: boolean;
 };
 
 export type PassReason = "timeout" | "pass";

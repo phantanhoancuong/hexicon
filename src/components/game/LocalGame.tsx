@@ -42,6 +42,7 @@ import {
   useFlip,
   useTurnSeconds,
   useWildcards,
+  useWordHint,
   useWordPenalty,
 } from "@/client/settings/preferences";
 
@@ -63,6 +64,7 @@ export default function LocalGame({ botPlayer }: LocalGameProps) {
   const [bombs] = useBombs(mode);
   const [wildcards] = useWildcards(mode);
   const [wordPenalty] = useWordPenalty(mode);
+  const [wordHint] = useWordHint(mode);
   const [difficulty] = useDifficulty();
   const [turnSeconds] = useTurnSeconds(mode);
   const [penalty, setPenalty] = useState({ turn: 0, seconds: 0 });
@@ -85,7 +87,7 @@ export default function LocalGame({ botPlayer }: LocalGameProps) {
     setDealtFor(dictionary);
     setState(
       dealState(
-        createGameState(PLAYERS[0], bombs, wildcards, wordPenalty),
+        createGameState(PLAYERS[0], bombs, wildcards, wordPenalty, wordHint),
         dictionary,
       ),
     );
@@ -172,7 +174,10 @@ export default function LocalGame({ botPlayer }: LocalGameProps) {
       dictionary,
     );
     if (outcome.ok) commit(outcome.state);
-    else if (outcome.reason === "invalid-word" && state.wordPenalty) penalize();
+    else if (outcome.reason === "invalid-word") {
+      if (state.wordPenalty) penalize();
+      else setEvents([{ type: "invalid-word", player: currentPlayer }]);
+    }
   };
 
   const selectKey = (key: string): void =>
@@ -215,7 +220,10 @@ export default function LocalGame({ botPlayer }: LocalGameProps) {
       status={status}
       events={events}
       perspective={perspective}
-      isValidWord={state.wordPenalty ? hasLetters : isValidWord}
+      isValidWord={
+        state.wordHint && !state.wordPenalty ? isValidWord : hasLetters
+      }
+      submitAnyWord={state.wordPenalty || !state.wordHint}
       canPlay={!result.over && !isBotTurn}
       flipped={isFlipped}
       gameOver={
