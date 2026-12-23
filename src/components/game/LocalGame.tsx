@@ -7,7 +7,7 @@ import { Button } from "@/components/ui";
 
 import { chooseMove } from "@/client/game/bot";
 import { PROFILES } from "@/client/game/botProfiles";
-import { TURN_PAUSE_MS, WORD_PENALTY_SECONDS } from "@/shared/game/options";
+import { TURN_PAUSE_MS } from "@/shared/game/options";
 import {
   GameState,
   HexCoord,
@@ -43,7 +43,7 @@ import {
   useTurnSeconds,
   useWildcards,
   useWordHint,
-  useWordPenalty,
+  useWordPenaltySeconds,
 } from "@/client/settings/preferences";
 
 type LocalGameProps = {
@@ -63,7 +63,7 @@ export default function LocalGame({ botPlayer }: LocalGameProps) {
   const [alternate] = useAlternate(mode);
   const [bombs] = useBombs(mode);
   const [wildcards] = useWildcards(mode);
-  const [wordPenalty] = useWordPenalty(mode);
+  const [wordPenaltySeconds] = useWordPenaltySeconds(mode);
   const [wordHint] = useWordHint(mode);
   const [difficulty] = useDifficulty();
   const [turnSeconds] = useTurnSeconds(mode);
@@ -87,7 +87,13 @@ export default function LocalGame({ botPlayer }: LocalGameProps) {
     setDealtFor(dictionary);
     setState(
       dealState(
-        createGameState(PLAYERS[0], bombs, wildcards, wordPenalty, wordHint),
+        createGameState(
+          PLAYERS[0],
+          bombs,
+          wildcards,
+          wordPenaltySeconds,
+          wordHint,
+        ),
         dictionary,
       ),
     );
@@ -150,18 +156,18 @@ export default function LocalGame({ botPlayer }: LocalGameProps) {
   });
 
   /**
-   * Takes {@link WORD_PENALTY_SECONDS} off the turn for an invalid word.
+   * Takes the game's `wordPenaltySeconds` off the turn for an invalid word.
    *
    * If that is all the time left, the turn is passed as if the clock ran out.
    */
   const penalize = (): void => {
-    if (secondsLeft === null || secondsLeft <= WORD_PENALTY_SECONDS) {
+    if (secondsLeft === null || secondsLeft <= state.wordPenaltySeconds) {
       handlePass();
       return;
     }
 
     play("penalty");
-    setPenalty({ turn, seconds: penaltySeconds + WORD_PENALTY_SECONDS });
+    setPenalty({ turn, seconds: penaltySeconds + state.wordPenaltySeconds });
     setEvents([{ type: "invalid-word", player: currentPlayer }]);
   };
 
@@ -175,7 +181,7 @@ export default function LocalGame({ botPlayer }: LocalGameProps) {
     );
     if (outcome.ok) commit(outcome.state);
     else if (outcome.reason === "invalid-word") {
-      if (state.wordPenalty) penalize();
+      if (state.wordPenaltySeconds > 0) penalize();
       else setEvents([{ type: "invalid-word", player: currentPlayer }]);
     }
   };
@@ -221,9 +227,11 @@ export default function LocalGame({ botPlayer }: LocalGameProps) {
       events={events}
       perspective={perspective}
       isValidWord={
-        state.wordHint && !state.wordPenalty ? isValidWord : hasLetters
+        state.wordHint && state.wordPenaltySeconds === 0
+          ? isValidWord
+          : hasLetters
       }
-      submitAnyWord={state.wordPenalty || !state.wordHint}
+      submitAnyWord={state.wordPenaltySeconds > 0 || !state.wordHint}
       canPlay={!result.over && !isBotTurn}
       flipped={isFlipped}
       gameOver={

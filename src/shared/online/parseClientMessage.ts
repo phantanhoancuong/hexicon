@@ -1,4 +1,4 @@
-import { isTurnSeconds } from "@/shared/game/options";
+import { isTurnSeconds, isWordPenaltySeconds } from "@/shared/game/options";
 import { Player } from "@/shared/game/types";
 
 import { isBoolean, isRecord } from "@/shared/guards";
@@ -30,7 +30,7 @@ const RULE_VALIDATORS: {
   turnSeconds: isTurnSeconds,
   bombs: isBoolean,
   wildcards: isBoolean,
-  wordPenalty: isBoolean,
+  wordPenaltySeconds: isWordPenaltySeconds,
   wordHint: isBoolean,
 };
 

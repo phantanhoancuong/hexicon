@@ -1,7 +1,6 @@
 import type { Dictionary } from "@/shared/game/dictionary";
 import { getGameOutcome, isSelectable } from "@/shared/game/grid";
 import { getTile, keyToCoord } from "@/shared/game/hex";
-import { WORD_PENALTY_SECONDS } from "@/shared/game/options";
 import {
   applyMove,
   createGameState,
@@ -62,7 +61,7 @@ export const isRunning = (game: StoredGame | null): boolean =>
  * @param alternate - Whether the player who goes first alternates between matches. If not the same player starts again.
  * @param bombs - Whether the game has a bomb tile.
  * @param wildcards - Whether the game has a wildcard tile.
- * @param wordPenalty - Whether submitting an invalid word is penalized.
+ * @param wordPenaltySeconds - How many seconds to take off a turn for an invalid word.
  * @param wordHint - Whether the game shows if the selected word is in the dictionary.
  * @param turnMs - How long each turn lasts, in milliseconds.
  * @param now - The time now, in milliseconds.
@@ -74,7 +73,7 @@ export const startGame = (
   alternate: boolean,
   bombs: boolean,
   wildcards: boolean,
-  wordPenalty: boolean,
+  wordPenaltySeconds: number,
   wordHint: boolean,
   turnMs: number,
   now: number,
@@ -82,7 +81,13 @@ export const startGame = (
   withTurnClock(
     previous === null
       ? dealState(
-          createGameState(PLAYERS[0], bombs, wildcards, wordPenalty, wordHint),
+          createGameState(
+            PLAYERS[0],
+            bombs,
+            wildcards,
+            wordPenaltySeconds,
+            wordHint,
+          ),
           dictionary,
         )
       : nextGame(
@@ -91,7 +96,7 @@ export const startGame = (
           alternate,
           bombs,
           wildcards,
-          wordPenalty,
+          wordPenaltySeconds,
           wordHint,
         ),
     now,
@@ -132,9 +137,9 @@ const playMove = (
 };
 
 /**
- * Plays a word for the current player.
+ * Plays a word for the current player. *
  *
- * With the word penalty on, an invalid word is not refused. It takes {@link WORD_PENALTY_SECONDS} off the turn instead, or passes the turn if that is all the time left.
+ * If the word penalty is on, an invalid word isn't refused but would penalize the player by taking off `wordPenaltySeconds` off the turn.
  *
  * @param game - The game before the word.
  * @param keys - Keys of the selected tiles, in word order.
@@ -158,12 +163,12 @@ export const playWord = (
 
   if (
     result.reason !== "invalid-word" ||
-    !game.state.wordPenalty ||
+    game.state.wordPenaltySeconds === 0 ||
     game.turnEndsAt === null
   )
     return null;
 
-  const turnEndsAt = game.turnEndsAt - WORD_PENALTY_SECONDS * 1000;
+  const turnEndsAt = game.turnEndsAt - game.state.wordPenaltySeconds * 1000;
   if (turnEndsAt > now)
     return { game: { ...game, turnEndsAt }, penalized: true };
 

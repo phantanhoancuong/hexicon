@@ -20,7 +20,7 @@ import {
   useTurnSeconds,
   useWildcards,
   useWordHint,
-  useWordPenalty,
+  useWordPenaltySeconds,
 } from "@/client/settings/preferences";
 
 export function AlternateOption({ mode }: { mode: Mode }) {
@@ -126,14 +126,15 @@ export function WildcardOption({ mode }: { mode: Mode }) {
 
 export function WordRulesOption({ mode }: { mode: Mode }) {
   const [wordHint, setWordHint] = useWordHint(mode);
-  const [wordPenalty, setWordPenalty] = useWordPenalty(mode);
+  const [wordPenaltySeconds, setWordPenaltySeconds] =
+    useWordPenaltySeconds(mode);
 
   return (
     <WordRules
       hint={wordHint}
-      penalty={wordPenalty}
+      penalty={wordPenaltySeconds}
       onHintChange={setWordHint}
-      onPenaltyChange={setWordPenalty}
+      onPenaltyChange={setWordPenaltySeconds}
     />
   );
 }

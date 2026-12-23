@@ -34,7 +34,7 @@ type TurnStart = Pick<GameState, "grid" | "pendingCapitals" | "events">;
  * @param starter - The player who moves first. Defaults to the first player.
  * @param bombs - Whether the game has a bomb tile. Defaults to off.
  * @param wildcards - Whether the game has a wildcard tile. Defaults to off.
- * @param wordPenalty - Whether submitting an invalid word is penalized. Defaults to off.
+ * @param wordPenaltySeconds - How many seconds to take off a turn for an invalid word.
  * @param wordHint - Whether the game shows if the selected word is in the dictionary. Defaults to off.
  * @returns The starting state.
  */
@@ -42,7 +42,7 @@ export const createGameState = (
   starter: Player = PLAYERS[0],
   bombs = false,
   wildcards = false,
-  wordPenalty = false,
+  wordPenaltySeconds = 0,
   wordHint = false,
 ): GameState => ({
   grid: bombs ? placeBomb(initHexGrid()) : initHexGrid(),
@@ -58,7 +58,7 @@ export const createGameState = (
   words: [],
   bombs,
   wildcards,
-  wordPenalty,
+  wordPenaltySeconds,
   wordHint,
 });
 
@@ -82,7 +82,7 @@ export const dealState = (
  * @param alternate - Whether the first move alternates between games. If not, the same player starts again.
  * @param bombs - Whether the new game has a bomb tile.
  * @param wildcards - Whether the new game has a wildcard tile.
- * @param wordPenalty - Whether the new game has a word penalty.
+ * @param wordPenaltySeconds - How many seconds to take off a turn for an invalid word.
  * @param wordHint - Whether the new game has a word hint.
  * @returns The state of the new game.
  */
@@ -92,14 +92,14 @@ export const nextGame = (
   alternate: boolean,
   bombs = state.bombs,
   wildcards = state.wildcards,
-  wordPenalty = state.wordPenalty,
+  wordPenaltySeconds = state.wordPenaltySeconds,
   wordHint = state.wordHint,
 ): GameState => {
   const starter = alternate ? nextPlayer(state.starter) : state.starter;
 
   return {
     ...dealState(
-      createGameState(starter, bombs, wildcards, wordPenalty, wordHint),
+      createGameState(starter, bombs, wildcards, wordPenaltySeconds, wordHint),
       dictionary,
     ),
     wins: state.wins,

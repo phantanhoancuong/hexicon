@@ -14,7 +14,7 @@ import {
   DEFAULT_BOMBS,
   DEFAULT_WILDCARDS,
   DEFAULT_WORD_HINT,
-  DEFAULT_WORD_PENALTY,
+  DEFAULT_WORD_PENALTY_SECONDS,
   TURN_SECONDS,
 } from "@/shared/game/options";
 
@@ -133,7 +133,7 @@ export default function OnlineRoom({ code }: { code: string }) {
     turnSeconds,
     bombs,
     wildcards,
-    wordPenalty,
+    wordPenaltySeconds,
     wordHint,
   } = room ?? {
     self: null,
@@ -142,7 +142,7 @@ export default function OnlineRoom({ code }: { code: string }) {
     turnSeconds: TURN_SECONDS,
     bombs: DEFAULT_BOMBS,
     wildcards: DEFAULT_WILDCARDS,
-    wordPenalty: DEFAULT_WORD_PENALTY,
+    wordPenaltySeconds: DEFAULT_WORD_PENALTY_SECONDS,
     wordHint: DEFAULT_WORD_HINT,
   };
   const canReady =
@@ -160,7 +160,7 @@ export default function OnlineRoom({ code }: { code: string }) {
         turnSeconds,
         bombs,
         wildcards,
-        wordPenalty,
+        wordPenaltySeconds,
         wordHint,
       }}
       canReady={canReady}
