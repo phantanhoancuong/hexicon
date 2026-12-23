@@ -120,7 +120,10 @@ export default function OnlineGame({
 
   const handleSubmit = (): void => {
     if (!isMyTurn) return;
-    if (!state.wordPenalty && !isValidWord(spellKeys(grid, selectedKeys))) {
+    if (
+      state.wordPenaltySeconds === 0 &&
+      !isValidWord(spellKeys(grid, selectedKeys))
+    ) {
       setEvents([{ type: "invalid-word", player: currentPlayer }]);
       return;
     }
@@ -140,9 +143,11 @@ export default function OnlineGame({
       events={events}
       perspective={perspective}
       isValidWord={
-        state.wordHint && !state.wordPenalty ? isValidWord : hasLetters
+        state.wordHint && state.wordPenaltySeconds === 0
+          ? isValidWord
+          : hasLetters
       }
-      submitAnyWord={state.wordPenalty || !state.wordHint}
+      submitAnyWord={state.wordPenaltySeconds > 0 || !state.wordHint}
       canPlay={isMyTurn}
       flipped={false}
       gameOver={

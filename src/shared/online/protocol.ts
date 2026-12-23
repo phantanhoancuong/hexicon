@@ -1,4 +1,4 @@
-import { TurnSeconds } from "@/shared/game/options";
+import { TurnSeconds, WordPenaltySeconds } from "@/shared/game/options";
 import { GameState, Player } from "@/shared/game/types";
 
 /** The close code the server sends when the same player joins on a newer connection to drop the old one. */
@@ -18,7 +18,7 @@ export type RoomRules = {
   turnSeconds: TurnSeconds;
   bombs: boolean;
   wildcards: boolean;
-  wordPenalty: boolean;
+  wordPenaltySeconds: WordPenaltySeconds;
   wordHint: boolean;
 };
 
@@ -86,7 +86,7 @@ export type ServerMessage =
    *
    * `wildcards` is `true` if the game has a wildcard tile. This setting is shared by both players.
    *
-   * `wordPenalty` is `true` if submitting an invalid word is penalized. This setting is shared by both players.
+   * `wordPenaltySeconds` is how many seconds to take off a turn for an invalid word. This setting is shared by both players.
    *
    * `wordHint` is `true` if the game shows whether the selected word is in the dictionary. This setting is shared by both players.
    */

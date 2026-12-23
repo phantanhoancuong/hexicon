@@ -6,14 +6,16 @@ import {
   DEFAULT_BOMBS,
   DEFAULT_WILDCARDS,
   DEFAULT_WORD_HINT,
-  DEFAULT_WORD_PENALTY,
+  DEFAULT_WORD_PENALTY_SECONDS,
   DIFFICULTIES,
   Difficulty,
   isTurnSeconds,
+  isWordPenaltySeconds,
   Mode,
   MODES,
   TURN_SECONDS,
   type TurnSeconds,
+  type WordPenaltySeconds,
 } from "@/shared/game/options";
 
 /**
@@ -117,14 +119,27 @@ const wildcardsByMode = {
 /** If the game has a wildcard tile. */
 export const useWildcards = (mode: Mode) => wildcardsByMode[mode]();
 
-const wordPenaltyByMode = {
-  local: createLocalSetting("wordPenalty", DEFAULT_WORD_PENALTY, isBoolean),
-  bot: createBotSetting("wordPenalty", DEFAULT_WORD_PENALTY, isBoolean),
-  online: createOnlineSetting("wordPenalty", DEFAULT_WORD_PENALTY, isBoolean),
+const wordPenaltySecondsByMode = {
+  local: createLocalSetting<WordPenaltySeconds>(
+    "wordPenaltySeconds",
+    DEFAULT_WORD_PENALTY_SECONDS,
+    isWordPenaltySeconds,
+  ),
+  bot: createBotSetting<WordPenaltySeconds>(
+    "wordPenaltySeconds",
+    DEFAULT_WORD_PENALTY_SECONDS,
+    isWordPenaltySeconds,
+  ),
+  online: createOnlineSetting<WordPenaltySeconds>(
+    "wordPenaltySeconds",
+    DEFAULT_WORD_PENALTY_SECONDS,
+    isWordPenaltySeconds,
+  ),
 } satisfies Record<Mode, unknown>;
 
-/** If submitting an invalid word is penalized. */
-export const useWordPenalty = (mode: Mode) => wordPenaltyByMode[mode]();
+/** How many seconds to take off a turn for an invalid word. */
+export const useWordPenaltySeconds = (mode: Mode) =>
+  wordPenaltySecondsByMode[mode]();
 
 const wordHintByMode = {
   local: createLocalSetting("wordHint", DEFAULT_WORD_HINT, isBoolean),

@@ -55,8 +55,14 @@ export default function RoomLobby({
   onRuleChange,
   onReadyChange,
 }: RoomLobbyProps) {
-  const { alternate, turnSeconds, bombs, wildcards, wordPenalty, wordHint } =
-    rules;
+  const {
+    alternate,
+    turnSeconds,
+    bombs,
+    wildcards,
+    wordPenaltySeconds,
+    wordHint,
+  } = rules;
   const [copied, setCopied] = useState<boolean>(false);
   const [tab, setTab] = useState("settings");
   const play = useSounds();
@@ -144,13 +150,13 @@ export default function RoomLobby({
                             />
                             <WordRules
                               hint={wordHint}
-                              penalty={wordPenalty}
+                              penalty={wordPenaltySeconds}
                               disabled={self.ready}
                               onHintChange={(value) =>
                                 onRuleChange({ wordHint: value })
                               }
                               onPenaltyChange={(value) =>
-                                onRuleChange({ wordPenalty: value })
+                                onRuleChange({ wordPenaltySeconds: value })
                               }
                             />
                           </>

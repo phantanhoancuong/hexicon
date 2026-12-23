@@ -14,7 +14,7 @@ import {
   useTurnSeconds,
   useWildcards,
   useWordHint,
-  useWordPenalty,
+  useWordPenaltySeconds,
 } from "@/client/settings/preferences";
 import {
   CLOSE_REPLACED,
@@ -77,14 +77,15 @@ export const useOnlineRoom = (code: string | null) => {
   const [turnSeconds, setOwnTurnSeconds] = useTurnSeconds("online");
   const [bombs, setOwnBombs] = useBombs("online");
   const [wildcards, setOwnWildcards] = useWildcards("online");
-  const [wordPenalty, setOwnWordPenalty] = useWordPenalty("online");
+  const [wordPenaltySeconds, setOwnWordPenaltySeconds] =
+    useWordPenaltySeconds("online");
   const [wordHint, setOwnWordHint] = useWordHint("online");
   const rulesRef = useRef<RoomRules>({
     alternate,
     turnSeconds,
     bombs,
     wildcards,
-    wordPenalty,
+    wordPenaltySeconds,
     wordHint,
   });
   const controlsRef = useRef<Controls | null>(null);
@@ -96,10 +97,10 @@ export const useOnlineRoom = (code: string | null) => {
       turnSeconds,
       bombs,
       wildcards,
-      wordPenalty,
+      wordPenaltySeconds,
       wordHint,
     };
-  }, [alternate, turnSeconds, bombs, wildcards, wordPenalty, wordHint]);
+  }, [alternate, turnSeconds, bombs, wildcards, wordPenaltySeconds, wordHint]);
 
   useEffect(() => {
     if (code === null) return;
@@ -223,8 +224,8 @@ export const useOnlineRoom = (code: string | null) => {
         setOwnTurnSeconds(changes.turnSeconds);
       if (changes.bombs !== undefined) setOwnBombs(changes.bombs);
       if (changes.wildcards !== undefined) setOwnWildcards(changes.wildcards);
-      if (changes.wordPenalty !== undefined)
-        setOwnWordPenalty(changes.wordPenalty);
+      if (changes.wordPenaltySeconds !== undefined)
+        setOwnWordPenaltySeconds(changes.wordPenaltySeconds);
       if (changes.wordHint !== undefined) setOwnWordHint(changes.wordHint);
       controlsRef.current?.send({ type: "set-rule", rules: changes });
     },
@@ -233,7 +234,7 @@ export const useOnlineRoom = (code: string | null) => {
       setOwnTurnSeconds,
       setOwnBombs,
       setOwnWildcards,
-      setOwnWordPenalty,
+      setOwnWordPenaltySeconds,
       setOwnWordHint,
     ],
   );

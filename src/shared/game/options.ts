@@ -56,8 +56,15 @@ export const DEFAULT_BOMBS = false;
 
 export const DEFAULT_WILDCARDS = false;
 
-export const DEFAULT_WORD_PENALTY = false;
+export const DEFAULT_WORD_PENALTY_SECONDS: WordPenaltySeconds = 0;
 
 export const DEFAULT_WORD_HINT = false;
 
-export const WORD_PENALTY_SECONDS = 15;
+export const WORD_PENALTY_SECONDS_OPTIONS = [0, 5, 10, 15, 30] as const;
+export type WordPenaltySeconds = (typeof WORD_PENALTY_SECONDS_OPTIONS)[number];
+
+export const isWordPenaltySeconds = (
+  value: unknown,
+): value is WordPenaltySeconds =>
+  typeof value === "number" &&
+  WORD_PENALTY_SECONDS_OPTIONS.some((seconds) => seconds === value);

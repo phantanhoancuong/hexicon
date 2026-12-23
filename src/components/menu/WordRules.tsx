@@ -1,15 +1,23 @@
 "use client";
 
-import { Toggle } from "@/components/ui";
+import { SegmentedControl, Toggle } from "@/components/ui";
 
-import { WORD_PENALTY_SECONDS } from "@/shared/game/options";
+import {
+  WORD_PENALTY_SECONDS_OPTIONS,
+  type WordPenaltySeconds,
+} from "@/shared/game/options";
+
+const PENALTY_OPTIONS = WORD_PENALTY_SECONDS_OPTIONS.map((seconds) => ({
+  value: seconds,
+  label: seconds === 0 ? "Off" : `${seconds}s`,
+}));
 
 type WordRulesProps = {
   hint: boolean;
-  penalty: boolean;
+  penalty: WordPenaltySeconds;
   disabled?: boolean;
   onHintChange: (hint: boolean) => void;
-  onPenaltyChange: (penalty: boolean) => void;
+  onPenaltyChange: (penalty: WordPenaltySeconds) => void;
 };
 
 export default function WordRules({
@@ -19,13 +27,16 @@ export default function WordRules({
   onHintChange,
   onPenaltyChange,
 }: WordRulesProps) {
+  const penalized = penalty > 0;
+
   return (
     <div>
-      <Toggle
+      <SegmentedControl
         plain
         label="Word penalty"
-        description={`Submitting an invalid word costs ${WORD_PENALTY_SECONDS} seconds.`}
-        checked={penalty}
+        description="Time penalty for an invalid word."
+        options={PENALTY_OPTIONS}
+        value={penalty}
         disabled={disabled}
         onChange={onPenaltyChange}
       />
@@ -33,12 +44,12 @@ export default function WordRules({
         plain
         label="Word hint"
         description={
-          penalty
+          penalized
             ? "Not used while Word penalty is on."
-            : "Shows if the selected word is valid."
+            : "Shows if the selected word is in the dictionary."
         }
-        checked={hint && !penalty}
-        disabled={disabled || penalty}
+        checked={hint && !penalized}
+        disabled={disabled || penalized}
         onChange={onHintChange}
       />
     </div>

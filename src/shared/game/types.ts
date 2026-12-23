@@ -47,7 +47,7 @@ export type GameState = {
   words: PlayedWord[];
   bombs: boolean;
   wildcards: boolean;
-  wordPenalty: boolean;
+  wordPenaltySeconds: number;
   wordHint: boolean;
 };
 
