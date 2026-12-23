@@ -1,3 +1,5 @@
+import { getContext, note, volumeGain } from "@/client/sound/audioContext";
+
 export type SoundName =
   | "select"
   | "switchOn"
@@ -28,11 +30,6 @@ const ATTACK = 0.01;
 const SILENCE = 0.0001;
 
 const SCALE = [0, 2, 4, 5, 7, 9, 11, 12, 14, 16, 17, 19];
-
-const RANGE_DB = 24;
-
-const note = (semitonesFromC5: number): number =>
-  523.25 * 2 ** (semitonesFromC5 / 12);
 
 const SOUNDS: Record<SoundName, (step: number) => Tone[]> = {
   select: (step) => [
@@ -136,19 +133,6 @@ const SOUNDS: Record<SoundName, (step: number) => Tone[]> = {
   ],
 };
 
-let context: AudioContext | null = null;
-
-const getContext = (): AudioContext | null => {
-  if (typeof AudioContext === "undefined") return null;
-  try {
-    context ??= new AudioContext();
-  } catch {
-    return null;
-  }
-  if (context.state === "suspended") void context.resume();
-  return context;
-};
-
 const createNoise = (
   audio: AudioContext,
   duration: number,
@@ -179,7 +163,7 @@ const slide = (
 
 const playTone = (audio: AudioContext, tone: Tone, volume: number): void => {
   const peak = Math.max(
-    MAX_GAIN * (tone.level ?? 1) * 10 ** ((-(1 - volume) * RANGE_DB) / 20),
+    MAX_GAIN * (tone.level ?? 1) * volumeGain(volume),
     SILENCE * 2,
   );
   const startAt = audio.currentTime + tone.start;
