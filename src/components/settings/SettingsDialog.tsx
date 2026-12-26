@@ -2,6 +2,16 @@
 
 import { useRef, useState } from "react";
 
+import {
+  useColorBlind,
+  useMusic,
+  useReduceMotion,
+  useTerritoryOutline,
+  useTextSize,
+  useVolume,
+} from "@/client/settings/preferences";
+import { playSound } from "@/client/sound/playSound";
+import { useThemeTransition } from "@/client/ui/useThemeTransition";
 import ColorPreview from "@/components/settings/ColorPreview";
 import TerritoryPreview from "@/components/settings/TerritoryPreview";
 import {
@@ -12,16 +22,7 @@ import {
   Slider,
   Toggle,
 } from "@/components/ui";
-import { useThemeTransition } from "@/client/ui/useThemeTransition";
 import { close, volumeHigh, volumeLow, volumeMuted } from "@/icons";
-import {
-  useColorBlind,
-  useReduceMotion,
-  useTerritoryOutline,
-  useTextSize,
-  useVolume,
-} from "@/client/settings/preferences";
-import { playSound } from "@/client/sound/playSound";
 
 /** The volume levels the slider stops on. */
 const VOLUME_STEP = 25;
@@ -52,6 +53,7 @@ type SettingsDialogProps = {
 
 export default function SettingsDialog({ onClose }: SettingsDialogProps) {
   const [volume, setVolume] = useVolume();
+  const [music, setMusic] = useMusic();
   const { theme, setTheme } = useThemeTransition();
   const [colorBlind, setColorBlind] = useColorBlind();
   const [territoryOutline, setTerritoryOutline] = useTerritoryOutline();
@@ -141,6 +143,12 @@ export default function SettingsDialog({ onClose }: SettingsDialogProps) {
                       }
                       onChange={handleVolumeChange}
                       onCommit={(value) => playSound("select", 0, value / 100)}
+                    />
+                    <Toggle
+                      plain
+                      label="Background music"
+                      checked={music}
+                      onChange={setMusic}
                     />
                     <SegmentedControl
                       plain

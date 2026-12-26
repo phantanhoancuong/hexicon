@@ -63,6 +63,8 @@ export const useVolume = createSetting(
     typeof value === "number" && value >= 0 && value <= 100,
 );
 
+export const useMusic = createSetting("music", true, isBoolean);
+
 export const useColorBlind = createSetting("colorBlind", false, isBoolean);
 
 /** If an outline is drawn around each player's territory. */
@@ -137,7 +139,7 @@ const wordPenaltySecondsByMode = {
   ),
 } satisfies Record<Mode, unknown>;
 
-/** How many seconds to take off a turn for an invalid word. */
+/** How many seconds an invalid word takes off the turn, or 0 if submitting an invalid word is not penalized. */
 export const useWordPenaltySeconds = (mode: Mode) =>
   wordPenaltySecondsByMode[mode]();
 
