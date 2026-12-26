@@ -1,4 +1,5 @@
 import { getContext, note, volumeGain } from "@/client/sound/audioContext";
+import { getHarmonyNotes, snapToHarmony } from "@/client/sound/music";
 
 export type SoundName =
   | "select"
@@ -23,44 +24,69 @@ type Tone = {
   level?: number;
 };
 
-const MAX_GAIN = 0.12;
+const MAX_GAIN = 0.08;
 
-const ATTACK = 0.01;
+const ATTACK = 0.02;
+
+const PLUCK_PARTIALS = [
+  { ratio: 1, level: 0.75, decay: 1 },
+  { ratio: 2, level: 0.25, decay: 0.5 },
+];
+
+const PLUCK_ATTACK = 0.012;
+
+const PLUCK_RING = 2.5;
+
+const TAP_OFFSET = -12;
+
+const EFFECTS_FILTER_FREQUENCY = 2000;
+
+const EFFECTS_FILTER_Q = 0.5;
 
 const SILENCE = 0.0001;
 
 const SCALE = [0, 2, 4, 5, 7, 9, 11, 12, 14, 16, 17, 19];
 
+const harmonized = (semitonesFromC5: number): number =>
+  note(snapToHarmony(semitonesFromC5));
+
 const SOUNDS: Record<SoundName, (step: number) => Tone[]> = {
-  select: (step) => [
-    {
-      frequency: note(SCALE[Math.min(step, SCALE.length - 1)]),
-      start: 0,
-      duration: 0.09,
-    },
-  ],
+  select: (step) => {
+    const notes = getHarmonyNotes() ?? SCALE;
+    return [
+      {
+        frequency: note(notes[Math.min(step, notes.length - 1)] + TAP_OFFSET),
+        start: 0,
+        duration: 0.09,
+      },
+    ];
+  },
   switchOn: () => [
-    { frequency: note(7), start: 0, duration: 0.06 },
-    { frequency: note(14), start: 0.05, duration: 0.1 },
+    { frequency: harmonized(-5), start: 0, duration: 0.06 },
+    { frequency: harmonized(2), start: 0.05, duration: 0.1 },
   ],
   switchOff: () => [
-    { frequency: note(14), start: 0, duration: 0.06 },
-    { frequency: note(7), start: 0.05, duration: 0.1 },
+    { frequency: harmonized(2), start: 0, duration: 0.06 },
+    { frequency: harmonized(-5), start: 0.05, duration: 0.1 },
   ],
   confirm: () => [
-    { frequency: note(4), start: 0, duration: 0.09, type: "triangle" },
-    { frequency: note(11), start: 0.07, duration: 0.16, type: "triangle" },
+    { frequency: harmonized(-8), start: 0, duration: 0.09 },
+    {
+      frequency: harmonized(-1),
+      start: 0.07,
+      duration: 0.16,
+    },
   ],
   play: () => [
-    { frequency: note(0), start: 0, duration: 0.12, type: "triangle" },
-    { frequency: note(4), start: 0.07, duration: 0.12, type: "triangle" },
-    { frequency: note(7), start: 0.14, duration: 0.2, type: "triangle" },
+    { frequency: harmonized(0), start: 0, duration: 0.12 },
+    { frequency: harmonized(4), start: 0.07, duration: 0.12 },
+    { frequency: harmonized(7), start: 0.14, duration: 0.2 },
   ],
   wildcard: () => [
-    { frequency: note(7), start: 0, duration: 0.1, type: "triangle" },
-    { frequency: note(12), start: 0.07, duration: 0.1, type: "triangle" },
-    { frequency: note(16), start: 0.14, duration: 0.1, type: "triangle" },
-    { frequency: note(19), start: 0.21, duration: 0.3, type: "triangle" },
+    { frequency: harmonized(-5), start: 0, duration: 0.1 },
+    { frequency: harmonized(0), start: 0.07, duration: 0.1 },
+    { frequency: harmonized(4), start: 0.14, duration: 0.1 },
+    { frequency: harmonized(7), start: 0.21, duration: 0.3 },
   ],
   penalty: () => [
     {
@@ -79,14 +105,14 @@ const SOUNDS: Record<SoundName, (step: number) => Tone[]> = {
     },
   ],
   turn: () => [
-    { frequency: note(4), start: 0, duration: 0.14 },
-    { frequency: note(9), start: 0.12, duration: 0.24 },
+    { frequency: harmonized(4), start: 0, duration: 0.14 },
+    { frequency: harmonized(9), start: 0.12, duration: 0.24 },
   ],
   over: () => [
-    { frequency: note(0), start: 0, duration: 0.2, type: "triangle" },
-    { frequency: note(4), start: 0.16, duration: 0.2, type: "triangle" },
-    { frequency: note(7), start: 0.32, duration: 0.2, type: "triangle" },
-    { frequency: note(12), start: 0.48, duration: 0.5, type: "triangle" },
+    { frequency: harmonized(-12), start: 0, duration: 0.2 },
+    { frequency: harmonized(-8), start: 0.16, duration: 0.2 },
+    { frequency: harmonized(-5), start: 0.32, duration: 0.2 },
+    { frequency: harmonized(0), start: 0.48, duration: 0.5 },
   ],
   bomb: () => [
     {
@@ -161,19 +187,66 @@ const slide = (
     param.exponentialRampToValueAtTime(tone.endFrequency, endAt);
 };
 
+let effectsBus: BiquadFilterNode | null = null;
+
+const getEffectsBus = (audio: AudioContext): BiquadFilterNode => {
+  if (effectsBus === null) {
+    effectsBus = audio.createBiquadFilter();
+    effectsBus.type = "lowpass";
+    effectsBus.frequency.value = EFFECTS_FILTER_FREQUENCY;
+    effectsBus.Q.value = EFFECTS_FILTER_Q;
+    effectsBus.connect(audio.destination);
+  }
+  return effectsBus;
+};
+
+const isPluck = (tone: Tone): boolean =>
+  !tone.noise && tone.endFrequency === undefined && tone.type !== "sawtooth";
+
+const playPluck = (
+  audio: AudioContext,
+  tone: Tone,
+  peak: number,
+  startAt: number,
+): void => {
+  const ring = tone.duration * PLUCK_RING;
+  for (const { ratio, level, decay } of PLUCK_PARTIALS) {
+    const endAt = startAt + ring * decay;
+
+    const gain = audio.createGain();
+    gain.gain.setValueAtTime(SILENCE, startAt);
+    gain.gain.exponentialRampToValueAtTime(
+      Math.max(peak * level, SILENCE * 2),
+      startAt + PLUCK_ATTACK,
+    );
+    gain.gain.exponentialRampToValueAtTime(SILENCE, endAt);
+    gain.connect(getEffectsBus(audio));
+
+    const oscillator = audio.createOscillator();
+    oscillator.frequency.setValueAtTime(tone.frequency * ratio, startAt);
+    oscillator.connect(gain);
+    oscillator.start(startAt);
+    oscillator.stop(endAt + 0.02);
+  }
+};
+
 const playTone = (audio: AudioContext, tone: Tone, volume: number): void => {
   const peak = Math.max(
     MAX_GAIN * (tone.level ?? 1) * volumeGain(volume),
     SILENCE * 2,
   );
   const startAt = audio.currentTime + tone.start;
+  if (isPluck(tone)) {
+    playPluck(audio, tone, peak, startAt);
+    return;
+  }
   const endAt = startAt + tone.duration;
 
   const gain = audio.createGain();
   gain.gain.setValueAtTime(SILENCE, startAt);
   gain.gain.exponentialRampToValueAtTime(peak, startAt + ATTACK);
   gain.gain.exponentialRampToValueAtTime(SILENCE, endAt);
-  gain.connect(audio.destination);
+  gain.connect(getEffectsBus(audio));
 
   let source: AudioScheduledSourceNode;
   if (tone.noise) {

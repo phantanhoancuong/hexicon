@@ -7,6 +7,7 @@ import { Inter, JetBrains_Mono } from "next/font/google";
 import {
   AccessibilityPreferences,
   AutoFlipButton,
+  BackgroundMusic,
   BackLink,
   DictionaryPreload,
   HelpLink,
@@ -43,6 +44,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
             }}
           />
           <AccessibilityPreferences />
+          <BackgroundMusic />
           <DictionaryPreload />
           <RoomExitProvider>
             <div className="flex h-dvh flex-col overflow-hidden bg-background font-mono text-foreground">
