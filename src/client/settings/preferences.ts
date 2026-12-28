@@ -63,7 +63,9 @@ export const useVolume = createSetting(
     typeof value === "number" && value >= 0 && value <= 100,
 );
 
-export const useMusic = createSetting("music", true, isBoolean);
+export const useMusic = createSetting("music", false, isBoolean);
+
+export const useHaptics = createSetting("haptics", false, isBoolean);
 
 export const useColorBlind = createSetting("colorBlind", false, isBoolean);
 

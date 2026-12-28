@@ -2,8 +2,10 @@
 
 import { useRef, useState } from "react";
 
+import { canVibrate, vibrate } from "@/client/haptics/vibrate";
 import {
   useColorBlind,
+  useHaptics,
   useMusic,
   useReduceMotion,
   useTerritoryOutline,
@@ -54,6 +56,7 @@ type SettingsDialogProps = {
 export default function SettingsDialog({ onClose }: SettingsDialogProps) {
   const [volume, setVolume] = useVolume();
   const [music, setMusic] = useMusic();
+  const [haptics, setHaptics] = useHaptics();
   const { theme, setTheme } = useThemeTransition();
   const [colorBlind, setColorBlind] = useColorBlind();
   const [territoryOutline, setTerritoryOutline] = useTerritoryOutline();
@@ -75,6 +78,11 @@ export default function SettingsDialog({ onClose }: SettingsDialogProps) {
       setVolume(lastVolume.current);
       playSound("select", 0, lastVolume.current / 100);
     }
+  };
+
+  const handleHapticsChange = (next: boolean): void => {
+    setHaptics(next);
+    if (next) vibrate("switchOn");
   };
 
   const muted = volume === 0;
@@ -150,6 +158,14 @@ export default function SettingsDialog({ onClose }: SettingsDialogProps) {
                       checked={music}
                       onChange={setMusic}
                     />
+                    {canVibrate() && (
+                      <Toggle
+                        plain
+                        label="Haptics"
+                        checked={haptics}
+                        onChange={handleHapticsChange}
+                      />
+                    )}
                     <SegmentedControl
                       plain
                       label="Theme"
